@@ -1,0 +1,76 @@
+import { Link } from "@tanstack/react-router";
+import { Menu, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Logo } from "./logo";
+import { Button } from "./ui/button";
+
+const LINKS = [
+  { hash: "recursos", rotulo: "Recursos" },
+  { hash: "como-funciona", rotulo: "Como funciona" },
+  { hash: "planos", rotulo: "Planos" },
+];
+
+export function Cabecalho() {
+  const [aberto, setAberto] = useState(false);
+  const fechar = () => setAberto(false);
+
+  const links = LINKS.map((l) => (
+    <Link key={l.hash} to="/" hash={l.hash} className="font-semibold text-grafite hover:text-link" onClick={fechar}>
+      {l.rotulo}
+    </Link>
+  ));
+
+  return (
+    <header className="relative">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <Link to="/" aria-label="Viajunto — início" onClick={fechar}>
+          <Logo />
+        </Link>
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Principal">
+          {links}
+          <Button asChild variant="grafite" tamanho="pequeno">
+            <Link to="/" hash="lista">
+              Quero testar
+            </Link>
+          </Button>
+        </nav>
+        <button
+          type="button"
+          className="inline-flex size-11 items-center justify-center rounded-full md:hidden"
+          aria-label={aberto ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={aberto}
+          aria-controls="menu-celular"
+          onClick={() => setAberto((v) => !v)}
+        >
+          {aberto ? <X aria-hidden /> : <Menu aria-hidden />}
+        </button>
+      </div>
+      {aberto && (
+        <nav id="menu-celular" className="flex flex-col gap-5 border-t border-borda bg-areia px-4 py-5 md:hidden" aria-label="Principal">
+          {links}
+          <Button asChild variant="grafite">
+            <Link to="/" hash="lista" onClick={fechar}>
+              Quero testar
+            </Link>
+          </Button>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+export function Rodape() {
+  return (
+    <footer className="border-t border-borda">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-8 text-sm text-texto-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <Logo className="h-7" />
+        <p>Feito para quem viaja junto.</p>
+        <p>© {new Date().getFullYear()} Viajunto · UBEN Technology</p>
+      </div>
+    </footer>
+  );
+}
+
+export function Pagina({ children }: { children: ReactNode }) {
+  return <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">{children}</main>;
+}
