@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/*
+ * Viajunto — tokens da marca (marca/tokens.css no repo viajunto-contexto).
+ * Festa de amigos no verão, com organização por trás: coral na ação principal,
+ * azul piscina no dinheiro, amarelo nos desafios, cantos arredondados e pílulas.
+ */
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+
+  --color-coral: #ff6b4a;
+  --color-coral-claro: #ffe0d8;
+  --color-coral-negativo: #ff8a6e;
+  --color-piscina: #1fb5b0;
+  --color-piscina-claro: #d6f3f1;
+  --color-sol: #ffc93c;
+  --color-sol-claro: #fff0c2;
+  --color-areia: #fff8f0;
+  --color-noite: #1c1633;
+  --color-grafite: #2b2b2b;
+  --color-borda: #f1e4d6;
+  --color-borda-forte: #e8d9c8;
+  --color-texto-2: #4a4540;
+  --color-texto-3: #5c554e;
+  --color-tinta-coral: #2b1a14;
+  --color-tinta-piscina: #08302e;
+  --color-tinta-sol: #3d2e00;
+  --color-link: #c4432a;
+  --color-link-hover: #8f2e1c;
+  --color-lavanda: #d9d3ea;
+}
+
+@layer base {
+  html {
+    background: var(--color-areia);
+    color: var(--color-grafite);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 16px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-titulo);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+@utility rotulo {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
