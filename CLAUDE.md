@@ -29,7 +29,11 @@
   - `tipos.ts`: contratos com a API;
   - `config.ts`: variáveis de ambiente;
   - `planos.ts` e `conteudo.ts`: textos e preços da landing.
-- `public/marca/`: SVGs do logo, copiados de `marca/logo/` no repo de contexto.
+- `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
+  - `marca/*.svg` de `marca/logo/svg/`;
+  - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
+  - `og-image-1200x630.png` de `marca/social/`.
+  Não edite aqui: gere de novo no contexto e copie.
 
 ## Regras específicas do web
 
