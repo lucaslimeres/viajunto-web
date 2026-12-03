@@ -22,3 +22,9 @@ export const PASSOS = [
   { numero: "2", titulo: "Mande o link no grupo", texto: "Cada amigo entra pelo navegador, sem instalar e sem cadastro longo.", cor: "text-piscina" },
   { numero: "3", titulo: "Viajem e lembrem juntos", texto: "Contas, votações e fotos durante a viagem. No fim, premiação e vídeo.", cor: "text-[#B88400]" },
 ];
+
+/** Contato público (suporte, privacidade e pedidos de exclusão). Também vai nas fichas das lojas. */
+export const EMAIL_CONTATO = "contato@viajunto.com.br";
+
+/** Data em que a política de privacidade e os termos passaram a valer. */
+export const VIGENCIA_DOCUMENTOS = "3 de dezembro de 2026";
