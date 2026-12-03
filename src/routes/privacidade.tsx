@@ -1,0 +1,154 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Documento, LinkEmail, Secao } from "@/features/institucional/documento";
+import { VIGENCIA_DOCUMENTOS } from "@/lib/conteudo";
+
+export const Route = createFileRoute("/privacidade")({
+  component: Privacidade,
+});
+
+function Privacidade() {
+  return (
+    <Documento
+      rotulo="Privacidade"
+      titulo="Política de privacidade"
+      intro={
+        <>
+          <p className="mb-3">
+            O Viajunto guarda o mínimo para a viagem do grupo funcionar, e nada de anúncio ou rastreamento. Aqui está tudo o que coletamos, por quê e como
+            você controla os seus dados, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
+          </p>
+          <p className="text-base text-texto-3">Vale a partir de {VIGENCIA_DOCUMENTOS}.</p>
+        </>
+      }
+    >
+      <Secao titulo="Quem cuida dos seus dados">
+        <p>
+          O Viajunto é um produto da <strong>UBEN Technology</strong>, a controladora dos dados. Para qualquer assunto de privacidade, inclusive falar com o
+          encarregado (DPO), escreva para <LinkEmail assunto="Privacidade" />.
+        </p>
+      </Secao>
+
+      <Secao titulo="O que coletamos">
+        <p>
+          <strong>No app:</strong>
+        </p>
+        <ul>
+          <li>
+            <strong>E-mail</strong>, para você entrar. A gente manda um código de 6 números a cada login; não existe senha.
+          </li>
+          <li>
+            <strong>Nome ou apelido</strong>, que você escolhe e pode mudar quando quiser.
+          </li>
+          <li>
+            <strong>As viagens</strong> que você cria ou em que entra: nome, destino, datas, quem participa, quem organiza e quando cada pessoa entrou.
+          </li>
+          <li>
+            <strong>Dados técnicos de acesso</strong>: a sessão do seu celular e os códigos de login (os dois guardados só em formato cifrado), com data e
+            número de tentativas, para proteger a sua conta.
+          </li>
+        </ul>
+        <p>
+          <strong>No site:</strong> o e-mail que você deixa na lista de espera, para avisar quando abrir.
+        </p>
+        <p>
+          <strong>O que não coletamos:</strong> localização, contatos, fotos, câmera, dados de pagamento, identificador de publicidade. Não usamos ferramentas
+          de anúncio nem de rastreamento.
+        </p>
+      </Secao>
+
+      <Secao titulo="Para que usamos">
+        <ul>
+          <li>
+            <strong>Criar e manter a sua conta e as suas viagens</strong> (execução de contrato, art. 7º, V da LGPD).
+          </li>
+          <li>
+            <strong>Mandar o código de login</strong> e mensagens sobre a conta (execução de contrato).
+          </li>
+          <li>
+            <strong>Proteger o serviço</strong>: limitar tentativas de código e evitar abuso (legítimo interesse, art. 7º, IX).
+          </li>
+          <li>
+            <strong>Avisar sobre o lançamento</strong> quem entrou na lista de espera (consentimento, art. 7º, I). Para sair, é só pedir pelo e-mail abaixo.
+          </li>
+        </ul>
+        <p>Não vendemos nem alugamos dados, e não usamos os seus dados para publicidade.</p>
+      </Secao>
+
+      <Secao titulo="Quem vê o quê">
+        <ul>
+          <li>As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro) e as informações da viagem.</li>
+          <li>
+            Quem recebe o link ou o código de convite vê o nome, o destino e as datas da viagem, o nome de quem organiza e quantas pessoas já entraram. O
+            organizador pode gerar um código novo a qualquer hora, e o antigo deixa de valer.
+          </li>
+          <li>O seu e-mail não aparece para ninguém.</li>
+        </ul>
+      </Secao>
+
+      <Secao titulo="Com quem compartilhamos">
+        <p>Só com empresas que prestam serviço para o Viajunto funcionar, e apenas com o necessário:</p>
+        <ul>
+          <li>
+            <strong>Railway</strong>: servidores da API e do banco de dados.
+          </li>
+          <li>
+            <strong>Resend</strong>: envio do e-mail com o código de login.
+          </li>
+          <li>
+            <strong>Vercel</strong>: hospedagem do site.
+          </li>
+          <li>
+            <strong>Apple e Google</strong>: distribuição do app pelas lojas, com as próprias políticas de privacidade.
+          </li>
+        </ul>
+        <p>
+          Esses serviços podem guardar dados fora do Brasil, inclusive nos Estados Unidos. A transferência segue o art. 33 da LGPD, com contratos que exigem
+          proteção equivalente. Também podemos informar dados a autoridades quando a lei obrigar.
+        </p>
+      </Secao>
+
+      <Secao titulo="Por quanto tempo guardamos">
+        <ul>
+          <li>Os dados da conta e das viagens ficam enquanto a conta existir.</li>
+          <li>O código de login vale 10 minutos e não pode ser usado de novo.</li>
+          <li>
+            Quando você exclui a conta, apagamos na hora o e-mail, o nome, as sessões e a sua participação nas viagens. As viagens que você organizava
+            passam para a pessoa que entrou primeiro; se ninguém mais estiver nela, a viagem é apagada.
+          </li>
+          <li>Cópias de segurança dos provedores são substituídas no ciclo normal deles, e não são usadas para nada além de recuperar o serviço.</li>
+        </ul>
+      </Secao>
+
+      <Secao titulo="Seus direitos">
+        <p>
+          Pela LGPD (art. 18), você pode pedir a confirmação e o acesso aos seus dados, a correção, a portabilidade, a exclusão, informações sobre o
+          compartilhamento e revogar o consentimento. No app, você mesmo muda o nome e exclui a conta (Perfil → Excluir minha conta). Para o resto, escreva
+          para <LinkEmail assunto="Meus dados" />. Respondemos em até 15 dias.
+        </p>
+        <p>
+          Veja também <Link to="/excluir-conta" className="font-semibold text-link underline underline-offset-2 hover:text-link-hover">como excluir a sua conta</Link>. Se
+          achar que não resolvemos, você pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
+        </p>
+      </Secao>
+
+      <Secao titulo="Segurança">
+        <p>
+          Toda comunicação entre o app e os nossos servidores é criptografada (HTTPS). Códigos de login e sessões ficam guardados só em formato cifrado, e o
+          acesso no celular fica no armazenamento seguro do sistema. Nenhum sistema é infalível: se acontecer um incidente que traga risco a você, avisamos
+          você e a ANPD.
+        </p>
+      </Secao>
+
+      <Secao titulo="Idade">
+        <p>O Viajunto é feito para maiores de 18 anos. Se soubermos que uma conta é de alguém mais novo, ela será excluída.</p>
+      </Secao>
+
+      <Secao titulo="Mudanças nesta política">
+        <p>
+          Quando o app ganhar funções novas (como despesas, fotos ou votações), esta política vai mudar. Mudanças importantes são avisadas no app antes de
+          valer, e a data no topo desta página sempre mostra a versão atual.
+        </p>
+      </Secao>
+    </Documento>
+  );
+}

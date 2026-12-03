@@ -59,12 +59,24 @@ export function Cabecalho() {
   );
 }
 
+const RODAPE = [
+  { to: "/suporte", rotulo: "Suporte" },
+  { to: "/privacidade", rotulo: "Privacidade" },
+  { to: "/termos", rotulo: "Termos" },
+] as const;
+
 export function Rodape() {
   return (
     <footer className="border-t border-borda">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-8 text-sm text-texto-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <Logo className="h-7" />
-        <p>Feito para quem viaja junto.</p>
+        <nav aria-label="Institucional" className="flex flex-wrap gap-x-5">
+          {RODAPE.map((l) => (
+            <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center font-semibold text-texto-2 hover:text-link">
+              {l.rotulo}
+            </Link>
+          ))}
+        </nav>
         <p>© {new Date().getFullYear()} Viajunto · UBEN Technology</p>
       </div>
     </footer>
