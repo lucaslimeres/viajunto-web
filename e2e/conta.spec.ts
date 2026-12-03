@@ -17,7 +17,7 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     dataIda: "2027-02-06",
     dataVolta: "2027-02-10",
     codigo: "VJ7K2MPQ",
-    membros: [{ id: "u-bia", nome: "Bia", papel: "organizador" as const, entrouEm: "2026-11-01T12:00:00Z", voce: false }],
+    membros: [{ id: "u-bia", nome: "Bia", papel: "organizador", entrouEm: "2026-11-01T12:00:00Z", voce: false }] as Membro[],
   };
 
   const detalhe = (v: (typeof viagens)[number]) => ({
