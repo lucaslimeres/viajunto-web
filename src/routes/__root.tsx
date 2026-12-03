@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 import { Cabecalho, Pagina, Rodape } from "@/components/layout";
 import { Button } from "@/components/ui/button";
+import { SessaoProvider } from "@/lib/sessao";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: Raiz,
@@ -19,12 +20,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function Raiz() {
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <Cabecalho />
-      <div className="flex-1">
-        <Outlet />
+    <SessaoProvider>
+      <div className="flex min-h-dvh flex-col overflow-x-clip">
+        <Cabecalho />
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        <Rodape />
       </div>
-      <Rodape />
-    </div>
+    </SessaoProvider>
   );
 }

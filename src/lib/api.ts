@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { PedidoListaDeEspera, RespostaListaDeEspera } from "./tipos";
+import type { Convite, DadosViagem, EntradaConvite, PedidoListaDeEspera, PreviaConvite, RespostaListaDeEspera, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -21,6 +21,17 @@ export function mensagemErro(erro: unknown, padrao = "Algo deu errado. Tente de 
 interface Opcoes {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
+  /** Token da sessão. Sem passar, usa o da sessão atual; `null` manda sem token. */
+  token?: string | null;
+}
+
+let lerToken: () => string | null = () => null;
+let aoExpirar: () => void = () => {};
+
+/** A sessão (lib/sessao.tsx) diz de onde vem o token e o que fazer quando a API recusa (401). */
+export function configurarAuth(ler: () => string | null, expirou: () => void) {
+  lerToken = ler;
+  aoExpirar = expirou;
 }
 
 export async function request<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> {
@@ -29,6 +40,8 @@ export async function request<T>(caminho: string, opcoes: Opcoes = {}): Promise<
   }
   const headers: Record<string, string> = {};
   if (opcoes.body !== undefined) headers["Content-Type"] = "application/json";
+  const token = opcoes.token === undefined ? lerToken() : opcoes.token;
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   let resposta: Response;
   try {
@@ -43,6 +56,8 @@ export async function request<T>(caminho: string, opcoes: Opcoes = {}): Promise<
 
   const corpo = resposta.status === 204 ? null : await resposta.json().catch(() => null);
   if (!resposta.ok) {
+    // Sessão vencida ou encerrada em outro lugar: volta para o login.
+    if (resposta.status === 401 && token && opcoes.token === undefined) aoExpirar();
     const mensagem = (corpo as { erro?: string } | null)?.erro ?? "Algo deu errado. Tente de novo.";
     throw new ApiError(resposta.status, mensagem, (corpo as { codigo?: string } | null)?.codigo ?? null);
   }
@@ -52,5 +67,25 @@ export async function request<T>(caminho: string, opcoes: Opcoes = {}): Promise<
 export const api = {
   /** Waitlist from the landing ("Quero testar"). */
   entrarNaListaDeEspera: (dados: PedidoListaDeEspera) =>
-    request<RespostaListaDeEspera>("/lista-de-espera", { method: "POST", body: dados }),
+    request<RespostaListaDeEspera>("/lista-de-espera", { method: "POST", body: dados, token: null }),
+
+  pedirCodigo: (email: string) => request<null>("/auth/codigo", { method: "POST", body: { email }, token: null }),
+  entrar: (email: string, codigo: string) => request<Sessao>("/auth/entrar", { method: "POST", body: { email, codigo }, token: null }),
+  sair: () => request<null>("/auth/sair", { method: "POST" }),
+
+  eu: (token?: string) => request<Usuario>("/eu", token ? { token } : {}),
+  salvarNome: (nome: string) => request<Usuario>("/eu", { method: "PATCH", body: { nome } }),
+  excluirConta: () => request<null>("/eu", { method: "DELETE" }),
+
+  viagens: () => request<ViagemResumo[]>("/viagens"),
+  viagem: (id: string) => request<Viagem>(`/viagens/${encodeURIComponent(id)}`),
+  criarViagem: (dados: DadosViagem) => request<Viagem>("/viagens", { method: "POST", body: dados }),
+  editarViagem: (id: string, dados: Partial<DadosViagem>) => request<Viagem>(`/viagens/${encodeURIComponent(id)}`, { method: "PATCH", body: dados }),
+  excluirViagem: (id: string) => request<null>(`/viagens/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  removerMembro: (viagemId: string, usuarioId: string) =>
+    request<null>(`/viagens/${encodeURIComponent(viagemId)}/membros/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
+  renovarConvite: (viagemId: string) => request<Convite>(`/viagens/${encodeURIComponent(viagemId)}/convite/renovar`, { method: "POST" }),
+
+  previaConvite: (codigo: string) => request<PreviaConvite>(`/convites/${encodeURIComponent(codigo)}`, { token: null }),
+  entrarNaViagem: (codigo: string) => request<EntradaConvite>(`/convites/${encodeURIComponent(codigo)}/entrar`, { method: "POST" }),
 };

@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { useSessao } from "@/lib/sessao-contexto";
 import { Logo } from "./logo";
+import { Avatar } from "./ui/app";
 import { Button } from "./ui/button";
 
 const LINKS = [
@@ -28,11 +30,7 @@ export function Cabecalho() {
         </Link>
         <nav className="hidden items-center gap-7 md:flex" aria-label="Principal">
           {links}
-          <Button asChild variant="grafite" tamanho="pequeno">
-            <Link to="/" hash="lista">
-              Quero testar
-            </Link>
-          </Button>
+          <AcaoConta />
         </nav>
         <button
           type="button"
@@ -48,11 +46,7 @@ export function Cabecalho() {
       {aberto && (
         <nav id="menu-celular" className="flex flex-col gap-5 border-t border-borda bg-areia px-4 py-5 md:hidden" aria-label="Principal">
           {links}
-          <Button asChild variant="grafite">
-            <Link to="/" hash="lista" onClick={fechar}>
-              Quero testar
-            </Link>
-          </Button>
+          <AcaoConta aoClicar={fechar} />
         </nav>
       )}
     </header>
@@ -64,6 +58,32 @@ const RODAPE = [
   { to: "/privacidade", rotulo: "Privacidade" },
   { to: "/termos", rotulo: "Termos" },
 ] as const;
+
+/** Logado: atalho para as viagens e o perfil. Deslogado: "Entrar". */
+function AcaoConta({ aoClicar }: { aoClicar?: () => void }) {
+  const { estado, usuario } = useSessao();
+  if (estado === "carregando") return <span className="h-11 w-28" aria-hidden />;
+  if (!usuario?.nome)
+    return (
+      <Button asChild variant="grafite" tamanho="pequeno">
+        <Link to={usuario ? "/nome" : "/entrar"} onClick={aoClicar}>
+          Entrar
+        </Link>
+      </Button>
+    );
+  return (
+    <div className="flex items-center gap-4">
+      <Button asChild variant="grafite" tamanho="pequeno">
+        <Link to="/viagens" onClick={aoClicar}>
+          Minhas viagens
+        </Link>
+      </Button>
+      <Link to="/perfil" aria-label="Seu perfil" onClick={aoClicar} className="inline-flex size-11 items-center justify-center rounded-full">
+        <Avatar nome={usuario.nome} tamanho={40} />
+      </Link>
+    </div>
+  );
+}
 
 export function Rodape() {
   return (

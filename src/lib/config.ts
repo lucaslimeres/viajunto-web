@@ -2,8 +2,8 @@ const env = import.meta.env;
 
 export const config = {
   /**
-   * viajunto-api is not built yet. Without VITE_API_URL the site still works: calls that
-   * need the API fail with `api_indisponivel` and the UI says the feature opens soon.
+   * URL da viajunto-api. Sem VITE_API_URL o site funciona: as chamadas falham com
+   * `api_indisponivel` e a tela diz que a função abre em breve.
    */
   apiUrl: (env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, "") || null,
 };

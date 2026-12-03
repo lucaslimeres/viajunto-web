@@ -1,8 +1,8 @@
 # Viajunto — Web
 
-Site do Viajunto, o app para a viagem do grupo, num lugar só. Por enquanto o site tem só
-a **landing page**: recursos, como funciona, desafios e vídeo com IA, planos e lista de
-espera.
+Site do Viajunto, o app para a viagem do grupo, num lugar só. Tem a **landing page** e o
+**Viajunto no navegador**: tudo o que o app faz na mesma versão (hoje a 1.0: conta,
+viagens e convites), na mesma API.
 
 O produto, a marca e o protótipo ficam no repositório de contexto,
 [viajunto-contexto](https://github.com/UBEN-Technology/viajunto-contexto).
@@ -15,9 +15,10 @@ yarn install
 yarn dev                # http://localhost:5173
 ```
 
-**O site não precisa de API para rodar.** O backend (`viajunto-api`) ainda não existe.
-Sem `VITE_API_URL`, a lista de espera mostra "A lista de espera abre em breve" e não envia
-nada.
+Para entrar e usar as viagens, aponte `VITE_API_URL` para a
+[viajunto-api](https://github.com/UBEN-Technology/viajunto-api) (local ou a de produção).
+A origem do site precisa estar no `CORS_ORIGIN` da API. Sem `VITE_API_URL`, a landing
+funciona e as telas que precisam da API dizem que "abre em breve".
 
 ## Scripts
 
@@ -33,7 +34,7 @@ nada.
 
 | Variável | Uso |
 |---|---|
-| `VITE_API_URL` | URL da API. Vazio = sem backend, e a lista de espera mostra "abre em breve" |
+| `VITE_API_URL` | URL da API (ex.: `https://viajunto-api-production.up.railway.app`). Vazio = sem backend, e as telas mostram "abre em breve" |
 | `VITE_SITE_URL` | URL pública do site, usada no sitemap, no robots.txt e no link canônico. O padrão é `https://www.viajunto.com.br`, que ainda precisa ser registrado |
 
 ## Páginas
@@ -41,15 +42,19 @@ nada.
 | Rota | O quê |
 |---|---|
 | `/` | Landing: hero, a dor dos "cinco apps", recursos, como funciona, desafios e vídeo com IA, planos e lista de espera |
+| `/privacidade`, `/termos`, `/excluir-conta`, `/suporte` | Páginas pedidas pelas lojas (pré-renderizadas) |
+| `/entrar`, `/nome` | Login com e-mail e código de 6 números, e o nome no primeiro acesso |
+| `/viagens`, `/viagens/nova` | Minhas viagens e criar viagem |
+| `/viagens/$id`, `/viagens/$id/editar`, `/viagens/$id/convidar` | Viagem com os membros, editar ou excluir, e o convite |
+| `/convite` | "Tenho um convite": colar o link ou digitar o código |
+| `/c/$codigo` | Link do convite. Abre o app no celular quando ele está instalado; sem o app, a pessoa entra por aqui |
+| `/perfil` | Nome, sair e excluir a conta |
 
-## API pendente
+## API
 
-A integração com o backend fica em aberto. O que o web já espera está em `src/lib/tipos.ts`
-e em `docs/repositorios.md` no repositório de contexto.
-
-| Chamada | Contrato | Situação |
-|---|---|---|
-| `api.entrarNaListaDeEspera` | `POST /lista-de-espera` com `{ email, origem, site }` → `201 { inscrito: true }`. Os erros seguem o formato `{ erro, codigo }` | O cliente está pronto e testado com a API simulada. Falta o endpoint |
+Toda chamada passa por `src/lib/api.ts`, com os contratos em `src/lib/tipos.ts` (iguais aos
+do `viajunto-mobile`). A sessão fica no `localStorage` (`viajunto.token`) e vai como
+`Authorization: Bearer`. A lista de espera (`POST /lista-de-espera`) ainda não existe na API.
 
 ## Deploy (Vercel)
 

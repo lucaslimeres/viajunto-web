@@ -1,0 +1,129 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { CalendarDays, MapPin, Pencil, UserPlus } from "lucide-react";
+import { Pagina } from "@/components/layout";
+import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
+import { Button } from "@/components/ui/button";
+import { AreaLogada } from "@/features/conta/area-logada";
+import { Voltar } from "@/features/viagens/voltar";
+import { mensagemErro } from "@/lib/api";
+import { useRemoverMembro, useViagem } from "@/lib/consultas";
+import { contagem, periodo } from "@/lib/datas";
+
+export const Route = createFileRoute("/viagens/$id/")({
+  component: () => (
+    <AreaLogada>
+      <TelaViagem />
+    </AreaLogada>
+  ),
+});
+
+function TelaViagem() {
+  const { id } = Route.useParams();
+  const navigate = useNavigate();
+  const viagem = useViagem(id);
+  const remover = useRemoverMembro(id);
+
+  if (viagem.isError)
+    return (
+      <Pagina>
+        <Voltar to="/viagens" rotulo="Suas viagens" />
+        <Aviso>{mensagemErro(viagem.error)}</Aviso>
+      </Pagina>
+    );
+  if (!viagem.data) return <Carregando />;
+
+  const v = viagem.data;
+  const organizo = v.papel === "organizador";
+  const eu = v.membros.find((m) => m.voce);
+  const sozinho = v.membros.length === 1;
+  const avisoSair = sozinho
+    ? "Você é a única pessoa da viagem. Saindo, ela é apagada."
+    : organizo
+      ? "Quem entrou primeiro depois de você passa a organizar."
+      : "Para voltar, você vai precisar de um convite novo.";
+
+  return (
+    <Pagina>
+      <Voltar to="/viagens" rotulo="Suas viagens" />
+
+      <section className="mb-8 flex flex-col gap-3 rounded-3xl bg-coral p-6 text-tinta-coral sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <Selo tom="areia">{contagem(v.dataIda, v.dataVolta)}</Selo>
+          {organizo ? (
+            <Link
+              to="/viagens/$id/editar"
+              params={{ id }}
+              aria-label="Editar viagem"
+              className="inline-flex size-11 items-center justify-center rounded-full bg-areia text-grafite hover:bg-white"
+            >
+              <Pencil aria-hidden className="size-5" />
+            </Link>
+          ) : null}
+        </div>
+        <h1 className="font-display text-4xl leading-tight sm:text-5xl">{v.nome}</h1>
+        <p className="flex items-center gap-2 font-semibold">
+          <MapPin aria-hidden className="size-5" /> {v.destino}
+        </p>
+        <p className="flex items-center gap-2 font-semibold">
+          <CalendarDays aria-hidden className="size-5" /> {periodo(v.dataIda, v.dataVolta)}
+        </p>
+      </section>
+
+      <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-xl font-bold">Quem vai ({v.membros.length})</h2>
+        <Button asChild>
+          <Link to="/viagens/$id/convidar" params={{ id }}>
+            <UserPlus aria-hidden /> Convidar a galera
+          </Link>
+        </Button>
+      </div>
+
+      {remover.isError ? <Aviso>{mensagemErro(remover.error)}</Aviso> : null}
+
+      <ul className="mb-4 flex flex-col gap-3">
+        {v.membros.map((m) => (
+          <li key={m.id} className="flex items-center gap-3 rounded-2xl border border-borda bg-white px-4 py-3">
+            <Avatar nome={m.nome} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">
+                {m.nome}
+                {m.voce ? <span className="font-normal text-texto-3"> (você)</span> : null}
+              </p>
+              {m.papel === "organizador" ? <p className="text-sm text-texto-3">Organiza a viagem</p> : null}
+            </div>
+            {organizo && !m.voce ? (
+              <Confirmar
+                titulo={`Tirar ${m.nome} da viagem?`}
+                texto="A pessoa deixa de ver a viagem. Para voltar, precisa de um convite."
+                confirmar="Tirar"
+                aoConfirmar={() => remover.mutate(m.id)}
+                gatilho={
+                  <Button variant="texto" tamanho="pequeno" aria-label={`Tirar ${m.nome} da viagem`}>
+                    Tirar
+                  </Button>
+                }
+              />
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {sozinho ? <p className="mb-4 text-texto-3">Ainda é só você. Manda o convite no grupo do WhatsApp!</p> : null}
+
+      {eu ? (
+        <div className="mt-8 flex justify-center">
+          <Confirmar
+            titulo="Sair da viagem?"
+            texto={avisoSair}
+            confirmar="Sair"
+            aoConfirmar={() => remover.mutate(eu.id, { onSuccess: () => void navigate({ to: "/viagens", replace: true }) })}
+            gatilho={
+              <Button variant="texto" disabled={remover.isPending}>
+                Sair da viagem
+              </Button>
+            }
+          />
+        </div>
+      ) : null}
+    </Pagina>
+  );
+}
