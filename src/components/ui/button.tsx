@@ -13,6 +13,8 @@ const buttonVariants = cva(
         grafite: "bg-grafite text-areia hover:bg-black",
         contorno: "border border-borda-forte bg-white text-grafite hover:border-grafite",
         piscina: "bg-piscina text-tinta-piscina hover:bg-[#19A29D]",
+        perigo: "border border-link bg-white text-link hover:bg-coral-claro",
+        texto: "px-2 text-link underline-offset-2 hover:underline",
       },
       tamanho: {
         padrao: "h-12 text-base",

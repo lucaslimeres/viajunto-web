@@ -10,19 +10,49 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConviteRouteImport } from './routes/convite'
+import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as ExcluirContaRouteImport } from './routes/excluir-conta'
+import { Route as NomeRouteImport } from './routes/nome'
+import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SuporteRouteImport } from './routes/suporte'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as CCodigoRouteImport } from './routes/c/$codigo'
+import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
+import { Route as ViagensNovaRouteImport } from './routes/viagens/nova'
+import { Route as ViagensIdIndexRouteImport } from './routes/viagens/$id/index'
+import { Route as ViagensIdConvidarRouteImport } from './routes/viagens/$id/convidar'
+import { Route as ViagensIdEditarRouteImport } from './routes/viagens/$id/editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConviteRoute = ConviteRouteImport.update({
+  id: '/convite',
+  path: '/convite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExcluirContaRoute = ExcluirContaRouteImport.update({
   id: '/excluir-conta',
   path: '/excluir-conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NomeRoute = NomeRouteImport.update({
+  id: '/nome',
+  path: '/nome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -40,49 +70,159 @@ const TermosRoute = TermosRouteImport.update({
   path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CCodigoRoute = CCodigoRouteImport.update({
+  id: '/c/$codigo',
+  path: '/c/$codigo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIndexRoute = ViagensIndexRouteImport.update({
+  id: '/viagens/',
+  path: '/viagens/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensNovaRoute = ViagensNovaRouteImport.update({
+  id: '/viagens/nova',
+  path: '/viagens/nova',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdIndexRoute = ViagensIdIndexRouteImport.update({
+  id: '/viagens/$id/',
+  path: '/viagens/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdConvidarRoute = ViagensIdConvidarRouteImport.update({
+  id: '/viagens/$id/convidar',
+  path: '/viagens/$id/convidar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdEditarRoute = ViagensIdEditarRouteImport.update({
+  id: '/viagens/$id/editar',
+  path: '/viagens/$id/editar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/convite': typeof ConviteRoute
+  '/entrar': typeof EntrarRoute
   '/excluir-conta': typeof ExcluirContaRoute
+  '/nome': typeof NomeRoute
+  '/perfil': typeof PerfilRoute
   '/privacidade': typeof PrivacidadeRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
+  '/c/$codigo': typeof CCodigoRoute
+  '/viagens/nova': typeof ViagensNovaRoute
+  '/viagens/': typeof ViagensIndexRoute
+  '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/editar': typeof ViagensIdEditarRoute
+  '/viagens/$id/': typeof ViagensIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/convite': typeof ConviteRoute
+  '/entrar': typeof EntrarRoute
   '/excluir-conta': typeof ExcluirContaRoute
+  '/nome': typeof NomeRoute
+  '/perfil': typeof PerfilRoute
   '/privacidade': typeof PrivacidadeRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
+  '/c/$codigo': typeof CCodigoRoute
+  '/viagens/nova': typeof ViagensNovaRoute
+  '/viagens': typeof ViagensIndexRoute
+  '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/editar': typeof ViagensIdEditarRoute
+  '/viagens/$id': typeof ViagensIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/convite': typeof ConviteRoute
+  '/entrar': typeof EntrarRoute
   '/excluir-conta': typeof ExcluirContaRoute
+  '/nome': typeof NomeRoute
+  '/perfil': typeof PerfilRoute
   '/privacidade': typeof PrivacidadeRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
+  '/c/$codigo': typeof CCodigoRoute
+  '/viagens/nova': typeof ViagensNovaRoute
+  '/viagens/': typeof ViagensIndexRoute
+  '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/editar': typeof ViagensIdEditarRoute
+  '/viagens/$id/': typeof ViagensIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/excluir-conta' | '/privacidade' | '/suporte' | '/termos'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/excluir-conta' | '/privacidade' | '/suporte' | '/termos'
-  id:
-    | '__root__'
+  fullPaths:
     | '/'
+    | '/convite'
+    | '/entrar'
     | '/excluir-conta'
+    | '/nome'
+    | '/perfil'
     | '/privacidade'
     | '/suporte'
     | '/termos'
+    | '/c/$codigo'
+    | '/viagens/nova'
+    | '/viagens/'
+    | '/viagens/$id/convidar'
+    | '/viagens/$id/editar'
+    | '/viagens/$id/'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/convite'
+    | '/entrar'
+    | '/excluir-conta'
+    | '/nome'
+    | '/perfil'
+    | '/privacidade'
+    | '/suporte'
+    | '/termos'
+    | '/c/$codigo'
+    | '/viagens/nova'
+    | '/viagens'
+    | '/viagens/$id/convidar'
+    | '/viagens/$id/editar'
+    | '/viagens/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/convite'
+    | '/entrar'
+    | '/excluir-conta'
+    | '/nome'
+    | '/perfil'
+    | '/privacidade'
+    | '/suporte'
+    | '/termos'
+    | '/c/$codigo'
+    | '/viagens/nova'
+    | '/viagens/'
+    | '/viagens/$id/convidar'
+    | '/viagens/$id/editar'
+    | '/viagens/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConviteRoute: typeof ConviteRoute
+  EntrarRoute: typeof EntrarRoute
   ExcluirContaRoute: typeof ExcluirContaRoute
+  NomeRoute: typeof NomeRoute
+  PerfilRoute: typeof PerfilRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   SuporteRoute: typeof SuporteRoute
   TermosRoute: typeof TermosRoute
+  CCodigoRoute: typeof CCodigoRoute
+  ViagensNovaRoute: typeof ViagensNovaRoute
+  ViagensIndexRoute: typeof ViagensIndexRoute
+  ViagensIdConvidarRoute: typeof ViagensIdConvidarRoute
+  ViagensIdEditarRoute: typeof ViagensIdEditarRoute
+  ViagensIdIndexRoute: typeof ViagensIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -94,11 +234,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/convite': {
+      id: '/convite'
+      path: '/convite'
+      fullPath: '/convite'
+      preLoaderRoute: typeof ConviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/excluir-conta': {
       id: '/excluir-conta'
       path: '/excluir-conta'
       fullPath: '/excluir-conta'
       preLoaderRoute: typeof ExcluirContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nome': {
+      id: '/nome'
+      path: '/nome'
+      fullPath: '/nome'
+      preLoaderRoute: typeof NomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -122,15 +290,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/c/$codigo': {
+      id: '/c/$codigo'
+      path: '/c/$codigo'
+      fullPath: '/c/$codigo'
+      preLoaderRoute: typeof CCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/': {
+      id: '/viagens/'
+      path: '/viagens'
+      fullPath: '/viagens/'
+      preLoaderRoute: typeof ViagensIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/nova': {
+      id: '/viagens/nova'
+      path: '/viagens/nova'
+      fullPath: '/viagens/nova'
+      preLoaderRoute: typeof ViagensNovaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/': {
+      id: '/viagens/$id/'
+      path: '/viagens/$id'
+      fullPath: '/viagens/$id/'
+      preLoaderRoute: typeof ViagensIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/convidar': {
+      id: '/viagens/$id/convidar'
+      path: '/viagens/$id/convidar'
+      fullPath: '/viagens/$id/convidar'
+      preLoaderRoute: typeof ViagensIdConvidarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/editar': {
+      id: '/viagens/$id/editar'
+      path: '/viagens/$id/editar'
+      fullPath: '/viagens/$id/editar'
+      preLoaderRoute: typeof ViagensIdEditarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConviteRoute: ConviteRoute,
+  EntrarRoute: EntrarRoute,
   ExcluirContaRoute: ExcluirContaRoute,
+  NomeRoute: NomeRoute,
+  PerfilRoute: PerfilRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   SuporteRoute: SuporteRoute,
   TermosRoute: TermosRoute,
+  CCodigoRoute: CCodigoRoute,
+  ViagensNovaRoute: ViagensNovaRoute,
+  ViagensIndexRoute: ViagensIndexRoute,
+  ViagensIdConvidarRoute: ViagensIdConvidarRoute,
+  ViagensIdEditarRoute: ViagensIdEditarRoute,
+  ViagensIdIndexRoute: ViagensIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -18,17 +18,24 @@
 ## Estrutura
 
 - `src/routes/`: páginas.
-  - Por enquanto só `index`, a landing.
+  - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
+  - A área logada, igual ao app: `entrar`, `nome`, `viagens/`, `convite`, `c/$codigo`, `perfil`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e chamada final).
 - `src/features/lista-de-espera.tsx`: formulário "Quero testar".
-- `src/components/ui/`: botão e input. `logo.tsx` e `layout.tsx` têm o cabeçalho e o
+- `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
+  `/entrar`, sem nome → `/nome`).
+- `src/features/viagens/`: formulário da viagem e o link "voltar".
+- `src/components/ui/`: botão, input e `app.tsx` (avatar, selo, campo, aviso, confirmação). `logo.tsx` e `layout.tsx` têm o cabeçalho e o
   rodapé.
 - `src/lib/`:
   - `api.ts`: cliente HTTP;
   - `tipos.ts`: contratos com a API;
   - `config.ts`: variáveis de ambiente;
-  - `planos.ts` e `conteudo.ts`: textos e preços da landing.
+  - `planos.ts` e `conteudo.ts`: textos e preços da landing;
+  - `sessao.tsx` + `sessao-contexto.ts`: token no `localStorage`, usuário logado e para onde
+    ir depois do login;
+  - `consultas.ts`, `convite.ts`, `datas.ts`, `esquemas.ts`: iguais aos do `viajunto-mobile`.
 - `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
@@ -37,13 +44,14 @@
 
 ## Regras específicas do web
 
-- **A API ainda não existe e a integração fica em aberto.**
-  - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`, igual à
-    seção "API pendente" do contexto.
+- **Web e app fazem o mesmo.** Cada versão do `docs/planejamento.md` entra no app e no site.
+  - Mesmas regras, textos e validações do app. `consultas.ts`, `convite.ts`, `datas.ts` e
+    `esquemas.ts` são cópias dos do mobile: mudou lá, mude aqui.
+  - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.
   - Sem `VITE_API_URL`, `request` lança `ApiError` com o código `api_indisponivel`, e a
     tela diz que a função "abre em breve".
-- **A API é a fonte da verdade** quando existir: o web não calcula saldo, divisão nem
+- **A API é a fonte da verdade**: o web não calcula saldo, divisão nem
   resultado de votação, só mostra o que a API devolve.
 - **Planos e preços** ficam em `lib/planos.ts`, iguais à discovery. Se mudarem, atualize
   os dois lugares.
@@ -54,15 +62,18 @@
   - Botões são pílulas, com alvo de toque mínimo de 44 px.
   - Ícones do `lucide-react`, nunca emoji.
 - **Páginas pré-renderizadas** (`src/prerender.tsx` + `scripts/prerender.mjs`, que rodam
-  no `yarn build`): toda página nova de conteúdo público entra em `PAGINAS`.
+  no `yarn build`): toda página nova de conteúdo público entra em `PAGINAS`. As telas
+  logadas e o convite não entram (dependem da sessão e da API).
 - **Texto:** pt-BR, no tom da marca ("Bora?", "Contas zeradas! Amizade preservada.").
 
 ## Validar antes de subir
 
-Rode `yarn lint`, `yarn build`, `yarn test` e `yarn test:e2e`. Os e2e não precisam da API:
+Rode `yarn lint`, `yarn build`, `yarn test` e `yarn test:e2e`, nos dois modos. Os e2e
+não precisam da API:
 
 - sem `VITE_API_URL`, testam o aviso de "abre em breve";
-- com `VITE_API_URL`, simulam a resposta da API.
+- com `VITE_API_URL` (qualquer URL, ex.: `VITE_API_URL=http://api.teste yarn test:e2e`),
+  simulam a API: login, nome, criar viagem, convite e perfil (`e2e/conta.spec.ts`).
 
 ## Fluxo de branches
 

@@ -49,3 +49,26 @@ describe("api", () => {
     await expect(api.entrarNaListaDeEspera({ email: "a@b.com", origem: "landing" })).rejects.toMatchObject({ codigo: "sem_conexao" });
   });
 });
+
+describe("api com sessão", () => {
+  it("manda o token da sessão e avisa quando a API recusa (401)", async () => {
+    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => resposta({ erro: "Entre de novo.", codigo: "nao_autenticado" }, 401));
+    vi.stubGlobal("fetch", fetch);
+    const { api, configurarAuth } = await carregarApi("https://api.exemplo.com");
+    const expirou = vi.fn();
+    configurarAuth(() => "tok", expirou);
+    await expect(api.viagens()).rejects.toThrow("Entre de novo.");
+    expect((fetch.mock.calls[0]![1]!.headers as Record<string, string>).Authorization).toBe("Bearer tok");
+    expect(expirou).toHaveBeenCalledOnce();
+  });
+
+  it("a prévia do convite é pública: vai sem token", async () => {
+    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => resposta({ codigo: "VJ7K2MPQ" }));
+    vi.stubGlobal("fetch", fetch);
+    const { api, configurarAuth } = await carregarApi("https://api.exemplo.com");
+    configurarAuth(() => "tok", () => {});
+    await api.previaConvite("VJ7K2MPQ");
+    expect(fetch.mock.calls[0]![0]).toBe("https://api.exemplo.com/convites/VJ7K2MPQ");
+    expect((fetch.mock.calls[0]![1]!.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
+});

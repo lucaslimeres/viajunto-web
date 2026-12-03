@@ -1,0 +1,95 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useForm } from "react-hook-form";
+import { Pagina } from "@/components/layout";
+import { Aviso, Avatar, Campo, Confirmar } from "@/components/ui/app";
+import { Button } from "@/components/ui/button";
+import { AreaLogada } from "@/features/conta/area-logada";
+import { Voltar } from "@/features/viagens/voltar";
+import { api, mensagemErro } from "@/lib/api";
+import { esquemaNome } from "@/lib/esquemas";
+import { useSessao } from "@/lib/sessao-contexto";
+import type { Usuario } from "@/lib/tipos";
+
+export const Route = createFileRoute("/perfil")({
+  component: () => (
+    <AreaLogada>
+      <Perfil />
+    </AreaLogada>
+  ),
+});
+
+function Perfil() {
+  const { usuario } = useSessao();
+  return usuario ? <FormPerfil usuario={usuario} /> : null;
+}
+
+function FormPerfil({ usuario }: { usuario: Usuario }) {
+  const { atualizarUsuario, sair, esquecer } = useSessao();
+  const navigate = useNavigate();
+  const form = useForm({ resolver: zodResolver(esquemaNome), defaultValues: { nome: usuario.nome ?? "" } });
+  const salvar = useMutation({
+    mutationFn: (nome: string) => api.salvarNome(nome),
+    onSuccess: (u) => {
+      atualizarUsuario(u);
+      form.reset({ nome: u.nome ?? "" });
+    },
+  });
+  const excluir = useMutation({
+    mutationFn: api.excluirConta,
+    // Sai da área logada antes de limpar a sessão; senão a guarda manda para /entrar.
+    onSuccess: () => void navigate({ to: "/", replace: true }).then(esquecer),
+  });
+
+  return (
+    <Pagina>
+      <Voltar to="/viagens" rotulo="Suas viagens" />
+      <div className="mb-8 flex items-center gap-4">
+        <Avatar nome={usuario.nome ?? "?"} tamanho={72} />
+        <div className="min-w-0">
+          <h1 className="font-display truncate text-4xl leading-tight">{usuario.nome}</h1>
+          <p className="truncate text-texto-3">{usuario.email}</p>
+        </div>
+      </div>
+
+      <form noValidate onSubmit={form.handleSubmit((d) => salvar.mutate(d.nome))} className="mb-10 flex flex-col gap-4">
+        <Campo rotulo="Nome ou apelido" maxLength={40} erro={form.formState.errors.nome?.message} {...form.register("nome")} />
+        <Aviso>{salvar.isError ? mensagemErro(salvar.error) : null}</Aviso>
+        <Button type="submit" variant="grafite" disabled={salvar.isPending} className="self-start">
+          {salvar.isSuccess && !form.formState.isDirty ? "Nome salvo" : "Salvar nome"}
+        </Button>
+      </form>
+
+      <div className="flex flex-col gap-3 border-t border-borda pt-8 sm:flex-row">
+        <Button
+          variant="contorno"
+          onClick={() => void navigate({ to: "/", replace: true }).then(sair)}
+        >
+          Sair da conta
+        </Button>
+        <Confirmar
+          titulo="Excluir sua conta?"
+          texto="Seus dados são apagados e você sai de todas as viagens. Nas viagens que você organiza, quem entrou primeiro passa a organizar. Não dá para desfazer."
+          confirmar="Excluir conta"
+          aoConfirmar={() => excluir.mutate()}
+          gatilho={
+            <Button variant="perigo" disabled={excluir.isPending}>
+              Excluir minha conta
+            </Button>
+          }
+        />
+      </div>
+      {excluir.isError ? <Aviso>{mensagemErro(excluir.error)}</Aviso> : null}
+
+      <p className="mt-10 flex flex-wrap gap-x-5 text-sm">
+        <Link to="/termos" className="inline-flex min-h-11 items-center font-semibold text-texto-2 hover:text-link">
+          Termos de uso
+        </Link>
+        <Link to="/privacidade" className="inline-flex min-h-11 items-center font-semibold text-texto-2 hover:text-link">
+          Política de privacidade
+        </Link>
+      </p>
+    </Pagina>
+  );
+}
