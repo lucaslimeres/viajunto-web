@@ -39,7 +39,9 @@
 - `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
-  - `og-image-1200x630.png` de `marca/social/`.
+  - `og-image-1200x630.png` de `marca/social/`;
+  - `marca/email/horizontal-cor-640.png` de `marca/logo/png/sem-fundo/`: o logo do e-mail do
+    código de login, que a API carrega daqui (`SITE_URL/marca/email/`). Não renomeie.
   Não edite aqui: gere de novo no contexto e copie.
 
 ## Regras específicas do web
