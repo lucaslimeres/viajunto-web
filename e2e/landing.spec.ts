@@ -34,3 +34,24 @@ test("sem API, a lista de espera avisa que abre em breve", async ({ page }) => {
   await page.getByRole("button", { name: "Quero testar" }).click();
   await expect(page.getByText(/A lista de espera abre em breve/)).toBeVisible();
 });
+
+test("páginas das lojas: privacidade, termos, exclusão de conta e suporte", async ({ page }) => {
+  for (const [caminho, titulo] of [
+    ["/privacidade", "Política de privacidade"],
+    ["/termos", "Termos de uso"],
+    ["/excluir-conta", "Excluir a sua conta"],
+    ["/suporte", "Como podemos ajudar?"],
+  ]) {
+    await page.goto(caminho);
+    await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
+    await expect(page.getByRole("link", { name: "contato@viajunto.com.br" }).first()).toBeVisible();
+    const larguras = await page.evaluate(() => ({ pagina: document.documentElement.scrollWidth, tela: window.innerWidth }));
+    expect(larguras.pagina).toBeLessThanOrEqual(larguras.tela);
+  }
+});
+
+test("o rodapé leva às páginas institucionais", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Institucional" }).getByRole("link", { name: "Privacidade" }).click();
+  await expect(page).toHaveURL(/\/privacidade$/);
+});
