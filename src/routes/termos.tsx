@@ -50,7 +50,24 @@ function Termos() {
           <li>Tentar acessar contas ou viagens de outras pessoas, sobrecarregar o serviço ou copiar o app.</li>
           <li>Escrever conteúdo ofensivo, discriminatório ou que viole direitos de terceiros.</li>
         </ul>
-        <p>Se isso acontecer, podemos remover o conteúdo e suspender ou excluir a conta.</p>
+        <p>O Viajunto tem tolerância zero com conteúdo ofensivo e com quem abusa de outras pessoas. Se isso acontecer, removemos o conteúdo e suspendemos ou excluímos a conta.</p>
+      </Secao>
+
+      <Secao titulo="Denúncias e bloqueio">
+        <ul>
+          <li>
+            Dá para <strong>denunciar</strong> uma viagem (na tela da viagem ou no convite) e qualquer pessoa da viagem (tocando no nome dela). Também vale
+            escrever para <LinkEmail assunto="Denúncia" />.
+          </li>
+          <li>
+            Dá para <strong>bloquear</strong> alguém. A pessoa não fica sabendo, sai das viagens que você organiza e não entra mais nelas pelo convite; nas
+            outras viagens, o nome dela fica escondido para você. Você desbloqueia quando quiser, no perfil.
+          </li>
+          <li>
+            Analisamos toda denúncia em até 24 horas. Quando o conteúdo viola estes termos, ele é removido e a conta de quem o publicou pode ser suspensa ou
+            excluída. Quem denuncia não é identificado para quem foi denunciado.
+          </li>
+        </ul>
       </Secao>
 
       <Secao titulo="O que o Viajunto não faz">

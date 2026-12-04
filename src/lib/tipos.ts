@@ -29,7 +29,8 @@ export type DadosViagem = { nome: string; destino: string; dataIda: string; data
 /** GET /viagens */
 export type ViagemResumo = DadosViagem & { id: string; papel: Papel; totalMembros: number };
 
-export type Membro = { id: string; nome: string; papel: Papel; entrouEm: string; voce: boolean };
+/** Quem você bloqueou vem com `bloqueado: true` e o nome "Pessoa bloqueada". */
+export type Membro = { id: string; nome: string; papel: Papel; entrouEm: string; voce: boolean; bloqueado: boolean };
 
 export type Convite = { codigo: string; link: string };
 
@@ -41,3 +42,10 @@ export type PreviaConvite = { codigo: string; viagem: DadosViagem; organizador: 
 
 /** POST /convites/:codigo/entrar */
 export type EntradaConvite = { viagemId: string; jaEraMembro: boolean };
+
+export type Motivo = "ofensivo" | "assedio" | "golpe" | "sexual" | "outro";
+
+/** Viagem: pelo `viagemId` (sendo membro) ou pelo `codigo` do convite. Pessoa: `viagemId` + `usuarioId`. */
+export type NovaDenuncia = { alvo: "viagem" | "membro"; viagemId?: string; codigo?: string; usuarioId?: string; motivo: Motivo; detalhe?: string };
+
+export type PessoaBloqueada = { id: string; nome: string };
