@@ -81,5 +81,6 @@ não precisam da API:
 ## Fluxo de branches
 
 As branches são `feat/<assunto>` ou `fix/<assunto>`, criadas a partir da `main`. Quando
-o trabalho termina, entra na `staging`. Só vai para a `main` depois que o Lucas aprovar os
-testes em staging.
+o trabalho termina, entra direto na `staging` (merge `--no-ff` e push) e na hora abre um PR
+de `staging` para `main` (ou atualiza o que já estiver aberto). O Lucas só aprova e faz o
+merge na `main`. Toda resposta a uma solicitação traz o link dos PRs abertos ou atualizados.
