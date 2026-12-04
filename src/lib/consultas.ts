@@ -10,6 +10,7 @@ export const chaves = {
   bloqueados: ["bloqueados"] as const,
   info: (id: string) => ["viagens", id, "info"] as const,
   roteiro: (id: string) => ["viagens", id, "roteiro"] as const,
+  notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
 export const useViagens = () => useQuery({ queryKey: chaves.viagens, queryFn: api.viagens });
@@ -137,4 +138,18 @@ export function useEuVou(viagemId: string) {
         r ? { dias: r.dias.map((d) => ({ ...d, itens: d.itens.map((i) => (i.id === novo.id ? novo : i)) })) } : r,
       ),
   });
+}
+
+/** Lista de notificações (de uma viagem, com `viagemId`). Atualiza sozinha a cada minuto com o app aberto. */
+export const useNotificacoes = (viagemId?: string) =>
+  useQuery({ queryKey: chaves.notificacoes(viagemId), queryFn: () => api.notificacoes(viagemId), refetchInterval: 60_000 });
+
+export function useMarcarLida() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (id: string) => api.marcarLida(id), onSuccess: () => qc.invalidateQueries({ queryKey: ["notificacoes"] }) });
+}
+
+export function useMarcarTodasLidas(viagemId?: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: () => api.marcarTodasLidas(viagemId), onSuccess: () => qc.invalidateQueries({ queryKey: ["notificacoes"] }) });
 }

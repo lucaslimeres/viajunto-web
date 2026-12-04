@@ -29,6 +29,7 @@ import { Route as ViagensIdDiaRouteImport } from './routes/viagens/$id/dia'
 import { Route as ViagensIdEditarRouteImport } from './routes/viagens/$id/editar'
 import { Route as ViagensIdEditarInfoRouteImport } from './routes/viagens/$id/editar-info'
 import { Route as ViagensIdInfoRouteImport } from './routes/viagens/$id/info'
+import { Route as ViagensIdNotificacoesRouteImport } from './routes/viagens/$id/notificacoes'
 import { Route as ViagensIdProgramaRouteImport } from './routes/viagens/$id/programa'
 import { Route as ViagensIdRoteiroRouteImport } from './routes/viagens/$id/roteiro'
 import { Route as ViagensIdPessoaUsuarioIdRouteImport } from './routes/viagens/$id/pessoa/$usuarioId'
@@ -133,6 +134,11 @@ const ViagensIdInfoRoute = ViagensIdInfoRouteImport.update({
   path: '/viagens/$id/info',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdNotificacoesRoute = ViagensIdNotificacoesRouteImport.update({
+  id: '/viagens/$id/notificacoes',
+  path: '/viagens/$id/notificacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ViagensIdProgramaRoute = ViagensIdProgramaRouteImport.update({
   id: '/viagens/$id/programa',
   path: '/viagens/$id/programa',
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
   '/viagens/$id/editar-info': typeof ViagensIdEditarInfoRoute
   '/viagens/$id/info': typeof ViagensIdInfoRoute
+  '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
@@ -195,6 +202,7 @@ export interface FileRoutesByTo {
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
   '/viagens/$id/editar-info': typeof ViagensIdEditarInfoRoute
   '/viagens/$id/info': typeof ViagensIdInfoRoute
+  '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id': typeof ViagensIdIndexRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
   '/viagens/$id/editar-info': typeof ViagensIdEditarInfoRoute
   '/viagens/$id/info': typeof ViagensIdInfoRoute
+  '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/editar'
     | '/viagens/$id/editar-info'
     | '/viagens/$id/info'
+    | '/viagens/$id/notificacoes'
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/editar'
     | '/viagens/$id/editar-info'
     | '/viagens/$id/info'
+    | '/viagens/$id/notificacoes'
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id'
@@ -298,6 +309,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/editar'
     | '/viagens/$id/editar-info'
     | '/viagens/$id/info'
+    | '/viagens/$id/notificacoes'
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   ViagensIdEditarRoute: typeof ViagensIdEditarRoute
   ViagensIdEditarInfoRoute: typeof ViagensIdEditarInfoRoute
   ViagensIdInfoRoute: typeof ViagensIdInfoRoute
+  ViagensIdNotificacoesRoute: typeof ViagensIdNotificacoesRoute
   ViagensIdProgramaRoute: typeof ViagensIdProgramaRoute
   ViagensIdRoteiroRoute: typeof ViagensIdRoteiroRoute
   ViagensIdIndexRoute: typeof ViagensIdIndexRoute
@@ -472,6 +485,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/notificacoes': {
+      id: '/viagens/$id/notificacoes'
+      path: '/viagens/$id/notificacoes'
+      fullPath: '/viagens/$id/notificacoes'
+      preLoaderRoute: typeof ViagensIdNotificacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/programa': {
       id: '/viagens/$id/programa'
       path: '/viagens/$id/programa'
@@ -516,6 +536,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdEditarRoute: ViagensIdEditarRoute,
   ViagensIdEditarInfoRoute: ViagensIdEditarInfoRoute,
   ViagensIdInfoRoute: ViagensIdInfoRoute,
+  ViagensIdNotificacoesRoute: ViagensIdNotificacoesRoute,
   ViagensIdProgramaRoute: ViagensIdProgramaRoute,
   ViagensIdRoteiroRoute: ViagensIdRoteiroRoute,
   ViagensIdIndexRoute: ViagensIdIndexRoute,
