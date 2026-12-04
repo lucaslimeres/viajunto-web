@@ -4,6 +4,7 @@ import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
+import { AbasViagem } from "@/features/viagens/abas";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { useNotificacoes, useRemoverMembro, useViagem } from "@/lib/consultas";
@@ -45,6 +46,7 @@ function TelaViagem() {
   return (
     <Pagina>
       <Voltar to="/viagens" rotulo="Suas viagens" />
+      <AbasViagem id={id} atual="viagem" />
 
       <section className="mb-8 flex flex-col gap-3 rounded-3xl bg-coral p-6 text-tinta-coral sm:p-8">
         <div className="flex items-start justify-between gap-4">

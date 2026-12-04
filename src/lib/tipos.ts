@@ -18,7 +18,7 @@ export interface RespostaListaDeEspera {
 // ---- Versão 1.0: conta, viagem e convite ----
 
 /** `notificacoes`: recebe os avisos no celular (1.2). Sem o campo, vale como ligado. */
-export type Usuario = { id: string; email: string; nome: string | null; notificacoes?: boolean };
+export type Usuario = { id: string; email: string; nome: string | null; notificacoes?: boolean; pix?: ChavePix | null };
 
 /** POST /auth/entrar */
 export type Sessao = { token: string; usuario: Usuario; novo: boolean };
@@ -83,7 +83,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -98,3 +98,74 @@ export type Notificacao = {
 };
 
 export type ListaNotificacoes = { naoLidas: number; itens: Notificacao[] };
+
+// ---- Versão 1.3: despesas e acerto (valores sempre em centavos) ----
+
+export type TipoPix = "cpf" | "cnpj" | "telefone" | "email" | "aleatoria";
+export type ChavePix = { tipo: TipoPix; chave: string };
+
+/** Pessoa nas contas. `id` "excluida" é quem excluiu a conta; `saiu` é quem não está mais na viagem. */
+export type PessoaContas = { id: string; nome: string; saiu: boolean };
+
+export type CategoriaDespesa = "mercado" | "bebida" | "comida" | "casa" | "transporte" | "outro";
+export type Divisao = "igual" | "participantes" | "valores";
+
+export type DadosDespesa = {
+  descricao: string;
+  valor: number;
+  categoria: CategoriaDespesa;
+  pagoPor: string;
+  divisao: Divisao;
+  participantes?: string[];
+  grupoId?: string | null;
+  valores?: { usuarioId: string; valor: number }[];
+};
+
+export type ResumoDespesa = {
+  id: string;
+  descricao: string;
+  valor: number;
+  categoria: CategoriaDespesa;
+  pagoPor: PessoaContas;
+  divisao: Divisao;
+  /** Nome do grupo de consumo ("Quem bebe"), em "só quem participou". */
+  grupo: string | null;
+  participantes: number;
+  minhaParte: number;
+  criadoEm: string;
+  podeEditar: boolean;
+};
+
+export type DetalheDespesa = ResumoDespesa & { grupoId: string | null; criadoPor: PessoaContas | null; partes: { pessoa: PessoaContas; valor: number }[] };
+
+export type Simulacao = { partes: { pessoa: PessoaContas; valor: number }[] };
+
+export type SituacaoPix = "pendente" | "aguardando";
+
+/** GET /viagens/:id/contas */
+export type Contas = {
+  total: number;
+  porPessoa: number;
+  pessoas: number;
+  /** Positivo: tem a receber. */
+  saldo: number;
+  devo: { para: PessoaContas; valor: number; situacao: SituacaoPix }[];
+  recebo: number;
+  paraConfirmar: number;
+  despesas: ResumoDespesa[];
+};
+
+export type Transferencia = { de: PessoaContas; para: PessoaContas; valor: number; situacao: SituacaoPix; pagamentoId: string | null };
+
+/** GET /viagens/:id/acerto */
+export type Acerto = {
+  semSimplificar: number;
+  transferencias: Transferencia[];
+  minhas: { para: PessoaContas; valor: number; situacao: SituacaoPix; pagamentoId: string | null; pix: (ChavePix & { copiaECola: string }) | null }[];
+  paraConfirmar: { id: string; de: PessoaContas; valor: number; criadoEm: string }[];
+  meusAvisos: { id: string; para: PessoaContas; valor: number; criadoEm: string }[];
+  pagas: { id: string; de: PessoaContas; para: PessoaContas; valor: number; confirmadoEm: string }[];
+  saldos: { pessoa: PessoaContas; saldo: number }[];
+};
+
+export type GrupoConsumo = { id: string; nome: string; membros: string[] };
