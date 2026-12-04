@@ -32,6 +32,23 @@ function Suporte() {
         </ul>
       </Secao>
 
+      <Secao titulo="Denunciar ou bloquear alguém">
+        <ul>
+          <li>
+            Para denunciar uma pessoa ou bloquear alguém, abra a viagem e toque no nome da pessoa em <strong>Quem vai</strong>. Lá estão{" "}
+            <strong>Denunciar</strong> e <strong>Bloquear</strong>.
+          </li>
+          <li>
+            Para denunciar uma viagem, abra a viagem e toque em <strong>Denunciar viagem</strong>. Recebeu um convite estranho? Na tela do convite tem{" "}
+            <strong>Denunciar convite</strong>.
+          </li>
+          <li>As pessoas bloqueadas ficam no seu perfil, em <strong>Pessoas bloqueadas</strong>, onde dá para desbloquear.</li>
+          <li>
+            A gente analisa toda denúncia em até 24 horas. Se for urgente ou se preferir, escreva para <LinkEmail assunto="Denúncia" />.
+          </li>
+        </ul>
+      </Secao>
+
       <Secao titulo="Privacidade e conta">
         <ul>
           <li><Link to="/privacidade" className="font-semibold text-link underline underline-offset-2 hover:text-link-hover">Política de privacidade</Link></li>

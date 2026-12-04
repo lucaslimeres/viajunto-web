@@ -46,6 +46,10 @@ function Privacidade() {
             <strong>Dados técnicos de acesso</strong>: a sessão do seu celular e os códigos de login (os dois guardados só em formato cifrado), com data e
             número de tentativas, para proteger a sua conta.
           </li>
+          <li>
+            <strong>Denúncias e bloqueios</strong>: quando você denuncia, guardamos quem denunciou, o motivo, o detalhe que você escreveu e uma cópia do que foi
+            denunciado (nome da viagem e destino, ou o nome da pessoa). Quando você bloqueia alguém, guardamos quem você bloqueou.
+          </li>
         </ul>
         <p>
           <strong>No site:</strong> o e-mail que você deixa na lista de espera, para avisar quando abrir.
@@ -82,6 +86,9 @@ function Privacidade() {
             organizador pode gerar um código novo a qualquer hora, e o antigo deixa de valer.
           </li>
           <li>O seu e-mail não aparece para ninguém.</li>
+          <li>
+            Ninguém fica sabendo que você denunciou ou bloqueou. As denúncias são vistas só pela equipe do Viajunto, para analisar e tomar uma providência.
+          </li>
         </ul>
       </Secao>
 
@@ -92,7 +99,7 @@ function Privacidade() {
             <strong>Railway</strong>: servidores da API e do banco de dados.
           </li>
           <li>
-            <strong>Resend</strong>: envio do e-mail com o código de login.
+            <strong>Resend</strong>: envio do e-mail com o código de login e do aviso de denúncia para a nossa equipe.
           </li>
           <li>
             <strong>Vercel</strong>: hospedagem do site.
@@ -111,6 +118,10 @@ function Privacidade() {
         <ul>
           <li>Os dados da conta e das viagens ficam enquanto a conta existir.</li>
           <li>O código de login vale 10 minutos e não pode ser usado de novo.</li>
+          <li>
+            Denúncias ficam guardadas mesmo depois que a conta de quem denunciou ou de quem foi denunciado é excluída (sem ligação com a conta apagada), para
+            cuidar da segurança de todo mundo e atender a lei. Os bloqueios são apagados junto com a conta.
+          </li>
           <li>
             Quando você exclui a conta, apagamos na hora o e-mail, o nome, as sessões e a sua participação nas viagens. As viagens que você organizava
             passam para a pessoa que entrou primeiro; se ninguém mais estiver nela, a viagem é apagada.

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, MapPin, Pencil, UserPlus } from "lucide-react";
+import { CalendarDays, ChevronRight, MapPin, Pencil, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -81,36 +81,44 @@ function TelaViagem() {
       {remover.isError ? <Aviso>{mensagemErro(remover.error)}</Aviso> : null}
 
       <ul className="mb-4 flex flex-col gap-3">
-        {v.membros.map((m) => (
-          <li key={m.id} className="flex items-center gap-3 rounded-2xl border border-borda bg-white px-4 py-3">
-            <Avatar nome={m.nome} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">
-                {m.nome}
-                {m.voce ? <span className="font-normal text-texto-3"> (você)</span> : null}
-              </p>
-              {m.papel === "organizador" ? <p className="text-sm text-texto-3">Organiza a viagem</p> : null}
-            </div>
-            {organizo && !m.voce ? (
-              <Confirmar
-                titulo={`Tirar ${m.nome} da viagem?`}
-                texto="A pessoa deixa de ver a viagem. Para voltar, precisa de um convite."
-                confirmar="Tirar"
-                aoConfirmar={() => remover.mutate(m.id)}
-                gatilho={
-                  <Button variant="texto" tamanho="pequeno" aria-label={`Tirar ${m.nome} da viagem`}>
-                    Tirar
-                  </Button>
-                }
-              />
-            ) : null}
-          </li>
-        ))}
+        {v.membros.map((m) => {
+          const linha = (
+            <>
+              <Avatar nome={m.nome} />
+              <div className="min-w-0 flex-1">
+                <p className={m.bloqueado ? "truncate font-semibold text-texto-3" : "truncate font-semibold"}>
+                  {m.nome}
+                  {m.voce ? <span className="font-normal text-texto-3"> (você)</span> : null}
+                </p>
+                {m.papel === "organizador" ? <p className="text-sm text-texto-3">Organiza a viagem</p> : null}
+              </div>
+            </>
+          );
+          const caixa = "flex items-center gap-3 rounded-2xl border border-borda bg-white px-4 py-3";
+          // Clicar em alguém abre denunciar, bloquear e (para quem organiza) tirar da viagem.
+          return (
+            <li key={m.id}>
+              {m.voce ? (
+                <div className={caixa}>{linha}</div>
+              ) : (
+                <Link
+                  to="/viagens/$id/pessoa/$usuarioId"
+                  params={{ id, usuarioId: m.id }}
+                  aria-label={`${m.nome}: opções`}
+                  className={`${caixa} hover:border-borda-forte`}
+                >
+                  {linha}
+                  <ChevronRight aria-hidden className="size-5 text-texto-3" />
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {sozinho ? <p className="mb-4 text-texto-3">Ainda é só você. Manda o convite no grupo do WhatsApp!</p> : null}
 
       {eu ? (
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-x-4">
           <Confirmar
             titulo="Sair da viagem?"
             texto={avisoSair}
@@ -122,6 +130,13 @@ function TelaViagem() {
               </Button>
             }
           />
+          {!organizo ? (
+            <Button asChild variant="texto">
+              <Link to="/denunciar" search={{ alvo: "viagem", viagemId: v.id, nome: v.nome }}>
+                Denunciar viagem
+              </Link>
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </Pagina>

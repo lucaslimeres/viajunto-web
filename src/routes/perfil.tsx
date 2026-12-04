@@ -61,7 +61,10 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
         </Button>
       </form>
 
-      <div className="flex flex-col gap-3 border-t border-borda pt-8 sm:flex-row">
+      <div className="flex flex-col gap-3 border-t border-borda pt-8 sm:flex-row sm:flex-wrap">
+        <Button asChild variant="contorno">
+          <Link to="/bloqueados">Pessoas bloqueadas</Link>
+        </Button>
         <Button
           variant="contorno"
           onClick={() => void navigate({ to: "/", replace: true }).then(sair)}
@@ -83,6 +86,9 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
       {excluir.isError ? <Aviso>{mensagemErro(excluir.error)}</Aviso> : null}
 
       <p className="mt-10 flex flex-wrap gap-x-5 text-sm">
+        <Link to="/suporte" className="inline-flex min-h-11 items-center font-semibold text-texto-2 hover:text-link">
+          Ajuda e denúncias
+        </Link>
         <Link to="/termos" className="inline-flex min-h-11 items-center font-semibold text-texto-2 hover:text-link">
           Termos de uso
         </Link>
