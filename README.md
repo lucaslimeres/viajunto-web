@@ -48,7 +48,9 @@ funciona e as telas que precisam da API dizem que "abre em breve".
 | `/viagens/$id`, `/viagens/$id/editar`, `/viagens/$id/convidar` | Viagem com os membros, editar ou excluir, e o convite |
 | `/convite` | "Tenho um convite": colar o link ou digitar o código |
 | `/c/$codigo` | Link do convite. Abre o app no celular quando ele está instalado; sem o app, a pessoa entra por aqui |
-| `/perfil` | Nome, sair e excluir a conta |
+| `/viagens/$id/info`, `/roteiro`, `/notificacoes` | Informações e roteiro (1.1) e notificações (1.2) |
+| `/viagens/$id/contas`, `/despesa`, `/acerto`, `/grupos`, `/grupo` | Contas da viagem, nova despesa ou edição, acerto via Pix e grupos de consumo (1.3) |
+| `/perfil`, `/pix` | Nome, chave Pix, sair e excluir a conta |
 
 ## API
 

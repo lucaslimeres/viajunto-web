@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Campo, Confirmar } from "@/components/ui/app";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Voltar } from "@/features/viagens/voltar";
 import { api, mensagemErro } from "@/lib/api";
+import { descreverPix } from "@/lib/dinheiro";
 import { esquemaNome } from "@/lib/esquemas";
 import { useSessao } from "@/lib/sessao-contexto";
 import type { Usuario } from "@/lib/tipos";
@@ -60,6 +62,14 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
           {salvar.isSuccess && !form.formState.isDirty ? "Nome salvo" : "Salvar nome"}
         </Button>
       </form>
+
+      <Link to="/pix" className="mb-10 flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white px-5 py-4 hover:border-borda-forte">
+        <span className="flex-1">
+          <span className="block font-bold">Chave Pix</span>
+          <span className="block text-sm text-texto-3">{usuario.pix ? descreverPix(usuario.pix) : "Cadastre para receber no acerto"}</span>
+        </span>
+        <ChevronRight aria-hidden className="size-5 text-texto-3" />
+      </Link>
 
       <div className="flex flex-col gap-3 border-t border-borda pt-8 sm:flex-row sm:flex-wrap">
         <Button asChild variant="contorno">
