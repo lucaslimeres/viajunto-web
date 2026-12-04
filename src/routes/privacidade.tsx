@@ -49,6 +49,11 @@ function Privacidade() {
             número de tentativas, para proteger a sua conta.
           </li>
           <li>
+            <strong>Notificações</strong>: se você permitir as notificações no celular, guardamos o código de envio do aparelho (um token do serviço de
+            notificações, ligado à sua sessão) e se você quer receber os avisos. Também guardamos as notificações da sua lista, como "Beto entrou na viagem",
+            e quais você já leu.
+          </li>
+          <li>
             <strong>Denúncias e bloqueios</strong>: quando você denuncia, guardamos quem denunciou, o motivo, o detalhe que você escreveu e uma cópia do que foi
             denunciado (nome da viagem e destino, ou o nome da pessoa). Quando você bloqueia alguém, guardamos quem você bloqueou.
           </li>
@@ -69,6 +74,10 @@ function Privacidade() {
           </li>
           <li>
             <strong>Mandar o código de login</strong> e mensagens sobre a conta (execução de contrato).
+          </li>
+          <li>
+            <strong>Avisar o que acontece nas suas viagens</strong>, como quem entrou pelo convite (execução de contrato). No celular, só com a sua permissão;
+            você desliga no perfil do app ou nos ajustes do celular.
           </li>
           <li>
             <strong>Proteger o serviço</strong>: limitar tentativas de código e evitar abuso (legítimo interesse, art. 7º, IX).
@@ -110,6 +119,9 @@ function Privacidade() {
             <strong>Vercel</strong>: hospedagem do site.
           </li>
           <li>
+            <strong>Expo, Apple e Google</strong>: entrega das notificações no celular. Eles recebem o código de envio do aparelho e o texto do aviso.
+          </li>
+          <li>
             <strong>Apple e Google</strong>: distribuição do app pelas lojas, com as próprias políticas de privacidade.
           </li>
         </ul>
@@ -125,7 +137,7 @@ function Privacidade() {
           <li>O código de login vale 10 minutos e não pode ser usado de novo.</li>
           <li>
             Denúncias ficam guardadas mesmo depois que a conta de quem denunciou ou de quem foi denunciado é excluída (sem ligação com a conta apagada), para
-            cuidar da segurança de todo mundo e atender a lei. Os bloqueios são apagados junto com a conta.
+            cuidar da segurança de todo mundo e atender a lei. Os bloqueios e as notificações são apagados junto com a conta, e o aparelho deixa de receber avisos quando você sai da conta nele.
           </li>
           <li>
             Quando você exclui a conta, apagamos na hora o e-mail, o nome, as sessões e a sua participação nas viagens. As viagens que você organizava

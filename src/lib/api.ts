@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, InfoViagem, ItemRoteiro, Roteiro, EntradaConvite, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
+import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Roteiro, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -106,4 +106,8 @@ export const api = {
   bloqueados: () => request<PessoaBloqueada[]>("/bloqueios"),
   bloquear: (usuarioId: string) => request<PessoaBloqueada>("/bloqueios", { method: "POST", body: { usuarioId } }),
   desbloquear: (usuarioId: string) => request<null>(`/bloqueios/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
+
+  notificacoes: (viagemId?: string) => request<ListaNotificacoes>(`/notificacoes${viagemId ? `?viagemId=${encodeURIComponent(viagemId)}` : ""}`),
+  marcarLida: (id: string) => request<null>(`/notificacoes/${encodeURIComponent(id)}/lida`, { method: "POST" }),
+  marcarTodasLidas: (viagemId?: string) => request<null>("/notificacoes/lidas", { method: "POST", body: viagemId ? { viagemId } : {} }),
 };

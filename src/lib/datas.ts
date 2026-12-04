@@ -61,3 +61,27 @@ export function diaEHora(data: string | null, hora: string | null): string | nul
 
 /** Número de diárias (noites) entre a ida e a volta. */
 export const diarias = (ida: string, volta: string) => Math.round((paraData(volta).getTime() - paraData(ida).getTime()) / (24 * 60 * 60 * 1000));
+
+const p2 = (n: number) => String(n).padStart(2, "0");
+const mesmoDia = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const ontemDe = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+
+/** Grupo da lista de notificações: "Hoje", "Ontem" ou "Antes". */
+export function grupoDoDia(instante: string, agora = new Date()): "Hoje" | "Ontem" | "Antes" {
+  const d = new Date(instante);
+  if (mesmoDia(d, agora)) return "Hoje";
+  if (mesmoDia(d, ontemDe(agora))) return "Ontem";
+  return "Antes";
+}
+
+/** Quando foi: "Agora", "Há 12 min", "Há 2 h", "Ontem, 22:14" ou "3 de dez, 18:40". */
+export function quando(instante: string, agora = new Date()): string {
+  const d = new Date(instante);
+  const minutos = Math.floor((agora.getTime() - d.getTime()) / 60_000);
+  const hora = `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  if (minutos < 1) return "Agora";
+  if (mesmoDia(d, agora)) return minutos < 60 ? `Há ${minutos} min` : `Há ${Math.floor(minutos / 60)} h`;
+  if (mesmoDia(d, ontemDe(agora))) return `Ontem, ${hora}`;
+  const ano = d.getFullYear() !== agora.getFullYear() ? ` de ${d.getFullYear()}` : "";
+  return `${d.getDate()} de ${MESES[d.getMonth()]}${ano}, ${hora}`;
+}

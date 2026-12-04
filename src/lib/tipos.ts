@@ -17,7 +17,8 @@ export interface RespostaListaDeEspera {
 
 // ---- Versão 1.0: conta, viagem e convite ----
 
-export type Usuario = { id: string; email: string; nome: string | null };
+/** `notificacoes`: recebe os avisos no celular (1.2). Sem o campo, vale como ligado. */
+export type Usuario = { id: string; email: string; nome: string | null; notificacoes?: boolean };
 
 /** POST /auth/entrar */
 export type Sessao = { token: string; usuario: Usuario; novo: boolean };
@@ -78,3 +79,22 @@ export type ItemRoteiro = DadosItem & { id: string; vou: boolean; totalVao: numb
 export type DiaRoteiro = { data: string; titulo: string | null; aviso: string | null; itens: ItemRoteiro[] };
 
 export type Roteiro = { dias: DiaRoteiro[] };
+
+// ---- Versão 1.2: notificações ----
+
+/** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | (string & {});
+
+/** GET /notificacoes */
+export type Notificacao = {
+  id: string;
+  tipo: TipoNotificacao;
+  texto: string;
+  viagemId: string | null;
+  /** Tela que a notificação abre, igual no app e no site (ex.: `/viagens/<id>`). */
+  link: string | null;
+  lida: boolean;
+  criadoEm: string;
+};
+
+export type ListaNotificacoes = { naoLidas: number; itens: Notificacao[] };
