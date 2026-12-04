@@ -20,7 +20,7 @@
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
-    denunciar, bloquear e tirar), `convite`, `c/$codigo`, `perfil`, `denunciar` e `bloqueados`.
+    denunciar, bloquear e tirar; e, da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`), `convite`, `c/$codigo`, `perfil`, `denunciar` e `bloqueados`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e chamada final).
 - `src/features/lista-de-espera.tsx`: formulário "Quero testar".
@@ -36,7 +36,7 @@
   - `planos.ts` e `conteudo.ts`: textos e preços da landing;
   - `sessao.tsx` + `sessao-contexto.ts`: token no `localStorage`, usuário logado e para onde
     ir depois do login;
-  - `consultas.ts`, `convite.ts`, `datas.ts`, `esquemas.ts`: iguais aos do `viajunto-mobile`.
+  - `consultas.ts`, `convite.ts`, `datas.ts`, `esquemas.ts`, `links.ts`: iguais aos do `viajunto-mobile`.
 - `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
@@ -48,8 +48,8 @@
 ## Regras específicas do web
 
 - **Web e app fazem o mesmo.** Cada versão do `docs/planejamento.md` entra no app e no site.
-  - Mesmas regras, textos e validações do app. `consultas.ts`, `convite.ts`, `datas.ts` e
-    `esquemas.ts` são cópias dos do mobile: mudou lá, mude aqui.
+  - Mesmas regras, textos e validações do app. `consultas.ts`, `convite.ts`, `datas.ts`,
+    `esquemas.ts` e `links.ts` são cópias dos do mobile: mudou lá, mude aqui.
   - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.
   - Sem `VITE_API_URL`, `request` lança `ApiError` com o código `api_indisponivel`, e a

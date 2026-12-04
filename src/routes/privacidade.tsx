@@ -40,7 +40,9 @@ function Privacidade() {
             <strong>Nome ou apelido</strong>, que você escolhe e pode mudar quando quiser.
           </li>
           <li>
-            <strong>As viagens</strong> que você cria ou em que entra: nome, destino, datas, quem participa, quem organiza e quando cada pessoa entrou.
+            <strong>As viagens</strong> que você cria ou em que entra: nome, destino, datas, quem participa, quem organiza e quando cada pessoa entrou. Também o
+            que quem organiza escreve nas informações da viagem (endereço, check-in e check-out, Wi-Fi, regras e contatos, como o telefone do caseiro) e no
+            roteiro, e os programas em que você marcou "Eu vou".
           </li>
           <li>
             <strong>Dados técnicos de acesso</strong>: a sessão do seu celular e os códigos de login (os dois guardados só em formato cifrado), com data e
@@ -80,7 +82,10 @@ function Privacidade() {
 
       <Secao titulo="Quem vê o quê">
         <ul>
-          <li>As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro) e as informações da viagem.</li>
+          <li>
+            As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro), as informações da viagem (inclusive o endereço e a senha do
+            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa.
+          </li>
           <li>
             Quem recebe o link ou o código de convite vê o nome, o destino e as datas da viagem, o nome de quem organiza e quantas pessoas já entraram. O
             organizador pode gerar um código novo a qualquer hora, e o antigo deixa de valer.

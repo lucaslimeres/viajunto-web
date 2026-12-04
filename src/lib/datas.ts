@@ -38,3 +38,26 @@ export function contagem(ida: string, volta: string, hoje = new Date()): string 
   if (falta === 0) return "É hoje!";
   return dia <= paraData(volta) ? "Acontecendo agora" : "Já rolou";
 }
+
+const SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+/** "Sáb" */
+export const diaDaSemana = (iso: string) => SEMANA[paraData(iso).getDay()]!;
+
+/** "Sáb 6" */
+export const diaCurto = (iso: string) => `${diaDaSemana(iso)} ${paraData(iso).getDate()}`;
+
+/** "14:00" → "14h", "09:30" → "9h30" */
+export function horaCurta(hora: string): string {
+  const [h, m] = hora.split(":");
+  return `${Number(h)}h${m === "00" ? "" : m}`;
+}
+
+/** "Sáb 6 · 14h", só o dia, só a hora, ou null. */
+export function diaEHora(data: string | null, hora: string | null): string | null {
+  const partes = [data ? diaCurto(data) : null, hora ? horaCurta(hora) : null].filter(Boolean);
+  return partes.length ? partes.join(" · ") : null;
+}
+
+/** Número de diárias (noites) entre a ida e a volta. */
+export const diarias = (ida: string, volta: string) => Math.round((paraData(volta).getTime() - paraData(ida).getTime()) / (24 * 60 * 60 * 1000));
