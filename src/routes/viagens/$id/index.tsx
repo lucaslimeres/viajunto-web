@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, MapPin, Pencil, UserPlus } from "lucide-react";
+import { CalendarDays, ChevronRight, House, MapPin, Pencil, Route as IconeRoteiro, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,19 @@ function TelaViagem() {
           <CalendarDays aria-hidden className="size-5" /> {periodo(v.dataIda, v.dataVolta)}
         </p>
       </section>
+
+      <nav aria-label="Da viagem" className="mb-8 grid grid-cols-2 gap-3">
+        <Link to="/viagens/$id/info" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
+          <House aria-hidden className="size-6" />
+          <span className="font-bold">Informações</span>
+          <span className="text-sm text-texto-3">Endereço, check-in, Wi-Fi e regras</span>
+        </Link>
+        <Link to="/viagens/$id/roteiro" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
+          <IconeRoteiro aria-hidden className="size-6" />
+          <span className="font-bold">Roteiro</span>
+          <span className="text-sm text-texto-3">O que rola em cada dia</span>
+        </Link>
+      </nav>
 
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-bold">Quem vai ({v.membros.length})</h2>

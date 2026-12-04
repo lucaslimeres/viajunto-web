@@ -10,6 +10,8 @@ type Membro = { id: string; nome: string; papel: "organizador" | "membro"; entro
 async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
   let usuario: Usuario | null = inicial.usuario ?? null;
   const denuncias: unknown[] = [];
+  const infos = new Map<string, Record<string, unknown>>();
+  const itens: { id: string; viagemId: string; data: string; hora: string | null; titulo: string; detalhe: string | null; tipo: string; opcional: boolean; vou: boolean; totalVao: number }[] = [];
   const bloqueados = new Map<string, string>();
   const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[] }[] = [];
   const convidada = {
@@ -87,6 +89,28 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     }
     const v = viagens.find((x) => caminho.startsWith(`/viagens/${x.id}`));
     if (v && chave === `GET /viagens/${v.id}`) return json(200, detalhe(v));
+    if (v && chave === `GET /viagens/${v.id}/info`)
+      return json(200, infos.get(v.id) ?? { endereco: null, enderecoDetalhe: null, checkIn: { data: null, hora: null, nota: null }, checkOut: { data: null, hora: null, nota: null }, wifi: { rede: null, senha: null }, regras: [], destaques: [], contatos: [], atualizadoEm: null });
+    if (v && chave === `PUT /viagens/${v.id}/info`) {
+      infos.set(v.id, { ...corpo, atualizadoEm: "2026-12-04T12:00:00Z" });
+      return json(200, infos.get(v.id));
+    }
+    if (v && chave === `GET /viagens/${v.id}/roteiro`) {
+      const dias: string[] = [];
+      for (let d = new Date(`${v.dataIda}T12:00:00Z`); d.toISOString().slice(0, 10) <= v.dataVolta; d.setUTCDate(d.getUTCDate() + 1)) dias.push(d.toISOString().slice(0, 10));
+      return json(200, { dias: dias.map((data) => ({ data, titulo: null, aviso: null, itens: itens.filter((i) => i.viagemId === v.id && i.data === data) })) });
+    }
+    if (v && chave === `POST /viagens/${v.id}/roteiro`) {
+      const item = { id: `i${itens.length + 1}`, viagemId: v.id, ...corpo, vou: false, totalVao: 0 };
+      itens.push(item);
+      return json(201, item);
+    }
+    const item = itens.find((i) => caminho === `/viagens/${v?.id}/roteiro/${i.id}/eu-vou`);
+    if (item && req.method() === "PUT") {
+      if (item.vou !== corpo.vou) item.totalVao += corpo.vou ? 1 : -1;
+      item.vou = corpo.vou;
+      return json(200, item);
+    }
     if (v && chave === `PATCH /viagens/${v.id}`) {
       Object.assign(v, corpo);
       return json(200, detalhe(v));
@@ -184,6 +208,55 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Bia")).toBeVisible();
     await page.getByRole("button", { name: "Desbloquear" }).click();
     await expect(page.getByText("Você não bloqueou ninguém.")).toBeVisible();
+  });
+
+  test("1.1: o organizador preenche as informações e o roteiro, e marca \"Eu vou\"", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/viagens/nova");
+    await page.getByLabel("Nome da viagem").fill("Carnaval 2027");
+    await page.getByLabel("Destino").fill("Ilhabela, SP");
+    await page.getByLabel("Ida").fill("2027-02-06");
+    await page.getByLabel("Volta").fill("2027-02-10");
+    await page.getByRole("button", { name: "Criar viagem" }).click();
+    await page.getByRole("link", { name: "Ir para a viagem" }).click();
+
+    await page.getByRole("link", { name: /^Informações/ }).click();
+    await expect(page.getByText("Ainda sem informações da viagem.")).toBeVisible();
+    await page.getByRole("link", { name: "Preencher informações" }).click();
+    await page.getByLabel("Endereço", { exact: true }).fill("Rua do Perequê, 1240");
+    await page.getByRole("group", { name: "Check-in" }).getByLabel("Hora").fill("14:00");
+    await page.getByLabel("Senha").fill("carnaval27");
+    await page.getByRole("button", { name: "Adicionar regra" }).click();
+    await page.getByRole("textbox", { name: "Regra 1" }).fill("Sem pet");
+    await page.getByRole("button", { name: "Adicionar contato" }).click();
+    await page.getByLabel("Nome", { exact: true }).fill("Marcos");
+    await page.getByLabel("Telefone").fill("(12) 99999-0000");
+    await page.getByRole("button", { name: "Salvar informações" }).click();
+
+    await expect(page.getByText("Rua do Perequê, 1240")).toBeVisible();
+    await expect(page.getByText("Senha: carnaval27")).toBeVisible();
+    await expect(page.getByText("Sem pet")).toBeVisible();
+    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/5512999990000");
+    await expect(page.getByRole("link", { name: "Abrir no mapa" })).toHaveAttribute("href", /google\.com\/maps/);
+
+    await page.getByRole("link", { name: "Viagem" }).click();
+    await page.getByRole("link", { name: /^Roteiro/ }).click();
+    await page.getByRole("tab", { name: "Dom 7" }).click();
+    await page.getByRole("link", { name: "Adicionar programa" }).click();
+    await page.getByRole("button", { name: "Adicionar ao roteiro" }).click();
+    await expect(page.getByText("Dê um nome para o programa.")).toBeVisible();
+    await page.getByLabel("Nome do programa").fill("Bloco Pirata");
+    await page.getByLabel("Hora").fill("15:00");
+    await page.getByText("Festa ou bloco").click();
+    await page.getByText("Programa opcional").click();
+    await page.getByRole("button", { name: "Adicionar ao roteiro" }).click();
+
+    await expect(page.getByRole("tab", { name: "Dom 7" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Festa ou bloco")).toBeVisible();
+    await expect(page.getByText("Opcional · 0 vão")).toBeVisible();
+    await page.getByRole("checkbox", { name: "Eu vou: Bloco Pirata" }).click();
+    await expect(page.getByText("Opcional · 1 vai")).toBeVisible();
   });
 
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
