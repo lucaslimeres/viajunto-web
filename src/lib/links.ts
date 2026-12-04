@@ -9,3 +9,6 @@ export function linkWhatsApp(telefone: string): string | null {
   if (numeros.length < 10) return null;
   return `https://wa.me/${numeros.length <= 11 ? `55${numeros}` : numeros}`;
 }
+
+/** Link de notificação: só abre telas do próprio app que vieram da API (`/viagens/...`). */
+export const linkValido = (link: unknown): link is string => typeof link === "string" && /^\/viagens\/[\w-]+(\/[\w-]+)*$/.test(link);

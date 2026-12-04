@@ -13,6 +13,9 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
   const infos = new Map<string, Record<string, unknown>>();
   const itens: { id: string; viagemId: string; data: string; hora: string | null; titulo: string; detalhe: string | null; tipo: string; opcional: boolean; vou: boolean; totalVao: number }[] = [];
   const bloqueados = new Map<string, string>();
+  const notificacoes = [
+    { id: "n1", tipo: "membro_entrou", texto: "Carla entrou na viagem. Agora são 3 no grupo.", viagemId: "v-carnaval", link: "/viagens/v-carnaval", lida: false, criadoEm: new Date().toISOString() },
+  ];
   const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[] }[] = [];
   const convidada = {
     id: "v-carnaval",
@@ -85,6 +88,20 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     }
     if (req.method() === "DELETE" && caminho.startsWith("/bloqueios/")) {
       bloqueados.delete(caminho.split("/").pop()!);
+      return json(204);
+    }
+    if (chave === "GET /notificacoes") {
+      const viagemId = new URL(req.url()).searchParams.get("viagemId");
+      const minhas = notificacoes.filter((n) => viagens.some((x) => x.id === n.viagemId) && (!viagemId || n.viagemId === viagemId));
+      return json(200, { naoLidas: minhas.filter((n) => !n.lida).length, itens: minhas });
+    }
+    if (chave === "POST /notificacoes/lidas") {
+      notificacoes.forEach((n) => (n.lida = n.lida || !corpo.viagemId || n.viagemId === corpo.viagemId));
+      return json(204);
+    }
+    const notificacao = notificacoes.find((n) => chave === `POST /notificacoes/${n.id}/lida`);
+    if (notificacao) {
+      notificacao.lida = true;
       return json(204);
     }
     const v = viagens.find((x) => caminho.startsWith(`/viagens/${x.id}`));
@@ -257,6 +274,20 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Opcional · 0 vão")).toBeVisible();
     await page.getByRole("checkbox", { name: "Eu vou: Bloco Pirata" }).click();
     await expect(page.getByText("Opcional · 1 vai")).toBeVisible();
+  });
+
+  test("1.2: o sino mostra a notificação, a lista abre e o clique volta para a viagem", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+
+    await page.getByRole("link", { name: "Notificações: 1 não lidas" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Notificações" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Hoje" })).toBeVisible();
+    await page.getByRole("button", { name: "Não lida: Carla entrou na viagem. Agora são 3 no grupo." }).click();
+    await expect(page).toHaveURL(/\/viagens\/v-carnaval$/);
+    await expect(page.getByRole("link", { name: "Notificações", exact: true })).toBeVisible();
   });
 
   test("perfil: muda o nome e sai da conta", async ({ page }) => {

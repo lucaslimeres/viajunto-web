@@ -1,12 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, House, MapPin, Pencil, Route as IconeRoteiro, UserPlus } from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, House, MapPin, Pencil, Route as IconeRoteiro, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useRemoverMembro, useViagem } from "@/lib/consultas";
+import { useNotificacoes, useRemoverMembro, useViagem } from "@/lib/consultas";
 import { contagem, periodo } from "@/lib/datas";
 
 export const Route = createFileRoute("/viagens/$id/")({
@@ -49,16 +49,19 @@ function TelaViagem() {
       <section className="mb-8 flex flex-col gap-3 rounded-3xl bg-coral p-6 text-tinta-coral sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <Selo tom="areia">{contagem(v.dataIda, v.dataVolta)}</Selo>
-          {organizo ? (
-            <Link
-              to="/viagens/$id/editar"
-              params={{ id }}
-              aria-label="Editar viagem"
-              className="inline-flex size-11 items-center justify-center rounded-full bg-areia text-grafite hover:bg-white"
-            >
-              <Pencil aria-hidden className="size-5" />
-            </Link>
-          ) : null}
+          <div className="flex gap-2">
+            <Sino viagemId={id} />
+            {organizo ? (
+              <Link
+                to="/viagens/$id/editar"
+                params={{ id }}
+                aria-label="Editar viagem"
+                className="inline-flex size-11 items-center justify-center rounded-full bg-areia text-grafite hover:bg-white"
+              >
+                <Pencil aria-hidden className="size-5" />
+              </Link>
+            ) : null}
+          </div>
         </div>
         <h1 className="font-display text-4xl leading-tight sm:text-5xl">{v.nome}</h1>
         <p className="flex items-center gap-2 font-semibold">
@@ -153,5 +156,25 @@ function TelaViagem() {
         </div>
       ) : null}
     </Pagina>
+  );
+}
+
+/** Sino com quantas notificações da viagem faltam ler. */
+function Sino({ viagemId }: { viagemId: string }) {
+  const n = useNotificacoes(viagemId).data?.naoLidas ?? 0;
+  return (
+    <Link
+      to="/viagens/$id/notificacoes"
+      params={{ id: viagemId }}
+      aria-label={n ? `Notificações: ${n} não lidas` : "Notificações"}
+      className="relative inline-flex size-11 items-center justify-center rounded-full bg-areia text-grafite hover:bg-white"
+    >
+      <Bell aria-hidden className="size-5" />
+      {n ? (
+        <span aria-hidden className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-coral bg-grafite px-1 text-[11px] font-bold text-areia">
+          {n > 9 ? "9+" : n}
+        </span>
+      ) : null}
+    </Link>
   );
 }
