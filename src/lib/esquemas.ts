@@ -19,3 +19,23 @@ export const esquemaViagem = z
   });
 
 export type FormViagem = z.infer<typeof esquemaViagem>;
+
+/** Motivos de denúncia, na ordem da tela. Os valores são os da API. */
+export const MOTIVOS_DENUNCIA = [
+  { valor: "ofensivo", titulo: "Ofensivo ou discurso de ódio" },
+  { valor: "assedio", titulo: "Assédio ou ameaça" },
+  { valor: "golpe", titulo: "Golpe, spam ou cobrança suspeita" },
+  { valor: "sexual", titulo: "Conteúdo sexual ou impróprio" },
+  { valor: "outro", titulo: "Outro motivo" },
+] as const;
+
+export const esquemaDenuncia = z.object({
+  motivo: z.enum(["ofensivo", "assedio", "golpe", "sexual", "outro"], { error: "Escolha um motivo." }),
+  detalhe: z.string().trim().max(500, { error: "Use até 500 letras no detalhe." }),
+});
+
+export type FormDenuncia = z.infer<typeof esquemaDenuncia>;
+
+/** Texto da confirmação de bloqueio, igual no app e no site. */
+export const AVISO_BLOQUEIO =
+  "A pessoa não fica sabendo. Ela sai das viagens que você organiza e não entra mais nelas pelo convite. Nas outras viagens, o nome dela fica escondido para você.";

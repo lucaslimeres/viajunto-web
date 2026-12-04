@@ -4,11 +4,13 @@ import { expect, test, type Page } from "@playwright/test";
 const API = (process.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 type Usuario = { id: string; email: string; nome: string | null };
-type Membro = { id: string; nome: string; papel: "organizador" | "membro"; entrouEm: string; voce: boolean };
+type Membro = { id: string; nome: string; papel: "organizador" | "membro"; entrouEm: string; voce: boolean; bloqueado?: boolean };
 
 /** API em memória: o bastante para o caminho feliz e os erros que a tela mostra. */
 async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
   let usuario: Usuario | null = inicial.usuario ?? null;
+  const denuncias: unknown[] = [];
+  const bloqueados = new Map<string, string>();
   const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[] }[] = [];
   const convidada = {
     id: "v-carnaval",
@@ -28,7 +30,10 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     dataVolta: v.dataVolta,
     papel: v.membros.find((m) => m.voce)?.papel ?? "membro",
     convite: { codigo: v.codigo, link: `https://www.viajunto.com.br/c/${v.codigo}` },
-    membros: v.membros,
+    membros: v.membros.map((m) => {
+      const bloqueado = bloqueados.has(m.id);
+      return { ...m, nome: bloqueado ? "Pessoa bloqueada" : m.nome, bloqueado };
+    }),
   });
 
   await page.route(`${API}/**`, async (rota) => {
@@ -66,6 +71,20 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
       viagens.push(convidada);
       return json(200, { viagemId: convidada.id, jaEraMembro: false });
     }
+    if (chave === "POST /denuncias") {
+      denuncias.push(corpo);
+      return json(201, { recebida: true });
+    }
+    if (chave === "GET /bloqueios") return json(200, [...bloqueados].map(([id, nome]) => ({ id, nome })));
+    if (chave === "POST /bloqueios") {
+      const nome = convidada.membros.find((m) => m.id === corpo.usuarioId)?.nome ?? "Sem nome";
+      bloqueados.set(corpo.usuarioId, nome);
+      return json(200, { id: corpo.usuarioId, nome });
+    }
+    if (req.method() === "DELETE" && caminho.startsWith("/bloqueios/")) {
+      bloqueados.delete(caminho.split("/").pop()!);
+      return json(204);
+    }
     const v = viagens.find((x) => caminho.startsWith(`/viagens/${x.id}`));
     if (v && chave === `GET /viagens/${v.id}`) return json(200, detalhe(v));
     if (v && chave === `PATCH /viagens/${v.id}`) {
@@ -74,6 +93,7 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     }
     return json(404, { erro: "Não achei.", codigo: "nao_encontrado" });
   });
+  return { denuncias };
 }
 
 test.describe("conta, viagens e convite (API simulada)", () => {
@@ -136,6 +156,34 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("button", { name: "Entrar na viagem" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Carnaval 2027" })).toBeVisible();
     await expect(page.getByText("Quem vai (2)")).toBeVisible();
+  });
+
+  test("denuncia e bloqueia alguém da viagem; desbloqueia no perfil", async ({ page }) => {
+    const api = await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+
+    await page.getByRole("link", { name: "Bia: opções" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Bia" })).toBeVisible();
+    await page.getByRole("link", { name: "Denunciar" }).click();
+    await page.getByRole("button", { name: "Enviar denúncia" }).click();
+    await expect(page.getByText("Escolha um motivo.")).toBeVisible();
+    await page.getByRole("radio", { name: "Assédio ou ameaça" }).check({ force: true });
+    await page.getByLabel("Quer contar mais? (opcional)").fill("Mensagens agressivas");
+    await page.getByRole("button", { name: "Enviar denúncia" }).click();
+    await expect(page.getByRole("heading", { name: "Denúncia enviada" })).toBeVisible();
+    expect(api.denuncias).toEqual([{ alvo: "membro", viagemId: "v-carnaval", usuarioId: "u-bia", motivo: "assedio", detalhe: "Mensagens agressivas" }]);
+
+    await page.getByRole("button", { name: "Bloquear Bia também" }).click();
+    await expect(page.getByText("Bloqueio feito. Você pode desfazer no seu perfil.")).toBeVisible();
+    await page.getByRole("button", { name: "Voltar" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Pessoa bloqueada" })).toBeVisible();
+
+    await page.goto("/bloqueados");
+    await expect(page.getByText("Bia")).toBeVisible();
+    await page.getByRole("button", { name: "Desbloquear" }).click();
+    await expect(page.getByText("Você não bloqueou ninguém.")).toBeVisible();
   });
 
   test("perfil: muda o nome e sai da conta", async ({ page }) => {

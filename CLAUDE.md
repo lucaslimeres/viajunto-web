@@ -19,7 +19,8 @@
 
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
-  - A área logada, igual ao app: `entrar`, `nome`, `viagens/`, `convite`, `c/$codigo`, `perfil`.
+  - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
+    denunciar, bloquear e tirar), `convite`, `c/$codigo`, `perfil`, `denunciar` e `bloqueados`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e chamada final).
 - `src/features/lista-de-espera.tsx`: formulário "Quero testar".

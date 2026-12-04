@@ -27,4 +27,4 @@ export const PASSOS = [
 export const EMAIL_CONTATO = "contato@viajunto.com.br";
 
 /** Data em que a política de privacidade e os termos passaram a valer. */
-export const VIGENCIA_DOCUMENTOS = "3 de dezembro de 2026";
+export const VIGENCIA_DOCUMENTOS = "4 de dezembro de 2026";

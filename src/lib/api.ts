@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Convite, DadosViagem, EntradaConvite, PedidoListaDeEspera, PreviaConvite, RespostaListaDeEspera, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
+import type { Convite, DadosViagem, EntradaConvite, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -88,4 +88,9 @@ export const api = {
 
   previaConvite: (codigo: string) => request<PreviaConvite>(`/convites/${encodeURIComponent(codigo)}`, { token: null }),
   entrarNaViagem: (codigo: string) => request<EntradaConvite>(`/convites/${encodeURIComponent(codigo)}/entrar`, { method: "POST" }),
+
+  denunciar: (denuncia: NovaDenuncia) => request<{ recebida: true }>("/denuncias", { method: "POST", body: denuncia }),
+  bloqueados: () => request<PessoaBloqueada[]>("/bloqueios"),
+  bloquear: (usuarioId: string) => request<PessoaBloqueada>("/bloqueios", { method: "POST", body: { usuarioId } }),
+  desbloquear: (usuarioId: string) => request<null>(`/bloqueios/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
 };

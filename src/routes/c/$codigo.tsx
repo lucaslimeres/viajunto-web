@@ -78,6 +78,13 @@ function ConviteRecebido() {
             {usuario?.nome ? "Entrar na viagem" : "Entrar para aceitar"}
           </Button>
           {!usuario ? <p className="text-center text-sm text-texto-3">Você entra com seu e-mail, sem senha.</p> : null}
+          {usuario?.nome ? (
+            <Button asChild variant="texto" className="self-center">
+              <Link to="/denunciar" search={{ alvo: "viagem", codigo: p.codigo, nome: p.viagem.nome }}>
+                Denunciar convite
+              </Link>
+            </Button>
+          ) : null}
         </div>
       </div>
     </Pagina>
