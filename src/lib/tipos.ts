@@ -49,3 +49,32 @@ export type Motivo = "ofensivo" | "assedio" | "golpe" | "sexual" | "outro";
 export type NovaDenuncia = { alvo: "viagem" | "membro"; viagemId?: string; codigo?: string; usuarioId?: string; motivo: Motivo; detalhe?: string };
 
 export type PessoaBloqueada = { id: string; nome: string };
+
+// --- 1.1: informações da viagem e roteiro ---
+
+export type Horario = { data: string | null; hora: string | null; nota: string | null };
+export type Destaque = { titulo: string; valor: string; detalhe: string | null };
+export type Contato = { nome: string; descricao: string | null; telefone: string | null };
+
+export type DadosInfo = {
+  endereco: string | null;
+  enderecoDetalhe: string | null;
+  checkIn: Horario;
+  checkOut: Horario;
+  wifi: { rede: string | null; senha: string | null };
+  regras: string[];
+  destaques: Destaque[];
+  contatos: Contato[];
+};
+
+export type InfoViagem = DadosInfo & { atualizadoEm: string | null };
+
+export type TipoRoteiro = "passeio" | "deslocamento" | "casa" | "refeicao" | "festa" | "outro";
+
+export type DadosItem = { data: string; hora: string | null; titulo: string; detalhe: string | null; tipo: TipoRoteiro; opcional: boolean };
+
+export type ItemRoteiro = DadosItem & { id: string; vou: boolean; totalVao: number };
+
+export type DiaRoteiro = { data: string; titulo: string | null; aviso: string | null; itens: ItemRoteiro[] };
+
+export type Roteiro = { dias: DiaRoteiro[] };

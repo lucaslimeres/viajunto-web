@@ -25,7 +25,12 @@ import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
 import { Route as ViagensNovaRouteImport } from './routes/viagens/nova'
 import { Route as ViagensIdIndexRouteImport } from './routes/viagens/$id/index'
 import { Route as ViagensIdConvidarRouteImport } from './routes/viagens/$id/convidar'
+import { Route as ViagensIdDiaRouteImport } from './routes/viagens/$id/dia'
 import { Route as ViagensIdEditarRouteImport } from './routes/viagens/$id/editar'
+import { Route as ViagensIdEditarInfoRouteImport } from './routes/viagens/$id/editar-info'
+import { Route as ViagensIdInfoRouteImport } from './routes/viagens/$id/info'
+import { Route as ViagensIdProgramaRouteImport } from './routes/viagens/$id/programa'
+import { Route as ViagensIdRoteiroRouteImport } from './routes/viagens/$id/roteiro'
 import { Route as ViagensIdPessoaUsuarioIdRouteImport } from './routes/viagens/$id/pessoa/$usuarioId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -108,9 +113,34 @@ const ViagensIdConvidarRoute = ViagensIdConvidarRouteImport.update({
   path: '/viagens/$id/convidar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdDiaRoute = ViagensIdDiaRouteImport.update({
+  id: '/viagens/$id/dia',
+  path: '/viagens/$id/dia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ViagensIdEditarRoute = ViagensIdEditarRouteImport.update({
   id: '/viagens/$id/editar',
   path: '/viagens/$id/editar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdEditarInfoRoute = ViagensIdEditarInfoRouteImport.update({
+  id: '/viagens/$id/editar-info',
+  path: '/viagens/$id/editar-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdInfoRoute = ViagensIdInfoRouteImport.update({
+  id: '/viagens/$id/info',
+  path: '/viagens/$id/info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdProgramaRoute = ViagensIdProgramaRouteImport.update({
+  id: '/viagens/$id/programa',
+  path: '/viagens/$id/programa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdRoteiroRoute = ViagensIdRoteiroRouteImport.update({
+  id: '/viagens/$id/roteiro',
+  path: '/viagens/$id/roteiro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ViagensIdPessoaUsuarioIdRoute =
@@ -136,7 +166,12 @@ export interface FileRoutesByFullPath {
   '/viagens/nova': typeof ViagensNovaRoute
   '/viagens/': typeof ViagensIndexRoute
   '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/dia': typeof ViagensIdDiaRoute
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
+  '/viagens/$id/editar-info': typeof ViagensIdEditarInfoRoute
+  '/viagens/$id/info': typeof ViagensIdInfoRoute
+  '/viagens/$id/programa': typeof ViagensIdProgramaRoute
+  '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
 }
@@ -156,7 +191,12 @@ export interface FileRoutesByTo {
   '/viagens/nova': typeof ViagensNovaRoute
   '/viagens': typeof ViagensIndexRoute
   '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/dia': typeof ViagensIdDiaRoute
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
+  '/viagens/$id/editar-info': typeof ViagensIdEditarInfoRoute
+  '/viagens/$id/info': typeof ViagensIdInfoRoute
+  '/viagens/$id/programa': typeof ViagensIdProgramaRoute
+  '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id': typeof ViagensIdIndexRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
 }
@@ -177,7 +217,12 @@ export interface FileRoutesById {
   '/viagens/nova': typeof ViagensNovaRoute
   '/viagens/': typeof ViagensIndexRoute
   '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/dia': typeof ViagensIdDiaRoute
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
+  '/viagens/$id/editar-info': typeof ViagensIdEditarInfoRoute
+  '/viagens/$id/info': typeof ViagensIdInfoRoute
+  '/viagens/$id/programa': typeof ViagensIdProgramaRoute
+  '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
 }
@@ -199,7 +244,12 @@ export interface FileRouteTypes {
     | '/viagens/nova'
     | '/viagens/'
     | '/viagens/$id/convidar'
+    | '/viagens/$id/dia'
     | '/viagens/$id/editar'
+    | '/viagens/$id/editar-info'
+    | '/viagens/$id/info'
+    | '/viagens/$id/programa'
+    | '/viagens/$id/roteiro'
     | '/viagens/$id/'
     | '/viagens/$id/pessoa/$usuarioId'
   fileRoutesByTo: FileRoutesByTo
@@ -219,7 +269,12 @@ export interface FileRouteTypes {
     | '/viagens/nova'
     | '/viagens'
     | '/viagens/$id/convidar'
+    | '/viagens/$id/dia'
     | '/viagens/$id/editar'
+    | '/viagens/$id/editar-info'
+    | '/viagens/$id/info'
+    | '/viagens/$id/programa'
+    | '/viagens/$id/roteiro'
     | '/viagens/$id'
     | '/viagens/$id/pessoa/$usuarioId'
   id:
@@ -239,7 +294,12 @@ export interface FileRouteTypes {
     | '/viagens/nova'
     | '/viagens/'
     | '/viagens/$id/convidar'
+    | '/viagens/$id/dia'
     | '/viagens/$id/editar'
+    | '/viagens/$id/editar-info'
+    | '/viagens/$id/info'
+    | '/viagens/$id/programa'
+    | '/viagens/$id/roteiro'
     | '/viagens/$id/'
     | '/viagens/$id/pessoa/$usuarioId'
   fileRoutesById: FileRoutesById
@@ -260,7 +320,12 @@ export interface RootRouteChildren {
   ViagensNovaRoute: typeof ViagensNovaRoute
   ViagensIndexRoute: typeof ViagensIndexRoute
   ViagensIdConvidarRoute: typeof ViagensIdConvidarRoute
+  ViagensIdDiaRoute: typeof ViagensIdDiaRoute
   ViagensIdEditarRoute: typeof ViagensIdEditarRoute
+  ViagensIdEditarInfoRoute: typeof ViagensIdEditarInfoRoute
+  ViagensIdInfoRoute: typeof ViagensIdInfoRoute
+  ViagensIdProgramaRoute: typeof ViagensIdProgramaRoute
+  ViagensIdRoteiroRoute: typeof ViagensIdRoteiroRoute
   ViagensIdIndexRoute: typeof ViagensIdIndexRoute
   ViagensIdPessoaUsuarioIdRoute: typeof ViagensIdPessoaUsuarioIdRoute
 }
@@ -379,11 +444,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdConvidarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/dia': {
+      id: '/viagens/$id/dia'
+      path: '/viagens/$id/dia'
+      fullPath: '/viagens/$id/dia'
+      preLoaderRoute: typeof ViagensIdDiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/editar': {
       id: '/viagens/$id/editar'
       path: '/viagens/$id/editar'
       fullPath: '/viagens/$id/editar'
       preLoaderRoute: typeof ViagensIdEditarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/editar-info': {
+      id: '/viagens/$id/editar-info'
+      path: '/viagens/$id/editar-info'
+      fullPath: '/viagens/$id/editar-info'
+      preLoaderRoute: typeof ViagensIdEditarInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/info': {
+      id: '/viagens/$id/info'
+      path: '/viagens/$id/info'
+      fullPath: '/viagens/$id/info'
+      preLoaderRoute: typeof ViagensIdInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/programa': {
+      id: '/viagens/$id/programa'
+      path: '/viagens/$id/programa'
+      fullPath: '/viagens/$id/programa'
+      preLoaderRoute: typeof ViagensIdProgramaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/roteiro': {
+      id: '/viagens/$id/roteiro'
+      path: '/viagens/$id/roteiro'
+      fullPath: '/viagens/$id/roteiro'
+      preLoaderRoute: typeof ViagensIdRoteiroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/viagens/$id/pessoa/$usuarioId': {
@@ -412,7 +512,12 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensNovaRoute: ViagensNovaRoute,
   ViagensIndexRoute: ViagensIndexRoute,
   ViagensIdConvidarRoute: ViagensIdConvidarRoute,
+  ViagensIdDiaRoute: ViagensIdDiaRoute,
   ViagensIdEditarRoute: ViagensIdEditarRoute,
+  ViagensIdEditarInfoRoute: ViagensIdEditarInfoRoute,
+  ViagensIdInfoRoute: ViagensIdInfoRoute,
+  ViagensIdProgramaRoute: ViagensIdProgramaRoute,
+  ViagensIdRoteiroRoute: ViagensIdRoteiroRoute,
   ViagensIdIndexRoute: ViagensIdIndexRoute,
   ViagensIdPessoaUsuarioIdRoute: ViagensIdPessoaUsuarioIdRoute,
 }

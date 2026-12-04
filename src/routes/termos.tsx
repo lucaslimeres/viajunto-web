@@ -40,7 +40,12 @@ function Termos() {
           <li>Quem cria a viagem é o organizador: pode editar, excluir, remover pessoas e gerar um código de convite novo.</li>
           <li>Qualquer pessoa com o link ou o código pode ver a prévia da viagem e entrar. Compartilhe só com quem você quer chamar.</li>
           <li>Cada viagem tem até 30 pessoas.</li>
-          <li>Você é responsável pelo que escreve nas viagens (nome, destino) e garante que não viola direitos de ninguém.</li>
+          <li>
+            Quem organiza também preenche as informações da viagem (endereço, Wi-Fi, regras e contatos) e monta o roteiro. Todos da viagem veem esse
+            conteúdo.
+          </li>
+          <li>Você é responsável pelo que escreve nas viagens (nome, destino, informações e roteiro) e garante que não viola direitos de ninguém.</li>
+          <li>Só coloque o telefone de outra pessoa nos contatos da viagem (como o caseiro) se ela concordar.</li>
         </ul>
       </Secao>
 

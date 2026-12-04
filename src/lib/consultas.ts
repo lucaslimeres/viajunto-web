@@ -1,13 +1,15 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { DadosViagem, NovaDenuncia } from "./tipos";
+import type { DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
   viagem: (id: string) => ["viagens", id] as const,
   convite: (codigo: string) => ["convite", codigo] as const,
   bloqueados: ["bloqueados"] as const,
+  info: (id: string) => ["viagens", id, "info"] as const,
+  roteiro: (id: string) => ["viagens", id, "roteiro"] as const,
 };
 
 export const useViagens = () => useQuery({ queryKey: chaves.viagens, queryFn: api.viagens });
@@ -85,4 +87,54 @@ export function useBloquear() {
 export function useDesbloquear() {
   const invalidar = useInvalidarBloqueios();
   return useMutation({ mutationFn: (usuarioId: string) => api.desbloquear(usuarioId), onSuccess: () => void invalidar() });
+}
+
+// --- 1.1: informações e roteiro ---
+
+export const useInfo = (viagemId: string) => useQuery({ queryKey: chaves.info(viagemId), queryFn: () => api.info(viagemId) });
+
+export function useSalvarInfo(viagemId: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (dados: DadosInfo) => api.salvarInfo(viagemId, dados), onSuccess: (i) => qc.setQueryData(chaves.info(viagemId), i) });
+}
+
+export const useRoteiro = (viagemId: string) => useQuery({ queryKey: chaves.roteiro(viagemId), queryFn: () => api.roteiro(viagemId) });
+
+/** Qualquer mudança no roteiro busca o roteiro de novo (a ordem e os dias vêm da API). */
+function useInvalidarRoteiro(viagemId: string) {
+  const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: chaves.roteiro(viagemId) });
+}
+
+export function useSalvarDia(viagemId: string) {
+  const invalidar = useInvalidarRoteiro(viagemId);
+  return useMutation({
+    mutationFn: ({ data, ...dados }: { data: string; titulo: string | null; aviso: string | null }) => api.salvarDia(viagemId, data, dados),
+    onSuccess: () => void invalidar(),
+  });
+}
+
+export function useSalvarItem(viagemId: string, itemId?: string) {
+  const invalidar = useInvalidarRoteiro(viagemId);
+  return useMutation({
+    mutationFn: (dados: DadosItem) => (itemId ? api.editarItem(viagemId, itemId, dados) : api.criarItem(viagemId, dados)),
+    onSuccess: () => void invalidar(),
+  });
+}
+
+export function useExcluirItem(viagemId: string) {
+  const invalidar = useInvalidarRoteiro(viagemId);
+  return useMutation({ mutationFn: (itemId: string) => api.excluirItem(viagemId, itemId), onSuccess: () => void invalidar() });
+}
+
+/** "Eu vou": troca o programa no roteiro guardado com o que a API devolveu (contagem incluída). */
+export function useEuVou(viagemId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, vou }: { itemId: string; vou: boolean }) => api.euVou(viagemId, itemId, vou),
+    onSuccess: (novo: ItemRoteiro) =>
+      qc.setQueryData<Roteiro>(chaves.roteiro(viagemId), (r) =>
+        r ? { dias: r.dias.map((d) => ({ ...d, itens: d.itens.map((i) => (i.id === novo.id ? novo : i)) })) } : r,
+      ),
+  });
 }

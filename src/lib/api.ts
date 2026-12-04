@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Convite, DadosViagem, EntradaConvite, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
+import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, InfoViagem, ItemRoteiro, Roteiro, EntradaConvite, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -19,7 +19,7 @@ export function mensagemErro(erro: unknown, padrao = "Algo deu errado. Tente de 
 }
 
 interface Opcoes {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   /** Token da sessão. Sem passar, usa o da sessão atual; `null` manda sem token. */
   token?: string | null;
@@ -88,6 +88,19 @@ export const api = {
 
   previaConvite: (codigo: string) => request<PreviaConvite>(`/convites/${encodeURIComponent(codigo)}`, { token: null }),
   entrarNaViagem: (codigo: string) => request<EntradaConvite>(`/convites/${encodeURIComponent(codigo)}/entrar`, { method: "POST" }),
+
+  info: (viagemId: string) => request<InfoViagem>(`/viagens/${encodeURIComponent(viagemId)}/info`),
+  salvarInfo: (viagemId: string, dados: DadosInfo) => request<InfoViagem>(`/viagens/${encodeURIComponent(viagemId)}/info`, { method: "PUT", body: dados }),
+  roteiro: (viagemId: string) => request<Roteiro>(`/viagens/${encodeURIComponent(viagemId)}/roteiro`),
+  salvarDia: (viagemId: string, data: string, dados: { titulo: string | null; aviso: string | null }) =>
+    request<Omit<DiaRoteiro, "itens">>(`/viagens/${encodeURIComponent(viagemId)}/roteiro/dias/${data}`, { method: "PUT", body: dados }),
+  criarItem: (viagemId: string, dados: DadosItem) => request<ItemRoteiro>(`/viagens/${encodeURIComponent(viagemId)}/roteiro`, { method: "POST", body: dados }),
+  editarItem: (viagemId: string, itemId: string, dados: Partial<DadosItem>) =>
+    request<ItemRoteiro>(`/viagens/${encodeURIComponent(viagemId)}/roteiro/${encodeURIComponent(itemId)}`, { method: "PATCH", body: dados }),
+  excluirItem: (viagemId: string, itemId: string) =>
+    request<null>(`/viagens/${encodeURIComponent(viagemId)}/roteiro/${encodeURIComponent(itemId)}`, { method: "DELETE" }),
+  euVou: (viagemId: string, itemId: string, vou: boolean) =>
+    request<ItemRoteiro>(`/viagens/${encodeURIComponent(viagemId)}/roteiro/${encodeURIComponent(itemId)}/eu-vou`, { method: "PUT", body: { vou } }),
 
   denunciar: (denuncia: NovaDenuncia) => request<{ recebida: true }>("/denuncias", { method: "POST", body: denuncia }),
   bloqueados: () => request<PessoaBloqueada[]>("/bloqueios"),

@@ -1,5 +1,6 @@
 // Igual ao viajunto-mobile (src/lib/esquemas.ts). Mudou lá, mude aqui.
 import { z } from "zod";
+import type { DadosInfo, DadosItem } from "./tipos";
 
 /** Mesmas regras da API, para avisar antes de enviar. */
 export const esquemaNome = z.object({
@@ -39,3 +40,102 @@ export type FormDenuncia = z.infer<typeof esquemaDenuncia>;
 /** Texto da confirmação de bloqueio, igual no app e no site. */
 export const AVISO_BLOQUEIO =
   "A pessoa não fica sabendo. Ela sai das viagens que você organiza e não entra mais nelas pelo convite. Nas outras viagens, o nome dela fica escondido para você.";
+
+// --- 1.1: informações e roteiro ---
+
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const horaOpcional = z.string().trim().refine((h) => !h || HORA.test(h), { error: "Use a hora no formato 14:30." });
+
+/** No formulário tudo é texto; vazio vira `null` ao enviar (ver `paraDadosInfo`). */
+export const esquemaInfo = z.object({
+  endereco: z.string().trim().max(200, { error: "O endereço pode ter até 200 letras." }),
+  enderecoDetalhe: z.string().trim().max(120, { error: "O complemento pode ter até 120 letras." }),
+  checkInData: z.string(),
+  checkInHora: horaOpcional,
+  checkInNota: z.string().trim().max(80, { error: "Use até 80 letras." }),
+  checkOutData: z.string(),
+  checkOutHora: horaOpcional,
+  checkOutNota: z.string().trim().max(80, { error: "Use até 80 letras." }),
+  wifiRede: z.string().trim().max(60, { error: "Use até 60 letras." }),
+  wifiSenha: z.string().trim().max(60, { error: "Use até 60 letras." }),
+  regras: z.array(z.object({ texto: z.string().trim().min(1, { error: "Escreva a regra ou tire ela da lista." }).max(60, { error: "Use até 60 letras." }) })).max(20),
+  destaques: z
+    .array(
+      z.object({
+        titulo: z.string().trim().min(1, { error: "Dê um título." }).max(30, { error: "Use até 30 letras." }),
+        valor: z.string().trim().min(1, { error: "Preencha o texto." }).max(40, { error: "Use até 40 letras." }),
+        detalhe: z.string().trim().max(60, { error: "Use até 60 letras." }),
+      }),
+    )
+    .max(8),
+  contatos: z
+    .array(
+      z.object({
+        nome: z.string().trim().min(1, { error: "Diga o nome do contato." }).max(40, { error: "Use até 40 letras." }),
+        descricao: z.string().trim().max(80, { error: "Use até 80 letras." }),
+        telefone: z.string().trim().refine((t) => !t || /^\+?[\d\s().-]{8,20}$/.test(t), { error: "Confira o telefone, com DDD." }),
+      }),
+    )
+    .max(5),
+});
+
+export type FormInfo = z.infer<typeof esquemaInfo>;
+
+const nulo = (t: string) => t.trim() || null;
+
+export const paraFormInfo = (i: DadosInfo): FormInfo => ({
+  endereco: i.endereco ?? "",
+  enderecoDetalhe: i.enderecoDetalhe ?? "",
+  checkInData: i.checkIn.data ?? "",
+  checkInHora: i.checkIn.hora ?? "",
+  checkInNota: i.checkIn.nota ?? "",
+  checkOutData: i.checkOut.data ?? "",
+  checkOutHora: i.checkOut.hora ?? "",
+  checkOutNota: i.checkOut.nota ?? "",
+  wifiRede: i.wifi.rede ?? "",
+  wifiSenha: i.wifi.senha ?? "",
+  regras: i.regras.map((texto) => ({ texto })),
+  destaques: i.destaques.map((d) => ({ ...d, detalhe: d.detalhe ?? "" })),
+  contatos: i.contatos.map((c) => ({ nome: c.nome, descricao: c.descricao ?? "", telefone: c.telefone ?? "" })),
+});
+
+export const paraDadosInfo = (f: FormInfo): DadosInfo => ({
+  endereco: nulo(f.endereco),
+  enderecoDetalhe: nulo(f.enderecoDetalhe),
+  checkIn: { data: nulo(f.checkInData), hora: nulo(f.checkInHora), nota: nulo(f.checkInNota) },
+  checkOut: { data: nulo(f.checkOutData), hora: nulo(f.checkOutHora), nota: nulo(f.checkOutNota) },
+  wifi: { rede: nulo(f.wifiRede), senha: nulo(f.wifiSenha) },
+  regras: f.regras.map((r) => r.texto.trim()),
+  destaques: f.destaques.map((d) => ({ titulo: d.titulo.trim(), valor: d.valor.trim(), detalhe: nulo(d.detalhe) })),
+  contatos: f.contatos.map((c) => ({ nome: c.nome.trim(), descricao: nulo(c.descricao), telefone: nulo(c.telefone) })),
+});
+
+/** Tipos de programa do roteiro, na ordem da tela. */
+export const TIPOS_ROTEIRO = [
+  { valor: "passeio", titulo: "Passeio" },
+  { valor: "festa", titulo: "Festa ou bloco" },
+  { valor: "refeicao", titulo: "Comida" },
+  { valor: "deslocamento", titulo: "Deslocamento" },
+  { valor: "casa", titulo: "Na casa" },
+  { valor: "outro", titulo: "Outro" },
+] as const;
+
+export const esquemaItem = z.object({
+  data: z.string().min(1, { error: "Escolha o dia do programa." }),
+  hora: horaOpcional,
+  titulo: z.string().trim().min(1, { error: "Dê um nome para o programa." }).max(60, { error: "Use até 60 letras." }),
+  detalhe: z.string().trim().max(120, { error: "Use até 120 letras." }),
+  tipo: z.enum(["passeio", "deslocamento", "casa", "refeicao", "festa", "outro"]),
+  opcional: z.boolean(),
+});
+
+export type FormItem = z.infer<typeof esquemaItem>;
+
+export const paraDadosItem = (f: FormItem): DadosItem => ({ ...f, hora: nulo(f.hora), titulo: f.titulo.trim(), detalhe: nulo(f.detalhe) });
+
+export const esquemaDia = z.object({
+  titulo: z.string().trim().max(60, { error: "Use até 60 letras." }),
+  aviso: z.string().trim().max(200, { error: "Use até 200 letras." }),
+});
+
+export type FormDia = z.infer<typeof esquemaDia>;
