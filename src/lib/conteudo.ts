@@ -17,7 +17,7 @@ const EM_BREVE = "Em breve";
 
 export const RECURSOS: Recurso[] = [
   // Datas, hospedagem e roteiro já existem (1.0 e 1.1); carros, passagens e compras são da 1.4.
-  { titulo: "Organização da viagem", texto: "Datas, hospedagem, roteiro, quem vai em qual carro, passagens compradas e lista de compras.", icone: ClipboardList, cor: "coral", emBreve: { texto: "Carros e compras em breve", versao: "1.4" } },
+  { titulo: "Organização da viagem", texto: "Datas, hospedagem, roteiro, quem vai em qual carro, passagens compradas e lista de compras.", icone: ClipboardList, cor: "coral" },
   { titulo: "Contas sem briga", texto: "Divida igual, por pessoa, por item ou por consumo. Quem bebe paga a cerveja.", icone: Wallet, cor: "piscina" },
   { titulo: "Lê a nota fiscal", texto: "Aponte a câmera para o QR Code do cupom e os itens entram sozinhos.", icone: QrCode, cor: "sol", emBreve: { texto: EM_BREVE, versao: "1.5" } },
   { titulo: "Acerto via Pix", texto: "Cada pessoa vê quanto deve e para quem, com a chave Pix pronta para copiar.", icone: HandCoins, cor: "piscina" },

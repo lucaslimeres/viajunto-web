@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao } from "./tipos";
+import type { Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -68,7 +68,7 @@ export async function request<T>(caminho: string, opcoes: Opcoes = {}): Promise<
 const v = (viagemId: string) => `/viagens/${encodeURIComponent(viagemId)}`;
 
 export const api = {
-  /** Waitlist from the landing ("Quero testar"). */
+  /** Formulário "Fale com a gente" do site. */
   enviarContato: (dados: PedidoContato) => request<RespostaContato>("/contato", { method: "POST", body: dados, token: null }),
 
   pedirCodigo: (email: string) => request<null>("/auth/codigo", { method: "POST", body: { email }, token: null }),
@@ -132,4 +132,20 @@ export const api = {
   recusarPagamento: (viagemId: string, pagamentoId: string) => request<null>(`${v(viagemId)}/pagamentos/${encodeURIComponent(pagamentoId)}/recusar`, { method: "POST" }),
   desfazerPagamento: (viagemId: string, pagamentoId: string) => request<null>(`${v(viagemId)}/pagamentos/${encodeURIComponent(pagamentoId)}`, { method: "DELETE" }),
   lembrar: (viagemId: string, de: string, para: string) => request<null>(`${v(viagemId)}/lembretes`, { method: "POST", body: { de, para } }),
+
+  logistica: (viagemId: string) => request<Logistica>(`${v(viagemId)}/logistica`),
+  salvarCarro: (viagemId: string, dados: DadosCarro & { euDirijo?: boolean }, carroId?: string) =>
+    request<Logistica>(`${v(viagemId)}/carros${carroId ? `/${encodeURIComponent(carroId)}` : ""}`, { method: carroId ? "PUT" : "POST", body: dados }),
+  excluirCarro: (viagemId: string, carroId: string) => request<null>(`${v(viagemId)}/carros/${encodeURIComponent(carroId)}`, { method: "DELETE" }),
+  entrarNoCarro: (viagemId: string, carroId: Carro["id"], dados: { usuarioId?: string; motorista?: boolean } = {}) =>
+    request<Logistica>(`${v(viagemId)}/carros/${encodeURIComponent(carroId)}/ocupantes`, { method: "POST", body: dados }),
+  sairDoCarro: (viagemId: string, carroId: string, usuarioId: string) =>
+    request<Logistica>(`${v(viagemId)}/carros/${encodeURIComponent(carroId)}/ocupantes/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
+  salvarTransporte: (viagemId: string, dados: DadosTransporte) => request<Logistica>(`${v(viagemId)}/transporte`, { method: "PUT", body: dados }),
+  limparTransporte: (viagemId: string) => request<Logistica>(`${v(viagemId)}/transporte`, { method: "DELETE" }),
+
+  compras: (viagemId: string) => request<ListaCompras>(`${v(viagemId)}/compras`),
+  salvarItemCompra: (viagemId: string, dados: Partial<DadosItemCompra> & { comprado?: boolean }, itemId?: string) =>
+    request<ListaCompras>(`${v(viagemId)}/compras${itemId ? `/${encodeURIComponent(itemId)}` : ""}`, { method: itemId ? "PATCH" : "POST", body: dados }),
+  excluirItemCompra: (viagemId: string, itemId: string) => request<ListaCompras>(`${v(viagemId)}/compras/${encodeURIComponent(itemId)}`, { method: "DELETE" }),
 };

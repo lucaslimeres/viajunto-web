@@ -372,6 +372,116 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Celular terminado em 5678")).toBeVisible();
   });
 
+  test("1.4: entra num carro, diz que vai de ônibus, oferece um carro e usa a lista de compras", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    const ana = { id: "u-ana", nome: "Ana", voce: true };
+    const bia = { id: "u-bia", nome: "Bia", voce: false };
+    type Carro = { id: string; nome: string; lugares: number; alugado: boolean; reservado: boolean; saida: string | null; motorista: typeof ana | null; ocupantes: (typeof ana)[]; vagas: number; estou: boolean; podeEditar: boolean };
+    const carros: Carro[] = [{ id: "c1", nome: "Carro da Bia", lugares: 4, alugado: false, reservado: false, saida: "Metrô, 7h", motorista: bia, ocupantes: [bia], vagas: 3, estou: false, podeEditar: false }];
+    let eu: { modo: string | null; carroId: string | null; motorista: boolean; comprada: boolean; detalhe: string | null } = { modo: null, carroId: null, motorista: false, comprada: false, detalhe: null };
+    const pedidos: unknown[] = [];
+    const itens = [{ id: "i1", nome: "Carvão", quantidade: "2 sacos" as string | null, responsavel: bia as typeof bia | null, comprado: false, compradoPor: null as typeof ana | null, criadoEm: "2026-12-03T12:00:00Z" }];
+    // Esta simulação só devolve o que a API devolveria; as contas de vagas ficam aqui por ser teste.
+    const logistica = () => {
+      const lista = carros.map((c) => ({ ...c, vagas: c.lugares - c.ocupantes.length, estou: c.ocupantes.some((o) => o.voce) }));
+      return { carros: lista, semCarro: eu.modo ? [] : [ana], outros: eu.modo === "passagem" ? [{ pessoa: ana, modo: "passagem", comprada: eu.comprada, detalhe: eu.detalhe }] : [], eu };
+    };
+    const compras = () => ({ itens: [...itens.filter((i) => !i.comprado), ...itens.filter((i) => i.comprado)], faltam: itens.filter((i) => !i.comprado).length, comprados: itens.filter((i) => i.comprado).length });
+    const tirarAna = () => carros.forEach((c) => (c.ocupantes = c.ocupantes.filter((o) => !o.voce)));
+    await page.route(`${API}/**`, (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      const json = (status: number, dados: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (chave === "GET /viagens/v-carnaval/logistica") return json(200, logistica());
+      if (chave === "POST /viagens/v-carnaval/carros/c1/ocupantes") {
+        pedidos.push(["entrar", corpo]);
+        tirarAna();
+        carros[0]!.ocupantes.push(ana);
+        eu = { modo: "carro", carroId: "c1", motorista: false, comprada: false, detalhe: null };
+        return json(200, logistica());
+      }
+      if (chave === "PUT /viagens/v-carnaval/transporte") {
+        pedidos.push(["transporte", corpo]);
+        tirarAna();
+        eu = { ...corpo, carroId: null, motorista: false };
+        return json(200, logistica());
+      }
+      if (chave === "POST /viagens/v-carnaval/carros") {
+        pedidos.push(["carro", corpo]);
+        if (corpo.euDirijo) tirarAna();
+        carros.push({ id: "c2", nome: corpo.nome, lugares: corpo.lugares, alugado: corpo.alugado, reservado: corpo.reservado, saida: corpo.saida, motorista: corpo.euDirijo ? ana : null, ocupantes: corpo.euDirijo ? [ana] : [], vagas: 0, estou: false, podeEditar: true });
+        if (corpo.euDirijo) eu = { modo: "carro", carroId: "c2", motorista: true, comprada: false, detalhe: null };
+        return json(201, logistica());
+      }
+      if (chave === "GET /viagens/v-carnaval/compras") return json(200, compras());
+      if (chave === "POST /viagens/v-carnaval/compras") {
+        pedidos.push(["item", corpo]);
+        itens.push({ id: "i2", nome: corpo.nome, quantidade: corpo.quantidade, responsavel: corpo.responsavelId ? ana : null, comprado: false, compradoPor: null, criadoEm: "2026-12-03T13:00:00Z" });
+        return json(201, compras());
+      }
+      if (chave === "PATCH /viagens/v-carnaval/compras/i1") {
+        pedidos.push(["marcar", corpo]);
+        Object.assign(itens[0]!, { comprado: corpo.comprado, compradoPor: corpo.comprado ? ana : null });
+        return json(200, compras());
+      }
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+
+    await page.getByRole("link", { name: /^Carros/ }).click();
+    await expect(page.getByText("Escolha um carro com vaga ou diga como vai.")).toBeVisible();
+    await expect(page.getByText("3 vagas")).toBeVisible();
+    await expect(page.getByText("Sai de Metrô, 7h")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ainda sem carro (1)" })).toBeVisible();
+    await page.getByRole("button", { name: "Quero ir nesse" }).click();
+    await expect(page.getByText("Você vai no Carro da Bia.")).toBeVisible();
+    await expect(page.getByText("2 vagas")).toBeVisible();
+
+    await page.getByRole("link", { name: "Vou de ônibus, avião ou por conta" }).click();
+    await expect(page.getByText("Hoje você está no Carro da Bia. Salvando outro jeito, você sai do carro.")).toBeVisible();
+    await page.getByRole("radio", { name: "Ônibus ou avião" }).check({ force: true });
+    await page.getByRole("checkbox", { name: "Já comprei a passagem" }).check();
+    await page.getByLabel("Detalhe (opcional)").fill(" Ônibus das 22h ");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Você vai de ônibus ou avião. Passagem comprada!")).toBeVisible();
+    await expect(page.getByText("Passagem comprada", { exact: true })).toBeVisible();
+
+    await page.getByRole("link", { name: "Oferecer um carro" }).click();
+    await page.getByRole("button", { name: "Oferecer carro" }).click();
+    await expect(page.getByText("Dê um nome para o carro, como Carro da Ana.")).toBeVisible();
+    await page.getByLabel("Nome do carro").fill("Carro alugado");
+    await page.getByRole("button", { name: "Mais um lugar" }).click();
+    await page.getByRole("checkbox", { name: "É carro alugado" }).check();
+    await page.getByRole("checkbox", { name: "Já está reservado" }).check();
+    await page.getByRole("button", { name: "Oferecer carro" }).click();
+    await expect(page.getByText("Você dirige o Carro alugado.")).toBeVisible();
+    await expect(page.getByText("1 de 6 lugares · alugado, reservado")).toBeVisible();
+
+    await page.goto("/viagens/v-carnaval/compras");
+    await expect(page.getByText("Falta 1 item")).toBeVisible();
+    await expect(page.getByText("Fica com Bia")).toBeVisible();
+    await page.getByRole("link", { name: "Adicionar item" }).click();
+    await page.getByLabel("O que comprar").fill("Gelo");
+    await page.getByRole("radio", { name: "Você" }).check({ force: true });
+    await page.getByRole("button", { name: "Adicionar à lista" }).click();
+    await expect(page.getByText("Faltam 2 itens")).toBeVisible();
+    await expect(page.getByText("Fica com você")).toBeVisible();
+    await page.getByRole("checkbox", { name: "Carvão: comprado" }).click();
+    await expect(page.getByText("Comprado por você")).toBeVisible();
+    await expect(page.getByText("Falta 1 item · 1 comprado")).toBeVisible();
+
+    expect(pedidos).toEqual([
+      ["entrar", {}],
+      ["transporte", { modo: "passagem", comprada: true, detalhe: "Ônibus das 22h" }],
+      ["carro", { nome: "Carro alugado", lugares: 6, alugado: true, reservado: true, saida: null, euDirijo: true }],
+      ["item", { nome: "Gelo", quantidade: null, responsavelId: "u-ana" }],
+      ["marcar", { comprado: true }],
+    ]);
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {
