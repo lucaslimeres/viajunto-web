@@ -19,7 +19,8 @@ export const RECURSOS: Recurso[] = [
   // Datas, hospedagem e roteiro já existem (1.0 e 1.1); carros, passagens e compras são da 1.4.
   { titulo: "Organização da viagem", texto: "Datas, hospedagem, roteiro, quem vai em qual carro, passagens compradas e lista de compras.", icone: ClipboardList, cor: "coral" },
   { titulo: "Contas sem briga", texto: "Divida igual, por pessoa, por item ou por consumo. Quem bebe paga a cerveja.", icone: Wallet, cor: "piscina" },
-  { titulo: "Lê a nota fiscal", texto: "Aponte a câmera para o QR Code do cupom e os itens entram sozinhos.", icone: QrCode, cor: "sol", emBreve: { texto: EM_BREVE, versao: "1.5" } },
+  // A nota fiscal chegou na 1.5, por enquanto só para notas de SP.
+  { titulo: "Lê a nota fiscal", texto: "Aponte a câmera para o QR Code do cupom e os itens entram sozinhos. Por enquanto, notas de SP.", icone: QrCode, cor: "sol" },
   { titulo: "Acerto via Pix", texto: "Cada pessoa vê quanto deve e para quem, com a chave Pix pronta para copiar.", icone: HandCoins, cor: "piscina" },
   { titulo: "Desafios e votações", texto: "Crie o que quiser antes, durante e depois da viagem, e feche com uma premiação.", icone: Trophy, cor: "sol", emBreve: { texto: EM_BREVE, versao: "1.6" } },
   { titulo: "Galeria e vídeo com IA", texto: "Um álbum só do grupo e um vídeo vertical feito com as fotos de todo mundo.", icone: Clapperboard, cor: "coral", emBreve: { texto: EM_BREVE, versao: "1.7" } },

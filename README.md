@@ -51,6 +51,7 @@ funciona e as telas que precisam da API dizem que "abre em breve".
 | `/viagens/$id/info`, `/roteiro`, `/notificacoes` | Informações e roteiro (1.1) e notificações (1.2) |
 | `/viagens/$id/contas`, `/despesa`, `/acerto`, `/grupos`, `/grupo` | Contas da viagem, nova despesa ou edição, acerto via Pix e grupos de consumo (1.3) |
 | `/viagens/$id/carros`, `/carro`, `/transporte`, `/compras`, `/item` | Carros com vagas, oferecer ou editar carro, como você vai (passagem ou por conta) e a lista de compras (1.4) |
+| `/viagens/$id/ler-nota`, `/nota` | Ler a nota fiscal colando o link do QR Code ou digitando a chave, e dividir os itens por grupo (Todos, grupo de consumo ou Só eu) antes de lançar nas contas (1.5) |
 | `/perfil`, `/pix` | Nome, chave Pix, sair e excluir a conta |
 
 ## API

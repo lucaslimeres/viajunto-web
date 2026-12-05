@@ -25,6 +25,8 @@ test("o que ainda não está no app aparece com o selo Em breve", async ({ page 
   await expect(recurso("Organização da viagem").getByText(/em breve/i)).toHaveCount(0);
   await expect(recurso("Acerto via Pix").getByText(/em breve/i)).toHaveCount(0);
   await expect(recurso("Contas sem briga").getByText(/em breve/i)).toHaveCount(0);
+  // A 1.5 trouxe a leitura da nota fiscal.
+  await expect(recurso("Lê a nota fiscal").getByText(/em breve/i)).toHaveCount(0);
 });
 
 test("o formulário de contato envia a mensagem (API simulada)", async ({ page }) => {

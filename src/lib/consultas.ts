@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -16,6 +16,7 @@ export const chaves = {
   grupos: (id: string) => ["viagens", id, "grupos"] as const,
   logistica: (id: string) => ["viagens", id, "logistica"] as const,
   compras: (id: string) => ["viagens", id, "compras"] as const,
+  nota: (id: string, notaId: string) => ["viagens", id, "notas", notaId] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -261,3 +262,39 @@ export const useSalvarItemCompra = (viagemId: string, itemId?: string) =>
 export const useMarcarComprado = (viagemId: string) =>
   useMudarCompras(viagemId, ({ itemId, comprado }: { itemId: string; comprado: boolean }) => api.salvarItemCompra(viagemId, { comprado }, itemId));
 export const useExcluirItemCompra = (viagemId: string) => useMudarCompras(viagemId, (itemId: string) => api.excluirItemCompra(viagemId, itemId));
+
+// --- 1.5: nota fiscal ---
+
+export const useNota = (viagemId: string, notaId: string) => useQuery({ queryKey: chaves.nota(viagemId, notaId), queryFn: () => api.nota(viagemId, notaId) });
+
+/** "Sua parte" enquanto a pessoa escolhe para quem vai cada item. A conta é da API. */
+export const useSimulacaoNota = (viagemId: string, notaId: string, itens: ItensNota | null) =>
+  useQuery({
+    queryKey: ["viagens", viagemId, "notas", notaId, "simulacao", itens],
+    queryFn: () => api.simularNota(viagemId, notaId, itens!),
+    enabled: !!itens,
+    retry: false,
+    placeholderData: (anterior) => anterior,
+  });
+
+/** Ler a nota: pelo QR Code ou chave (`qrcode`), ou pela página da Sefaz que o celular abriu (`url` + `html`). */
+export function useLerNota(viagemId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (dados: { qrcode: string } | { url: string; html: string }) =>
+      "qrcode" in dados ? api.lerNota(viagemId, dados.qrcode) : api.lerPaginaNota(viagemId, dados.url, dados.html),
+    onSuccess: (nota: NotaFiscal) => qc.setQueryData(chaves.nota(viagemId, nota.id), nota),
+  });
+}
+
+export function useLancarNota(viagemId: string, notaId: string) {
+  const qc = useQueryClient();
+  const invalidar = useInvalidarContas(viagemId);
+  return useMutation({
+    mutationFn: (dados: DadosLancarNota) => api.lancarNota(viagemId, notaId, dados),
+    onSuccess: (r) => {
+      qc.setQueryData(chaves.nota(viagemId, notaId), r.nota);
+      return invalidar();
+    },
+  });
+}
