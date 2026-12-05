@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { BellOff, Users, Wallet } from "lucide-react";
+import { BellOff, Car, Users, Wallet } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -117,7 +117,7 @@ function TelaNotificacoes() {
                           dinheiro(n.tipo) ? "bg-piscina-claro text-tinta-piscina" : "bg-lavanda text-grafite",
                         )}
                       >
-                        {dinheiro(n.tipo) ? <Wallet className="size-5" /> : <Users className="size-5" />}
+                        {dinheiro(n.tipo) ? <Wallet className="size-5" /> : n.tipo.startsWith("carro_") ? <Car className="size-5" /> : <Users className="size-5" />}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         {n.lida ? null : (

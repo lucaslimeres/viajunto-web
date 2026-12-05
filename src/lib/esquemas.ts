@@ -171,3 +171,43 @@ export const esquemaDescricaoDespesa = z.string().trim().min(1, { error: "Diga o
 
 /** R$ 100.000,00, o máximo da API por despesa ou Pix. */
 export const VALOR_MAXIMO = 10_000_000;
+
+// --- 1.4: carros e lista de compras ---
+
+/** Lugares do carro, contando quem dirige. Os limites são os da API. */
+export const LUGARES_CARRO = { min: 2, max: 15 } as const;
+
+export const esquemaCarro = z.object({
+  nome: z.string().trim().min(1, { error: "Dê um nome para o carro, como Carro da Ana." }).max(40, { error: "O nome do carro pode ter até 40 letras." }),
+  lugares: z
+    .number()
+    .int()
+    .min(LUGARES_CARRO.min, { error: `O carro precisa ter pelo menos ${LUGARES_CARRO.min} lugares.` })
+    .max(LUGARES_CARRO.max, { error: `Até ${LUGARES_CARRO.max} lugares por carro.` }),
+  saida: z.string().trim().max(80, { error: "A saída pode ter até 80 letras." }),
+});
+
+/** Como a pessoa vai quando não vai de carro. "Ainda não sei" volta para quem está sem carro. */
+export const OPCOES_TRANSPORTE = [
+  { valor: "passagem", titulo: "Ônibus ou avião" },
+  { valor: "por_conta", titulo: "Vou por conta" },
+  { valor: "nao_sei", titulo: "Ainda não sei" },
+] as const;
+
+export const esquemaDetalheTransporte = z.string().trim().max(80, { error: "O detalhe pode ter até 80 letras." });
+
+export const esquemaItemCompra = z.object({
+  nome: z.string().trim().min(1, { error: "Diga o que comprar, como Carvão." }).max(60, { error: "O item pode ter até 60 letras." }),
+  quantidade: z.string().trim().max(30, { error: "A quantidade pode ter até 30 letras." }),
+});
+
+/** Primeira mensagem de erro de cada campo, para mostrar embaixo dele. */
+export function errosDe(resultado: z.ZodSafeParseResult<unknown>): Record<string, string> {
+  if (resultado.success) return {};
+  const erros: Record<string, string> = {};
+  for (const i of resultado.error.issues) {
+    const campo = String(i.path[0] ?? "");
+    erros[campo] ??= i.message;
+  }
+  return erros;
+}

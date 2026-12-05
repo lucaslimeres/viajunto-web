@@ -20,7 +20,7 @@
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
-    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; e, da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), `denunciar` e `bloqueados`.
+    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; e, da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), `denunciar` e `bloqueados`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e contato).
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).

@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { ChavePix, DadosDespesa, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -14,6 +14,8 @@ export const chaves = {
   acerto: (id: string) => ["viagens", id, "acerto"] as const,
   despesa: (id: string, despesaId: string) => ["viagens", id, "despesas", despesaId] as const,
   grupos: (id: string) => ["viagens", id, "grupos"] as const,
+  logistica: (id: string) => ["viagens", id, "logistica"] as const,
+  compras: (id: string) => ["viagens", id, "compras"] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -220,3 +222,42 @@ export function usePagamento(viagemId: string) {
 export const useLembrar = (viagemId: string) => useMutation({ mutationFn: ({ de, para }: { de: string; para: string }) => api.lembrar(viagemId, de, para) });
 
 export const useSalvarPix = () => useMutation({ mutationFn: (pix: ChavePix | null) => api.salvarPix(pix) });
+
+// --- 1.4: carros, passagens e lista de compras ---
+
+export const useLogistica = (viagemId: string) => useQuery({ queryKey: chaves.logistica(viagemId), queryFn: () => api.logistica(viagemId) });
+export const useCompras = (viagemId: string) => useQuery({ queryKey: chaves.compras(viagemId), queryFn: () => api.compras(viagemId) });
+
+/** Toda mudança nos carros devolve a logística inteira: a tela usa a resposta direto. */
+function useMudarLogistica<V>(viagemId: string, fn: (v: V) => Promise<Logistica | null>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (nova) => {
+      if (nova) qc.setQueryData(chaves.logistica(viagemId), nova);
+      else void qc.invalidateQueries({ queryKey: chaves.logistica(viagemId) });
+    },
+  });
+}
+
+export const useSalvarCarro = (viagemId: string, carroId?: string) =>
+  useMudarLogistica(viagemId, (dados: DadosCarro & { euDirijo?: boolean }) => api.salvarCarro(viagemId, dados, carroId));
+export const useExcluirCarro = (viagemId: string) => useMudarLogistica(viagemId, (carroId: string) => api.excluirCarro(viagemId, carroId));
+export const useEntrarNoCarro = (viagemId: string) =>
+  useMudarLogistica(viagemId, ({ carroId, ...dados }: { carroId: string; usuarioId?: string; motorista?: boolean }) => api.entrarNoCarro(viagemId, carroId, dados));
+export const useSairDoCarro = (viagemId: string) =>
+  useMudarLogistica(viagemId, ({ carroId, usuarioId }: { carroId: string; usuarioId: string }) => api.sairDoCarro(viagemId, carroId, usuarioId));
+export const useSalvarTransporte = (viagemId: string) =>
+  useMudarLogistica(viagemId, (dados: DadosTransporte | null) => (dados ? api.salvarTransporte(viagemId, dados) : api.limparTransporte(viagemId)));
+
+/** Toda mudança na lista devolve a lista inteira. */
+function useMudarCompras<V>(viagemId: string, fn: (v: V) => Promise<ListaCompras>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSuccess: (nova) => qc.setQueryData(chaves.compras(viagemId), nova) });
+}
+
+export const useSalvarItemCompra = (viagemId: string, itemId?: string) =>
+  useMudarCompras(viagemId, (dados: DadosItemCompra) => api.salvarItemCompra(viagemId, dados, itemId));
+export const useMarcarComprado = (viagemId: string) =>
+  useMudarCompras(viagemId, ({ itemId, comprado }: { itemId: string; comprado: boolean }) => api.salvarItemCompra(viagemId, { comprado }, itemId));
+export const useExcluirItemCompra = (viagemId: string) => useMudarCompras(viagemId, (itemId: string) => api.excluirItemCompra(viagemId, itemId));
