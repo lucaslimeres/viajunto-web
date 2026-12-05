@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRightLeft, ChevronRight, Plus, Users } from "lucide-react";
+import { ArrowRightLeft, ChevronRight, Plus, ScanLine, Users } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,11 @@ function TelaContas() {
             <Plus aria-hidden /> Nova despesa
           </Link>
         </Button>
+        <Button asChild tamanho="grande" variant="grafite">
+          <Link to="/viagens/$id/ler-nota" params={{ id }}>
+            <ScanLine aria-hidden /> Ler nota fiscal
+          </Link>
+        </Button>
         <Link to="/viagens/$id/grupos" params={{ id }} className="flex min-h-11 flex-1 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
           <Users aria-hidden className="size-5" />
           <span className="flex-1">
@@ -77,7 +82,7 @@ function TelaContas() {
           ))}
         </ul>
       ) : (
-        <p className="text-texto-3">Nenhuma despesa ainda. Pagou o mercado? Lança aqui e o Viajunto divide.</p>
+        <p className="text-texto-3">Nenhuma despesa ainda. Pagou o mercado? Lê a nota fiscal ou lança aqui, e o Viajunto divide.</p>
       )}
     </Pagina>
   );

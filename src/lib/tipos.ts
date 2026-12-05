@@ -222,3 +222,28 @@ export type ItemCompra = {
 export type ListaCompras = { itens: ItemCompra[]; faltam: number; comprados: number };
 
 export type DadosItemCompra = { nome: string; quantidade: string | null; responsavelId: string | null };
+
+// --- 1.5: nota fiscal ---
+
+/** Valores em centavos. `valor` é o total do item na nota. */
+export type ItemNota = { descricao: string; quantidade: number; unidade: string; valorUnitario: number; valor: number };
+
+/** A NFC-e lida. `total` é o que foi pago (com desconto); `lancada`: já virou despesa. */
+export type NotaFiscal = {
+  id: string;
+  chave: string;
+  emitente: { nome: string; cnpj: string | null };
+  emitidaEm: string | null;
+  total: number;
+  itens: ItemNota[];
+  despesaId: string | null;
+  lancada: boolean;
+};
+
+/** Para quem vai cada item, na ordem da nota. */
+export type ItensNota = { participantes: string[] }[];
+
+/** POST /viagens/:id/notas/:notaId/simular: os itens ajustados ao total pago e a parte de cada um. */
+export type SimulacaoNota = { itens: { valor: number }[]; partes: { pessoa: PessoaContas; valor: number }[]; minhaParte: number };
+
+export type DadosLancarNota = { itens: ItensNota; pagoPor: string; descricao?: string; categoria?: CategoriaDespesa };

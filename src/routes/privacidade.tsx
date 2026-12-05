@@ -55,6 +55,11 @@ function Privacidade() {
             quem comprou.
           </li>
           <li>
+            <strong>Nota fiscal</strong>: quando você lê o QR Code de um cupom (NFC-e), guardamos na viagem a chave de acesso, o nome e o CNPJ da loja, a data,
+            os itens com quantidade e preço e o total pago, e quem leu. Não guardamos o CPF nem o nome de quem comprou, mesmo que estejam na nota. A câmera só
+            serve para ler o QR Code: a imagem não é gravada nem enviada.
+          </li>
+          <li>
             <strong>Chave Pix</strong>, se você cadastrar, para quem te deve pagar no acerto.
           </li>
           <li>
@@ -107,7 +112,7 @@ function Privacidade() {
         <ul>
           <li>
             As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro), as informações da viagem (inclusive o endereço e a senha do
-            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto. Nos carros e nas compras, veem quem vai em qual carro, quem vai de outro jeito e a lista de compras.
+            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto. Nos carros e nas compras, veem quem vai em qual carro, quem vai de outro jeito e a lista de compras. As notas fiscais lidas na viagem aparecem para todo mundo dela, com os itens e o total.
           </li>
           <li>A sua chave Pix só aparece para quem te deve no acerto da viagem, e só enquanto deve.</li>
           <li>
@@ -129,6 +134,10 @@ function Privacidade() {
           </li>
           <li>
             <strong>Resend</strong>: envio do e-mail com o código de login, do aviso de denúncia e das mensagens do formulário de contato para a nossa equipe.
+          </li>
+          <li>
+            <strong>Infosimples e Secretaria da Fazenda do estado (Sefaz)</strong>: para buscar os itens da nota fiscal. Eles recebem só a chave de acesso ou o
+            link do QR Code da nota. No app, se essa busca falhar, o celular abre a página pública da nota na Sefaz e manda essa página para o Viajunto ler.
           </li>
           <li>
             <strong>Vercel</strong>: hospedagem do site.
