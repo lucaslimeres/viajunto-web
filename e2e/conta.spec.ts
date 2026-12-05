@@ -290,6 +290,88 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByRole("link", { name: "Notificações", exact: true })).toBeVisible();
   });
 
+  test("1.3: lança uma despesa com a divisão da API, paga o acerto e cadastra a chave Pix", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    const ana = { id: "u-ana", nome: "Ana", saiu: false };
+    const bia = { id: "u-bia", nome: "Bia", saiu: false };
+    const despesas: { id: string; descricao: string; valor: number }[] = [{ id: "d1", descricao: "Mercado", valor: 12000 }];
+    const avisos: unknown[] = [];
+    let pix: unknown = null;
+    // Rotas da 1.3 por cima da API simulada; o resto segue para ela.
+    await page.route(`${API}/**`, async (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      const json = (status: number, dados?: unknown) =>
+        rota.fulfill({ status, contentType: "application/json", body: dados === undefined ? "" : JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      const aguardando = avisos.length > 0;
+      if (chave === "GET /viagens/v-carnaval/contas")
+        return json(200, {
+          total: despesas.reduce((s, d) => s + d.valor, 0),
+          porPessoa: 6000,
+          pessoas: 2,
+          saldo: -6000,
+          devo: [{ para: bia, valor: 6000, situacao: aguardando ? "aguardando" : "pendente" }],
+          recebo: 0,
+          paraConfirmar: 0,
+          despesas: despesas.map((d) => ({ ...d, categoria: "mercado", pagoPor: bia, divisao: "igual", grupo: null, participantes: 2, minhaParte: d.valor / 2, criadoEm: "2026-12-03T12:00:00Z", podeEditar: false })),
+        });
+      if (chave === "GET /viagens/v-carnaval/grupos") return json(200, []);
+      if (chave === "POST /viagens/v-carnaval/despesas/simular") return json(200, { partes: [ana, bia].map((p) => ({ pessoa: p, valor: corpo.valor / 2 })) });
+      if (chave === "POST /viagens/v-carnaval/despesas") {
+        despesas.unshift({ id: `d${despesas.length + 1}`, descricao: corpo.descricao, valor: corpo.valor });
+        return json(201, {});
+      }
+      if (chave === "GET /viagens/v-carnaval/acerto")
+        return json(200, {
+          semSimplificar: 1,
+          transferencias: [{ de: ana, para: bia, valor: 6000, situacao: aguardando ? "aguardando" : "pendente", pagamentoId: aguardando ? "p1" : null }],
+          minhas: [{ para: bia, valor: 6000, situacao: aguardando ? "aguardando" : "pendente", pagamentoId: aguardando ? "p1" : null, pix: { tipo: "telefone", chave: "+5511987654321", copiaECola: "000201-teste" } }],
+          paraConfirmar: [],
+          meusAvisos: aguardando ? [{ id: "p1", para: bia, valor: 6000, criadoEm: "2026-12-03T13:00:00Z" }] : [],
+          pagas: [],
+          saldos: [],
+        });
+      if (chave === "POST /viagens/v-carnaval/pagamentos") {
+        avisos.push(corpo);
+        return json(201, {});
+      }
+      if (chave === "PATCH /eu" && "pix" in corpo) {
+        pix = { tipo: corpo.pix.tipo, chave: "+5511912345678" };
+        return json(200, { id: "u-ana", email: "ana@exemplo.com", nome: "Ana", pix });
+      }
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+
+    await page.getByRole("link", { name: "Contas" }).click();
+    await expect(page.getByText("Você deve R$ 60,00 para Bia")).toBeVisible();
+    await expect(page.getByText("Bia pagou · igual para 2")).toBeVisible();
+
+    await page.getByRole("link", { name: "Nova despesa" }).click();
+    await page.getByLabel("Valor (R$)").fill("8450");
+    await expect(page.getByLabel("Valor (R$)")).toHaveValue("84,50");
+    await page.getByLabel("Descrição").fill("Gelo e carvão");
+    await expect(page.getByText("Entre 2 pessoas: R$ 42,25 cada")).toBeVisible();
+    await page.getByRole("button", { name: "Lançar despesa" }).click();
+    await expect(page.getByText("Gelo e carvão")).toBeVisible();
+
+    await page.getByRole("link", { name: "Acertar via Pix" }).click();
+    await expect(page.getByText("Chave Pix: Celular terminado em 4321")).toBeVisible();
+    await page.getByRole("button", { name: "Já paguei" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Já paguei" }).click();
+    await expect(page.getByText("Esperando Bia confirmar").first()).toBeVisible();
+    expect(avisos).toEqual([{ para: "u-bia", valor: 6000 }]);
+
+    await page.goto("/perfil");
+    await page.getByRole("link", { name: /Chave Pix/ }).click();
+    await page.getByLabel("Chave (Celular)").fill("(11) 91234-5678");
+    await page.getByRole("button", { name: "Salvar chave Pix" }).click();
+    await expect(page.getByText("Celular terminado em 5678")).toBeVisible();
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {

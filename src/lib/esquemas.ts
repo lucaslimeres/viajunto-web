@@ -139,3 +139,35 @@ export const esquemaDia = z.object({
 });
 
 export type FormDia = z.infer<typeof esquemaDia>;
+
+// --- 1.3: despesas e Pix ---
+
+/** Categorias da despesa, na ordem da tela. Os valores são os da API. */
+export const CATEGORIAS_DESPESA = [
+  { valor: "mercado", titulo: "Mercado" },
+  { valor: "bebida", titulo: "Bebida" },
+  { valor: "comida", titulo: "Comida" },
+  { valor: "casa", titulo: "Casa" },
+  { valor: "transporte", titulo: "Transporte" },
+  { valor: "outro", titulo: "Outro" },
+] as const;
+
+export const DIVISOES = [
+  { valor: "igual", titulo: "Igual para todos" },
+  { valor: "participantes", titulo: "Só quem participou" },
+  { valor: "valores", titulo: "Valor por pessoa" },
+] as const;
+
+/** Tipos de chave Pix, com o exemplo do campo. A API confere os dígitos e normaliza. */
+export const TIPOS_PIX = [
+  { valor: "telefone", titulo: "Celular", exemplo: "(11) 98765-4321", teclado: "phone-pad" },
+  { valor: "cpf", titulo: "CPF", exemplo: "000.000.000-00", teclado: "number-pad" },
+  { valor: "email", titulo: "E-mail", exemplo: "voce@email.com", teclado: "email-address" },
+  { valor: "cnpj", titulo: "CNPJ", exemplo: "00.000.000/0000-00", teclado: "number-pad" },
+  { valor: "aleatoria", titulo: "Aleatória", exemplo: "Cole a chave do seu banco", teclado: "default" },
+] as const;
+
+export const esquemaDescricaoDespesa = z.string().trim().min(1, { error: "Diga o que foi, como Mercado." }).max(60, { error: "A descrição pode ter até 60 letras." });
+
+/** R$ 100.000,00, o máximo da API por despesa ou Pix. */
+export const VALOR_MAXIMO = 10_000_000;

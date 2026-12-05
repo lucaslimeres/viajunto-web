@@ -1,0 +1,135 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRightLeft, ChevronRight, Plus, Users } from "lucide-react";
+import { Pagina } from "@/components/layout";
+import { Aviso, Carregando, Selo } from "@/components/ui/app";
+import { Button } from "@/components/ui/button";
+import { AreaLogada } from "@/features/conta/area-logada";
+import { AbasViagem } from "@/features/viagens/abas";
+import { IconeCategoria } from "@/features/viagens/contas";
+import { Voltar } from "@/features/viagens/voltar";
+import { mensagemErro } from "@/lib/api";
+import { useContas } from "@/lib/consultas";
+import { formaDivisao, reais, reaisCurto } from "@/lib/dinheiro";
+import type { Contas, ResumoDespesa } from "@/lib/tipos";
+
+/** Contas da viagem: total, meu saldo e as despesas. Igual à aba Contas do app. */
+export const Route = createFileRoute("/viagens/$id/contas")({
+  component: () => (
+    <AreaLogada>
+      <TelaContas />
+    </AreaLogada>
+  ),
+});
+
+function TelaContas() {
+  const { id } = Route.useParams();
+  const contas = useContas(id);
+  const topo = (
+    <>
+      <Voltar to="/viagens" rotulo="Suas viagens" />
+      <AbasViagem id={id} atual="contas" />
+    </>
+  );
+  if (contas.isError)
+    return (
+      <Pagina>
+        {topo}
+        <Aviso>{mensagemErro(contas.error)}</Aviso>
+      </Pagina>
+    );
+  if (!contas.data) return <Carregando />;
+  const c = contas.data;
+
+  return (
+    <Pagina>
+      {topo}
+      <section className="mb-6 flex flex-col gap-1 rounded-3xl bg-noite p-6 text-areia sm:p-8">
+        <p className="font-semibold text-lavanda">Total da viagem</p>
+        <p className="font-display text-5xl leading-tight">{reaisCurto(c.total)}</p>
+        <p className="text-lavanda">{c.pessoas > 1 ? `${reais(c.porPessoa)} por pessoa · ${c.pessoas} pessoas` : "Só você por enquanto"}</p>
+      </section>
+
+      <MeuSaldo viagemId={id} contas={c} />
+
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+        <Button asChild tamanho="grande">
+          <Link to="/viagens/$id/despesa" params={{ id }} search={{}}>
+            <Plus aria-hidden /> Nova despesa
+          </Link>
+        </Button>
+        <Link to="/viagens/$id/grupos" params={{ id }} className="flex min-h-11 flex-1 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
+          <Users aria-hidden className="size-5" />
+          <span className="flex-1">
+            <span className="block font-bold">Grupos de consumo</span>
+            <span className="block text-sm text-texto-3">Quem bebe, quem come carne… para dividir só entre eles</span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 text-texto-3" />
+        </Link>
+      </div>
+
+      <h2 className="mb-3 text-xl font-bold">Despesas ({c.despesas.length})</h2>
+      {c.despesas.length ? (
+        <ul className="flex flex-col gap-3">
+          {c.despesas.map((d) => (
+            <li key={d.id}>
+              <LinhaDespesa viagemId={id} despesa={d} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-texto-3">Nenhuma despesa ainda. Pagou o mercado? Lança aqui e o Viajunto divide.</p>
+      )}
+    </Pagina>
+  );
+}
+
+function MeuSaldo({ viagemId, contas: c }: { viagemId: string; contas: Contas }) {
+  const temAcerto = c.devo.length > 0 || c.recebo > 0 || c.paraConfirmar > 0;
+  return (
+    <section aria-label="Seu saldo" className="mb-6 flex flex-col items-start gap-3 rounded-3xl border border-borda bg-white p-5">
+      {c.devo.map((d) => (
+        <div key={d.para.id} className="flex flex-col items-start gap-1">
+          <p className="text-lg font-bold">
+            Você deve {reais(d.valor)} para {d.para.nome}
+          </p>
+          {d.situacao === "aguardando" ? <Selo tom="piscina">Esperando {d.para.nome} confirmar o Pix</Selo> : null}
+        </div>
+      ))}
+      {c.recebo > 0 ? <p className="text-lg font-bold">Você tem {reais(c.recebo)} a receber</p> : null}
+      {c.paraConfirmar > 0 ? <Selo>{c.paraConfirmar === 1 ? "1 Pix para você confirmar" : `${c.paraConfirmar} Pix para você confirmar`}</Selo> : null}
+      {!temAcerto ? <p className="text-lg font-bold">{c.total > 0 ? "Contas zeradas! Amizade preservada." : "Nada para acertar ainda."}</p> : null}
+      {temAcerto || c.total > 0 ? (
+        <Button asChild variant="piscina">
+          <Link to="/viagens/$id/acerto" params={{ id: viagemId }}>
+            <ArrowRightLeft aria-hidden /> {c.devo.some((d) => d.situacao === "pendente") ? "Acertar via Pix" : "Ver o acerto"}
+          </Link>
+        </Button>
+      ) : null}
+    </section>
+  );
+}
+
+function LinhaDespesa({ viagemId, despesa: d }: { viagemId: string; despesa: ResumoDespesa }) {
+  const conteudo = (
+    <>
+      <IconeCategoria categoria={d.categoria} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-bold">{d.descricao}</span>
+        <span className="block text-sm text-texto-3">
+          {d.pagoPor.nome} pagou · {formaDivisao(d)}
+        </span>
+      </span>
+      <span className="text-right">
+        <span className="block font-bold">{reais(d.valor)}</span>
+        <span className="block text-sm text-texto-3">{d.minhaParte > 0 ? `sua parte ${reais(d.minhaParte)}` : "fora da sua conta"}</span>
+      </span>
+    </>
+  );
+  const caixa = "flex items-center gap-3 rounded-2xl border border-borda bg-white px-4 py-3";
+  if (!d.podeEditar) return <div className={caixa}>{conteudo}</div>;
+  return (
+    <Link to="/viagens/$id/despesa" params={{ id: viagemId }} search={{ despesaId: d.id }} aria-label={`Editar ${d.descricao}, ${reais(d.valor)}`} className={`${caixa} hover:border-borda-forte`}>
+      {conteudo}
+    </Link>
+  );
+}

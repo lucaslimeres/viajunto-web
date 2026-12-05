@@ -45,6 +45,14 @@ function Privacidade() {
             roteiro, e os programas em que você marcou "Eu vou".
           </li>
           <li>
+            <strong>Contas da viagem</strong>: as despesas lançadas (valor, descrição, categoria, quem pagou e como foi dividida), os grupos de consumo (como
+            "Quem bebe") e os avisos de Pix do acerto ("Já paguei", confirmado ou não recebido). O Viajunto não movimenta dinheiro: o Pix é feito no app do
+            seu banco.
+          </li>
+          <li>
+            <strong>Chave Pix</strong>, se você cadastrar, para quem te deve pagar no acerto.
+          </li>
+          <li>
             <strong>Dados técnicos de acesso</strong>: a sessão do seu celular e os códigos de login (os dois guardados só em formato cifrado), com data e
             número de tentativas, para proteger a sua conta.
           </li>
@@ -62,7 +70,7 @@ function Privacidade() {
           <strong>No site:</strong> o e-mail que você deixa na lista de espera, para avisar quando abrir.
         </p>
         <p>
-          <strong>O que não coletamos:</strong> localização, contatos, fotos, câmera, dados de pagamento, identificador de publicidade. Não usamos ferramentas
+          <strong>O que não coletamos:</strong> localização, contatos, fotos, câmera, dados de cartão ou de conta bancária, identificador de publicidade. Não usamos ferramentas
           de anúncio nem de rastreamento.
         </p>
       </Secao>
@@ -93,8 +101,9 @@ function Privacidade() {
         <ul>
           <li>
             As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro), as informações da viagem (inclusive o endereço e a senha do
-            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa.
+            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto.
           </li>
+          <li>A sua chave Pix só aparece para quem te deve no acerto da viagem, e só enquanto deve.</li>
           <li>
             Quem recebe o link ou o código de convite vê o nome, o destino e as datas da viagem, o nome de quem organiza e quantas pessoas já entraram. O
             organizador pode gerar um código novo a qualquer hora, e o antigo deixa de valer.
@@ -137,11 +146,12 @@ function Privacidade() {
           <li>O código de login vale 10 minutos e não pode ser usado de novo.</li>
           <li>
             Denúncias ficam guardadas mesmo depois que a conta de quem denunciou ou de quem foi denunciado é excluída (sem ligação com a conta apagada), para
-            cuidar da segurança de todo mundo e atender a lei. Os bloqueios e as notificações são apagados junto com a conta, e o aparelho deixa de receber avisos quando você sai da conta nele.
+            cuidar da segurança de todo mundo e atender a lei. Os bloqueios, as notificações e a chave Pix são apagados junto com a conta, e o aparelho deixa de receber avisos quando você sai da conta nele.
           </li>
           <li>
             Quando você exclui a conta, apagamos na hora o e-mail, o nome, as sessões e a sua participação nas viagens. As viagens que você organizava
-            passam para a pessoa que entrou primeiro; se ninguém mais estiver nela, a viagem é apagada.
+            passam para a pessoa que entrou primeiro; se ninguém mais estiver nela, a viagem é apagada. As despesas e os Pix em que você aparece continuam
+            nas contas da viagem, para o saldo do grupo não mudar, mas com o nome "Conta excluída".
           </li>
           <li>Cópias de segurança dos provedores são substituídas no ciclo normal deles, e não são usadas para nada além de recuperar o serviço.</li>
         </ul>

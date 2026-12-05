@@ -20,13 +20,13 @@
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
-    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; e, da 1.2, `notificacoes`), `convite`, `c/$codigo`, `perfil`, `denunciar` e `bloqueados`.
+    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; e, da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), `denunciar` e `bloqueados`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e chamada final).
 - `src/features/lista-de-espera.tsx`: formulário "Quero testar".
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
   `/entrar`, sem nome → `/nome`).
-- `src/features/viagens/`: formulário da viagem e o link "voltar".
+- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem e Contas (`abas.tsx`, a barra de baixo do app) e as peças das contas (`contas.tsx`).
 - `src/components/ui/`: botão, input e `app.tsx` (avatar, selo, campo, aviso, confirmação). `logo.tsx` e `layout.tsx` têm o cabeçalho e o
   rodapé.
 - `src/lib/`:
@@ -36,7 +36,7 @@
   - `planos.ts` e `conteudo.ts`: textos e preços da landing;
   - `sessao.tsx` + `sessao-contexto.ts`: token no `localStorage`, usuário logado e para onde
     ir depois do login;
-  - `consultas.ts`, `convite.ts`, `datas.ts`, `esquemas.ts`, `links.ts`: iguais aos do `viajunto-mobile`.
+  - `consultas.ts`, `convite.ts`, `datas.ts`, `dinheiro.ts`, `esquemas.ts`, `links.ts`: iguais aos do `viajunto-mobile`.
 - `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
@@ -49,7 +49,7 @@
 
 - **Web e app fazem o mesmo.** Cada versão do `docs/planejamento.md` entra no app e no site.
   - Mesmas regras, textos e validações do app. `consultas.ts`, `convite.ts`, `datas.ts`,
-    `esquemas.ts` e `links.ts` são cópias dos do mobile: mudou lá, mude aqui.
+    `dinheiro.ts`, `esquemas.ts` e `links.ts` são cópias dos do mobile: mudou lá, mude aqui.
   - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.
   - Sem `VITE_API_URL`, `request` lança `ApiError` com o código `api_indisponivel`, e a

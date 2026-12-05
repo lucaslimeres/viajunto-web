@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { ChavePix, DadosDespesa, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -10,6 +10,10 @@ export const chaves = {
   bloqueados: ["bloqueados"] as const,
   info: (id: string) => ["viagens", id, "info"] as const,
   roteiro: (id: string) => ["viagens", id, "roteiro"] as const,
+  contas: (id: string) => ["viagens", id, "contas"] as const,
+  acerto: (id: string) => ["viagens", id, "acerto"] as const,
+  despesa: (id: string, despesaId: string) => ["viagens", id, "despesas", despesaId] as const,
+  grupos: (id: string) => ["viagens", id, "grupos"] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -153,3 +157,66 @@ export function useMarcarTodasLidas(viagemId?: string) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: () => api.marcarTodasLidas(viagemId), onSuccess: () => qc.invalidateQueries({ queryKey: ["notificacoes"] }) });
 }
+
+// --- 1.3: despesas e acerto ---
+
+export const useContas = (viagemId: string) => useQuery({ queryKey: chaves.contas(viagemId), queryFn: () => api.contas(viagemId) });
+export const useAcerto = (viagemId: string) => useQuery({ queryKey: chaves.acerto(viagemId), queryFn: () => api.acerto(viagemId) });
+export const useGrupos = (viagemId: string) => useQuery({ queryKey: chaves.grupos(viagemId), queryFn: () => api.grupos(viagemId) });
+export const useDespesa = (viagemId: string, despesaId?: string) =>
+  useQuery({ queryKey: chaves.despesa(viagemId, despesaId ?? ""), queryFn: () => api.despesa(viagemId, despesaId!), enabled: !!despesaId });
+
+/** Como a despesa fica dividida, calculado pela API (a tela mostra "R$ 12,00 cada"). Sem dados válidos, não pergunta. */
+export const useSimulacao = (viagemId: string, dados: DadosDespesa | null) =>
+  useQuery({ queryKey: ["viagens", viagemId, "simulacao", dados], queryFn: () => api.simularDespesa(viagemId, dados!), enabled: !!dados, retry: false, placeholderData: (anterior) => anterior });
+
+/** Depois de mexer em dinheiro, contas, acerto, despesas e notificações são buscadas de novo. */
+function useInvalidarContas(viagemId: string) {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: chaves.contas(viagemId) }),
+      qc.invalidateQueries({ queryKey: chaves.acerto(viagemId) }),
+      qc.invalidateQueries({ queryKey: ["viagens", viagemId, "despesas"] }),
+      qc.invalidateQueries({ queryKey: ["notificacoes"] }),
+    ]);
+}
+
+export function useSalvarDespesa(viagemId: string, despesaId?: string) {
+  const invalidar = useInvalidarContas(viagemId);
+  return useMutation({ mutationFn: (dados: DadosDespesa) => api.salvarDespesa(viagemId, dados, despesaId), onSuccess: invalidar });
+}
+
+export function useExcluirDespesa(viagemId: string) {
+  const invalidar = useInvalidarContas(viagemId);
+  return useMutation({ mutationFn: (despesaId: string) => api.excluirDespesa(viagemId, despesaId), onSuccess: invalidar });
+}
+
+export function useSalvarGrupo(viagemId: string, grupoId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (dados: { nome: string; membros: string[] }) => api.salvarGrupo(viagemId, dados, grupoId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: chaves.grupos(viagemId) }),
+  });
+}
+
+export function useExcluirGrupo(viagemId: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (grupoId: string) => api.excluirGrupo(viagemId, grupoId), onSuccess: () => qc.invalidateQueries({ queryKey: chaves.grupos(viagemId) }) });
+}
+
+/** "Já paguei", confirmar, recusar e desfazer o aviso do Pix. */
+export function usePagamento(viagemId: string) {
+  const invalidar = useInvalidarContas(viagemId);
+  const opcoes = { onSuccess: invalidar };
+  return {
+    avisar: useMutation({ mutationFn: ({ para, valor }: { para: string; valor: number }) => api.avisarPagamento(viagemId, para, valor), ...opcoes }),
+    confirmar: useMutation({ mutationFn: (pagamentoId: string) => api.confirmarPagamento(viagemId, pagamentoId), ...opcoes }),
+    recusar: useMutation({ mutationFn: (pagamentoId: string) => api.recusarPagamento(viagemId, pagamentoId), ...opcoes }),
+    desfazer: useMutation({ mutationFn: (pagamentoId: string) => api.desfazerPagamento(viagemId, pagamentoId), ...opcoes }),
+  };
+}
+
+export const useLembrar = (viagemId: string) => useMutation({ mutationFn: ({ de, para }: { de: string; para: string }) => api.lembrar(viagemId, de, para) });
+
+export const useSalvarPix = () => useMutation({ mutationFn: (pix: ChavePix | null) => api.salvarPix(pix) });

@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Roteiro, Sessao, Usuario, Viagem, ViagemResumo } from "./tipos";
+import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -64,6 +64,9 @@ export async function request<T>(caminho: string, opcoes: Opcoes = {}): Promise<
   return corpo as T;
 }
 
+/** `/viagens/:id`, com o id escapado. */
+const v = (viagemId: string) => `/viagens/${encodeURIComponent(viagemId)}`;
+
 export const api = {
   /** Waitlist from the landing ("Quero testar"). */
   entrarNaListaDeEspera: (dados: PedidoListaDeEspera) =>
@@ -110,4 +113,24 @@ export const api = {
   notificacoes: (viagemId?: string) => request<ListaNotificacoes>(`/notificacoes${viagemId ? `?viagemId=${encodeURIComponent(viagemId)}` : ""}`),
   marcarLida: (id: string) => request<null>(`/notificacoes/${encodeURIComponent(id)}/lida`, { method: "POST" }),
   marcarTodasLidas: (viagemId?: string) => request<null>("/notificacoes/lidas", { method: "POST", body: viagemId ? { viagemId } : {} }),
+
+  salvarPix: (pix: ChavePix | null) => request<Usuario>("/eu", { method: "PATCH", body: { pix } }),
+  grupos: (viagemId: string) => request<GrupoConsumo[]>(`${v(viagemId)}/grupos`),
+  salvarGrupo: (viagemId: string, dados: { nome: string; membros: string[] }, grupoId?: string) =>
+    request<GrupoConsumo>(`${v(viagemId)}/grupos${grupoId ? `/${encodeURIComponent(grupoId)}` : ""}`, { method: grupoId ? "PUT" : "POST", body: dados }),
+  excluirGrupo: (viagemId: string, grupoId: string) => request<null>(`${v(viagemId)}/grupos/${encodeURIComponent(grupoId)}`, { method: "DELETE" }),
+
+  contas: (viagemId: string) => request<Contas>(`${v(viagemId)}/contas`),
+  despesa: (viagemId: string, despesaId: string) => request<DetalheDespesa>(`${v(viagemId)}/despesas/${encodeURIComponent(despesaId)}`),
+  simularDespesa: (viagemId: string, dados: DadosDespesa) => request<Simulacao>(`${v(viagemId)}/despesas/simular`, { method: "POST", body: dados }),
+  salvarDespesa: (viagemId: string, dados: DadosDespesa, despesaId?: string) =>
+    request<ResumoDespesa>(`${v(viagemId)}/despesas${despesaId ? `/${encodeURIComponent(despesaId)}` : ""}`, { method: despesaId ? "PUT" : "POST", body: dados }),
+  excluirDespesa: (viagemId: string, despesaId: string) => request<null>(`${v(viagemId)}/despesas/${encodeURIComponent(despesaId)}`, { method: "DELETE" }),
+
+  acerto: (viagemId: string) => request<Acerto>(`${v(viagemId)}/acerto`),
+  avisarPagamento: (viagemId: string, para: string, valor: number) => request<unknown>(`${v(viagemId)}/pagamentos`, { method: "POST", body: { para, valor } }),
+  confirmarPagamento: (viagemId: string, pagamentoId: string) => request<null>(`${v(viagemId)}/pagamentos/${encodeURIComponent(pagamentoId)}/confirmar`, { method: "POST" }),
+  recusarPagamento: (viagemId: string, pagamentoId: string) => request<null>(`${v(viagemId)}/pagamentos/${encodeURIComponent(pagamentoId)}/recusar`, { method: "POST" }),
+  desfazerPagamento: (viagemId: string, pagamentoId: string) => request<null>(`${v(viagemId)}/pagamentos/${encodeURIComponent(pagamentoId)}`, { method: "DELETE" }),
+  lembrar: (viagemId: string, de: string, para: string) => request<null>(`${v(viagemId)}/lembretes`, { method: "POST", body: { de, para } }),
 };
