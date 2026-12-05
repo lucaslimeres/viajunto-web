@@ -482,6 +482,75 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     ]);
   });
 
+  test("1.5: cola o link da nota, divide os itens por grupo e lança nas contas", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    const LINK = "https://www.nfce.fazenda.sp.gov.br/qrcode?p=35261212345678000190650010000123451123456786|2|1|1|ABC";
+    const nomes: Record<string, string> = { "u-ana": "Ana", "u-bia": "Bia" };
+    const itens = [
+      { descricao: "CERVEJA LATA 350ML", quantidade: 12, unidade: "UN", valorUnitario: 499, valor: 5988 },
+      { descricao: "CARVAO 5KG", quantidade: 2, unidade: "UN", valorUnitario: 2490, valor: 4980 },
+    ];
+    let despesaId: string | null = null;
+    let tentativas = 0;
+    const lidas: unknown[] = [];
+    const lancadas: unknown[] = [];
+    const nota = () => ({ id: "n1", chave: "35261212345678000190650010000123451123456786", emitente: { nome: "MERCADO DA PRAIA LTDA", cnpj: "12345678000190" }, emitidaEm: "2026-12-05T13:22:33.000Z", total: 10968, itens, despesaId, lancada: !!despesaId });
+    await page.route(`${API}/**`, async (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      const json = (status: number, dados?: unknown) =>
+        rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados ?? null), headers: { "access-control-allow-origin": "*" } });
+      if (chave === "GET /viagens/v-carnaval/contas") return json(200, { total: 0, porPessoa: 0, pessoas: 2, saldo: 0, devo: [], recebo: 0, paraConfirmar: 0, despesas: [] });
+      if (chave === "GET /viagens/v-carnaval/grupos") return json(200, [{ id: "g1", nome: "Quem bebe", membros: ["u-ana", "u-bia"] }]);
+      if (chave === "POST /viagens/v-carnaval/notas") {
+        lidas.push(corpo);
+        // Na primeira vez a leitura falha: no site não tem plano B, só o aviso.
+        if (++tentativas === 1) return json(503, { erro: "Não deu para ler a nota agora. Vamos abrir a página da Sefaz para buscar os itens.", codigo: "leitura_indisponivel" });
+        return json(201, nota());
+      }
+      if (chave === "GET /viagens/v-carnaval/notas/n1") return json(200, nota());
+      if (chave === "POST /viagens/v-carnaval/notas/n1/simular") {
+        const partes = new Map<string, number>();
+        (corpo.itens as { participantes: string[] }[]).forEach((it, i) => it.participantes.forEach((u) => partes.set(u, (partes.get(u) ?? 0) + itens[i]!.valor / it.participantes.length)));
+        return json(200, { itens: itens.map((i) => ({ valor: i.valor })), partes: [...partes].map(([u, valor]) => ({ pessoa: { id: u, nome: nomes[u], saiu: false }, valor })), minhaParte: partes.get("u-ana") ?? 0 });
+      }
+      if (chave === "POST /viagens/v-carnaval/notas/n1/despesa") {
+        lancadas.push(corpo);
+        despesaId = "d9";
+        return json(201, { despesaId, nota: nota() });
+      }
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+    await page.getByRole("link", { name: "Contas" }).click();
+    await page.getByRole("link", { name: "Ler nota fiscal" }).click();
+
+    await page.getByLabel("Link do QR Code ou chave de acesso").fill("3526 1212");
+    await page.getByRole("button", { name: "Buscar a nota" }).click();
+    await expect(page.getByText("A chave tem 44 números. Faltam 36.")).toBeVisible();
+    expect(lidas).toEqual([]);
+
+    await page.getByLabel("Link do QR Code ou chave de acesso").fill(LINK);
+    await page.getByRole("button", { name: "Buscar a nota" }).click();
+    await expect(page.getByText("Não deu para buscar os itens agora. Tente de novo daqui a pouco ou leia o QR Code pelo app.")).toBeVisible();
+    await page.getByRole("button", { name: "Buscar a nota" }).click();
+
+    await expect(page.getByText("MERCADO DA PRAIA LTDA")).toBeVisible();
+    await expect(page.getByText("2 itens · 05/12/2026 às 10:22")).toBeVisible();
+    expect(lidas).toEqual([{ qrcode: LINK }, { qrcode: LINK }]);
+    // Tudo para todos: 109,68 / 2.
+    await expect(page.getByText("Sua parte nesta nota").locator("..").getByText("R$ 54,84")).toBeVisible();
+    await page.getByLabel("CARVAO 5KG: Só eu").check({ force: true });
+    // Cerveja entre as duas (29,94) + carvão só da Ana (49,80).
+    await expect(page.getByText("Sua parte nesta nota").locator("..").getByText("R$ 79,74")).toBeVisible();
+    await page.getByRole("button", { name: "Lançar nas contas" }).click();
+    await expect(page.getByText("Nota nas contas!")).toBeVisible();
+    expect(lancadas).toEqual([{ itens: [{ participantes: ["u-bia", "u-ana"] }, { participantes: ["u-ana"] }], pagoPor: "u-ana", descricao: "MERCADO DA PRAIA LTDA", categoria: "mercado" }]);
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {

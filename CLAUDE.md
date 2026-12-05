@@ -20,7 +20,7 @@
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
-    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; e, da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), `denunciar` e `bloqueados`.
+    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; e, da 1.5, `ler-nota` e `nota`), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), `denunciar` e `bloqueados`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e contato).
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
@@ -36,7 +36,7 @@
   - `planos.ts` e `conteudo.ts`: textos e preços da landing;
   - `sessao.tsx` + `sessao-contexto.ts`: token no `localStorage`, usuário logado e para onde
     ir depois do login;
-  - `consultas.ts`, `convite.ts`, `datas.ts`, `dinheiro.ts`, `esquemas.ts`, `links.ts`: iguais aos do `viajunto-mobile`.
+  - `consultas.ts`, `convite.ts`, `datas.ts`, `dinheiro.ts`, `esquemas.ts`, `links.ts`, `nota.ts`: iguais aos do `viajunto-mobile`.
 - `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
@@ -49,7 +49,9 @@
 
 - **Web e app fazem o mesmo.** Cada versão do `docs/planejamento.md` entra no app e no site.
   - Mesmas regras, textos e validações do app. `consultas.ts`, `convite.ts`, `datas.ts`,
-    `dinheiro.ts`, `esquemas.ts` e `links.ts` são cópias dos do mobile: mudou lá, mude aqui.
+    `dinheiro.ts`, `esquemas.ts`, `links.ts` e `nota.ts` são cópias dos do mobile: mudou lá, mude aqui.
+  - Exceção da 1.5: o site não tem câmera nem o plano B da página da Sefaz (o navegador não
+    deixa ler outra página). Lá a pessoa cola o link do QR Code ou digita a chave.
   - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.
   - Sem `VITE_API_URL`, `request` lança `ApiError` com o código `api_indisponivel`, e a

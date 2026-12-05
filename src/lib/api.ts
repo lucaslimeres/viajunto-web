@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao } from "./tipos";
+import type { Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -148,4 +148,11 @@ export const api = {
   salvarItemCompra: (viagemId: string, dados: Partial<DadosItemCompra> & { comprado?: boolean }, itemId?: string) =>
     request<ListaCompras>(`${v(viagemId)}/compras${itemId ? `/${encodeURIComponent(itemId)}` : ""}`, { method: itemId ? "PATCH" : "POST", body: dados }),
   excluirItemCompra: (viagemId: string, itemId: string) => request<ListaCompras>(`${v(viagemId)}/compras/${encodeURIComponent(itemId)}`, { method: "DELETE" }),
+  lerNota: (viagemId: string, qrcode: string) => request<NotaFiscal>(`${v(viagemId)}/notas`, { method: "POST", body: { qrcode } }),
+  lerPaginaNota: (viagemId: string, url: string, html: string) => request<NotaFiscal>(`${v(viagemId)}/notas/pagina`, { method: "POST", body: { url, html } }),
+  nota: (viagemId: string, notaId: string) => request<NotaFiscal>(`${v(viagemId)}/notas/${encodeURIComponent(notaId)}`),
+  simularNota: (viagemId: string, notaId: string, itens: ItensNota) =>
+    request<SimulacaoNota>(`${v(viagemId)}/notas/${encodeURIComponent(notaId)}/simular`, { method: "POST", body: { itens } }),
+  lancarNota: (viagemId: string, notaId: string, dados: DadosLancarNota) =>
+    request<{ despesaId: string; nota: NotaFiscal }>(`${v(viagemId)}/notas/${encodeURIComponent(notaId)}/despesa`, { method: "POST", body: dados }),
 };
