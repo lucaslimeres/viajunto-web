@@ -41,7 +41,7 @@ funciona e as telas que precisam da API dizem que "abre em breve".
 
 | Rota | O quê |
 |---|---|
-| `/` | Landing: hero, a dor dos "cinco apps", recursos, como funciona, desafios e vídeo com IA, planos e lista de espera |
+| `/` | Landing: hero, a dor dos "cinco apps", recursos (com "Em breve" no que ainda não está no app), como funciona, desafios e vídeo com IA, planos e o formulário "Fale com a gente" |
 | `/privacidade`, `/termos`, `/excluir-conta`, `/suporte` | Páginas pedidas pelas lojas (pré-renderizadas) |
 | `/entrar`, `/nome` | Login com e-mail e código de 6 números, e o nome no primeiro acesso |
 | `/viagens`, `/viagens/nova` | Minhas viagens e criar viagem |
@@ -56,7 +56,7 @@ funciona e as telas que precisam da API dizem que "abre em breve".
 
 Toda chamada passa por `src/lib/api.ts`, com os contratos em `src/lib/tipos.ts` (iguais aos
 do `viajunto-mobile`). A sessão fica no `localStorage` (`viajunto.token`) e vai como
-`Authorization: Bearer`. A lista de espera (`POST /lista-de-espera`) ainda não existe na API.
+`Authorization: Bearer`. O formulário de contato da landing chama `POST /contato`, sem login.
 
 ## Deploy (Vercel)
 

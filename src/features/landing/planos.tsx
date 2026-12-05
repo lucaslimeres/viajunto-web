@@ -33,7 +33,10 @@ export function Planos() {
           </li>
         ))}
       </ul>
-      <p className="text-sm text-texto-3">O Passe pode ser lançado como despesa da viagem e dividido automaticamente entre o grupo.</p>
+      <p className="text-sm text-texto-3">
+        Os planos pagos chegam em breve. Por enquanto, tudo o que já está no app é grátis. O Passe pode ser lançado como despesa da viagem e dividido
+        automaticamente entre o grupo.
+      </p>
     </Secao>
   );
 }

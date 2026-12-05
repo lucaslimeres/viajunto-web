@@ -6,16 +6,27 @@ export interface Recurso {
   icone: LucideIcon;
   /** Module color: money in pool blue, challenges in sun yellow, the rest in coral. */
   cor: "coral" | "piscina" | "sol";
+  /**
+   * Selo para o que ainda não está no app, com a versão do docs/planejamento.md que traz o
+   * recurso. Quando a versão sair, tire o campo (ou troque o texto, se faltar só uma parte).
+   */
+  emBreve?: { texto: string; versao: string };
 }
 
+const EM_BREVE = "Em breve";
+
 export const RECURSOS: Recurso[] = [
-  { titulo: "Organização da viagem", texto: "Datas, hospedagem, roteiro, quem vai em qual carro, passagens compradas e lista de compras.", icone: ClipboardList, cor: "coral" },
+  // Datas, hospedagem e roteiro já existem (1.0 e 1.1); carros, passagens e compras são da 1.4.
+  { titulo: "Organização da viagem", texto: "Datas, hospedagem, roteiro, quem vai em qual carro, passagens compradas e lista de compras.", icone: ClipboardList, cor: "coral", emBreve: { texto: "Carros e compras em breve", versao: "1.4" } },
   { titulo: "Contas sem briga", texto: "Divida igual, por pessoa, por item ou por consumo. Quem bebe paga a cerveja.", icone: Wallet, cor: "piscina" },
-  { titulo: "Lê a nota fiscal", texto: "Aponte a câmera para o QR Code do cupom e os itens entram sozinhos.", icone: QrCode, cor: "sol" },
+  { titulo: "Lê a nota fiscal", texto: "Aponte a câmera para o QR Code do cupom e os itens entram sozinhos.", icone: QrCode, cor: "sol", emBreve: { texto: EM_BREVE, versao: "1.5" } },
   { titulo: "Acerto via Pix", texto: "Cada pessoa vê quanto deve e para quem, com a chave Pix pronta para copiar.", icone: HandCoins, cor: "piscina" },
-  { titulo: "Desafios e votações", texto: "Crie o que quiser antes, durante e depois da viagem, e feche com uma premiação.", icone: Trophy, cor: "sol" },
-  { titulo: "Galeria e vídeo com IA", texto: "Um álbum só do grupo e um vídeo vertical feito com as fotos de todo mundo.", icone: Clapperboard, cor: "coral" },
+  { titulo: "Desafios e votações", texto: "Crie o que quiser antes, durante e depois da viagem, e feche com uma premiação.", icone: Trophy, cor: "sol", emBreve: { texto: EM_BREVE, versao: "1.6" } },
+  { titulo: "Galeria e vídeo com IA", texto: "Um álbum só do grupo e um vídeo vertical feito com as fotos de todo mundo.", icone: Clapperboard, cor: "coral", emBreve: { texto: EM_BREVE, versao: "1.7" } },
 ];
+
+/** Os dois destaques grandes da landing. Mesma regra do `emBreve` dos recursos. */
+export const DESTAQUES_EM_BREVE = { desafios: { texto: EM_BREVE, versao: "1.6" }, video: { texto: EM_BREVE, versao: "2.1" } } as const;
 
 export const PASSOS = [
   { numero: "1", titulo: "Crie a viagem", texto: "Destino, datas e hospedagem em menos de um minuto.", cor: "text-coral" },
