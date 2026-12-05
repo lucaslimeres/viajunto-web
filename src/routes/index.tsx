@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ChamadaFinal } from "@/features/landing/chamada-final";
+import { Contato } from "@/features/landing/contato";
 import { Hero } from "@/features/landing/hero";
 import { Planos } from "@/features/landing/planos";
 import { ComoFunciona, Destaques, Dor, Recursos } from "@/features/landing/secoes";
@@ -17,7 +17,7 @@ function LandingPage() {
       <ComoFunciona />
       <Destaques />
       <Planos />
-      <ChamadaFinal />
+      <Contato />
     </main>
   );
 }

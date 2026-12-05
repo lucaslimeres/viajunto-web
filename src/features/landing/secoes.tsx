@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PASSOS, RECURSOS, type Recurso } from "@/lib/conteudo";
+import { DESTAQUES_EM_BREVE, PASSOS, RECURSOS, type Recurso } from "@/lib/conteudo";
 import { cn } from "@/lib/utils";
 
 export function Secao({ id, titulo, subtitulo, children, className }: { id?: string; titulo: string; subtitulo?: string; children: ReactNode; className?: string }) {
@@ -16,6 +16,12 @@ export function Secao({ id, titulo, subtitulo, children, className }: { id?: str
       </div>
     </section>
   );
+}
+
+/** "Em breve": o recurso aparece na landing, mas ainda não está no app. */
+function SeloEmBreve({ children, tom = "claro" }: { children: string; tom?: "claro" | "sol" | "noite" }) {
+  const cores = { claro: "border-borda-forte bg-areia text-texto-2", sol: "border-[#5C4400]/30 bg-sol-claro text-[#5C4400]", noite: "border-lavanda/40 bg-transparent text-lavanda" }[tom];
+  return <span className={cn("inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap", cores)}>{children}</span>;
 }
 
 export function Dor() {
@@ -38,11 +44,14 @@ export function Recursos() {
   return (
     <Secao id="recursos" titulo="Tudo que a viagem precisa">
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {RECURSOS.map(({ titulo, texto, icone: Icone, cor }) => (
+        {RECURSOS.map(({ titulo, texto, icone: Icone, cor, emBreve }) => (
           <li key={titulo} className="flex flex-col gap-3 rounded-3xl border border-borda bg-white p-7">
-            <span className={cn("flex size-12 items-center justify-center rounded-[14px]", FUNDO_ICONE[cor])}>
-              <Icone className="size-6" strokeWidth={2.2} aria-hidden />
-            </span>
+            <div className="flex items-start justify-between gap-3">
+              <span className={cn("flex size-12 items-center justify-center rounded-[14px]", FUNDO_ICONE[cor])}>
+                <Icone className="size-6" strokeWidth={2.2} aria-hidden />
+              </span>
+              {emBreve ? <SeloEmBreve>{emBreve.texto}</SeloEmBreve> : null}
+            </div>
             <h3 className="font-display text-[22px]">{titulo}</h3>
             <p className="leading-relaxed text-texto-2">{texto}</p>
           </li>
@@ -74,14 +83,20 @@ export function Destaques() {
   return (
     <section className="mx-auto grid max-w-6xl gap-6 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-24">
       <div className="flex flex-col gap-4 rounded-[32px] bg-sol p-8 sm:p-10">
-        <span className="rotulo text-[#5C4400]">Desafios e votações</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="rotulo text-[#5C4400]">Desafios e votações</span>
+          <SeloEmBreve tom="sol">{DESTAQUES_EM_BREVE.desafios.texto}</SeloEmBreve>
+        </div>
         <h2 className="font-display text-3xl leading-[1.05] sm:text-[38px]">O grupo cria. O grupo vota. Todo mundo ganha uma figurinha.</h2>
         <p className="text-[17px] leading-relaxed text-tinta-sol">
           Mais proativo, melhor momento, quem dormiu primeiro. No fim da viagem, cada prêmio vira um card pronto para os stories.
         </p>
       </div>
       <div className="flex flex-col gap-4 rounded-[32px] bg-noite p-8 text-areia sm:p-10">
-        <span className="rotulo text-[#FFB8A6]">Vídeo com IA</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="rotulo text-[#FFB8A6]">Vídeo com IA</span>
+          <SeloEmBreve tom="noite">{DESTAQUES_EM_BREVE.video.texto}</SeloEmBreve>
+        </div>
         <h2 className="font-display text-3xl leading-[1.05] sm:text-[38px]">As fotos de todo mundo viram um vídeo só.</h2>
         <p className="text-[17px] leading-relaxed text-lavanda">
           A IA escolhe os melhores momentos da galeria do grupo e monta um vídeo vertical, com música, pronto para o Reels e o

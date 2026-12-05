@@ -67,7 +67,8 @@ function Privacidade() {
           </li>
         </ul>
         <p>
-          <strong>No site:</strong> o e-mail que você deixa na lista de espera, para avisar quando abrir.
+          <strong>No site:</strong> se você usar o formulário "Fale com a gente", o nome, o e-mail, o assunto e a mensagem. Eles chegam para a equipe por
+          e-mail, só para responder, e não ficam guardados no Viajunto.
         </p>
         <p>
           <strong>O que não coletamos:</strong> localização, contatos, fotos, câmera, dados de cartão ou de conta bancária, identificador de publicidade. Não usamos ferramentas
@@ -91,7 +92,7 @@ function Privacidade() {
             <strong>Proteger o serviço</strong>: limitar tentativas de código e evitar abuso (legítimo interesse, art. 7º, IX).
           </li>
           <li>
-            <strong>Avisar sobre o lançamento</strong> quem entrou na lista de espera (consentimento, art. 7º, I). Para sair, é só pedir pelo e-mail abaixo.
+            <strong>Responder quem escreve</strong> pelo formulário de contato do site (legítimo interesse, art. 7º, IX).
           </li>
         </ul>
         <p>Não vendemos nem alugamos dados, e não usamos os seus dados para publicidade.</p>
@@ -122,7 +123,7 @@ function Privacidade() {
             <strong>Railway</strong>: servidores da API e do banco de dados.
           </li>
           <li>
-            <strong>Resend</strong>: envio do e-mail com o código de login e do aviso de denúncia para a nossa equipe.
+            <strong>Resend</strong>: envio do e-mail com o código de login, do aviso de denúncia e das mensagens do formulário de contato para a nossa equipe.
           </li>
           <li>
             <strong>Vercel</strong>: hospedagem do site.
@@ -144,6 +145,7 @@ function Privacidade() {
         <ul>
           <li>Os dados da conta e das viagens ficam enquanto a conta existir.</li>
           <li>O código de login vale 10 minutos e não pode ser usado de novo.</li>
+          <li>As mensagens do formulário de contato ficam só na caixa de e-mail da equipe, pelo tempo necessário para responder.</li>
           <li>
             Denúncias ficam guardadas mesmo depois que a conta de quem denunciou ou de quem foi denunciado é excluída (sem ligação com a conta apagada), para
             cuidar da segurança de todo mundo e atender a lei. Os bloqueios, as notificações e a chave Pix são apagados junto com a conta, e o aparelho deixa de receber avisos quando você sai da conta nele.
