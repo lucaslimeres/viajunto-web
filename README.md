@@ -50,6 +50,7 @@ funciona e as telas que precisam da API dizem que "abre em breve".
 | `/c/$codigo` | Link do convite. Abre o app no celular quando ele está instalado; sem o app, a pessoa entra por aqui |
 | `/viagens/$id/info`, `/roteiro`, `/notificacoes` | Informações e roteiro (1.1) e notificações (1.2) |
 | `/viagens/$id/contas`, `/despesa`, `/acerto`, `/grupos`, `/grupo` | Contas da viagem, nova despesa ou edição, acerto via Pix e grupos de consumo (1.3) |
+| `/viagens/$id/carros`, `/carro`, `/transporte`, `/compras`, `/item` | Carros com vagas, oferecer ou editar carro, como você vai (passagem ou por conta) e a lista de compras (1.4) |
 | `/perfil`, `/pix` | Nome, chave Pix, sair e excluir a conta |
 
 ## API

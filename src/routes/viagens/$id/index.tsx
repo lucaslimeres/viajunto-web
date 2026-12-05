@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Bell, CalendarDays, ChevronRight, House, MapPin, Pencil, Route as IconeRoteiro, UserPlus } from "lucide-react";
+import { Bell, CalendarDays, Car, ChevronRight, House, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,16 @@ function TelaViagem() {
           <IconeRoteiro aria-hidden className="size-6" />
           <span className="font-bold">Roteiro</span>
           <span className="text-sm text-texto-3">O que rola em cada dia</span>
+        </Link>
+        <Link to="/viagens/$id/carros" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
+          <Car aria-hidden className="size-6" />
+          <span className="font-bold">Carros</span>
+          <span className="text-sm text-texto-3">Quem vai em qual carro e as passagens</span>
+        </Link>
+        <Link to="/viagens/$id/compras" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
+          <ShoppingCart aria-hidden className="size-6" />
+          <span className="font-bold">Compras</span>
+          <span className="text-sm text-texto-3">A lista do grupo e quem compra o quê</span>
         </Link>
       </nav>
 

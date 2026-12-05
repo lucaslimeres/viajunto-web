@@ -50,6 +50,11 @@ function Privacidade() {
             seu banco.
           </li>
           <li>
+            <strong>Carros e compras</strong>: os carros oferecidos (nome, lugares, se é alugado e de onde sai), em qual carro você vai e se dirige, se vai de
+            ônibus, avião ou por conta (com "já comprei a passagem" e o detalhe que você escrever) e os itens da lista de compras, com quem fica com cada um e
+            quem comprou.
+          </li>
+          <li>
             <strong>Chave Pix</strong>, se você cadastrar, para quem te deve pagar no acerto.
           </li>
           <li>
@@ -102,7 +107,7 @@ function Privacidade() {
         <ul>
           <li>
             As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro), as informações da viagem (inclusive o endereço e a senha do
-            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto.
+            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto. Nos carros e nas compras, veem quem vai em qual carro, quem vai de outro jeito e a lista de compras.
           </li>
           <li>A sua chave Pix só aparece para quem te deve no acerto da viagem, e só enquanto deve.</li>
           <li>
@@ -151,7 +156,7 @@ function Privacidade() {
             cuidar da segurança de todo mundo e atender a lei. Os bloqueios, as notificações e a chave Pix são apagados junto com a conta, e o aparelho deixa de receber avisos quando você sai da conta nele.
           </li>
           <li>
-            Quando você exclui a conta, apagamos na hora o e-mail, o nome, as sessões e a sua participação nas viagens. As viagens que você organizava
+            Quando você exclui a conta, apagamos na hora o e-mail, o nome, as sessões e a sua participação nas viagens (com o seu lugar nos carros e o seu jeito de ir). As viagens que você organizava
             passam para a pessoa que entrou primeiro; se ninguém mais estiver nela, a viagem é apagada. As despesas e os Pix em que você aparece continuam
             nas contas da viagem, para o saldo do grupo não mudar, mas com o nome "Conta excluída".
           </li>

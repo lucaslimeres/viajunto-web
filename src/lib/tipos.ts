@@ -86,7 +86,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -172,3 +172,53 @@ export type Acerto = {
 };
 
 export type GrupoConsumo = { id: string; nome: string; membros: string[] };
+
+// --- 1.4: logística ---
+
+/** Pessoa nas telas de carros e compras. Quem você bloqueou vem como "Pessoa bloqueada". */
+export type PessoaViagem = { id: string; nome: string; voce: boolean };
+
+export type Carro = {
+  id: string;
+  nome: string;
+  /** Contando quem dirige. */
+  lugares: number;
+  alugado: boolean;
+  reservado: boolean;
+  saida: string | null;
+  motorista: PessoaViagem | null;
+  /** Quem dirige vem primeiro. */
+  ocupantes: PessoaViagem[];
+  vagas: number;
+  estou: boolean;
+  podeEditar: boolean;
+};
+
+export type ModoTransporte = "passagem" | "por_conta";
+
+/** GET /viagens/:id/logistica */
+export type Logistica = {
+  carros: Carro[];
+  semCarro: PessoaViagem[];
+  outros: { pessoa: PessoaViagem; modo: ModoTransporte; comprada: boolean; detalhe: string | null }[];
+  eu: { modo: "carro" | ModoTransporte | null; carroId: string | null; motorista: boolean; comprada: boolean; detalhe: string | null };
+};
+
+export type DadosCarro = { nome: string; lugares: number; alugado: boolean; reservado: boolean; saida: string | null };
+
+export type DadosTransporte = { modo: ModoTransporte; comprada: boolean; detalhe: string | null };
+
+export type ItemCompra = {
+  id: string;
+  nome: string;
+  quantidade: string | null;
+  responsavel: PessoaViagem | null;
+  comprado: boolean;
+  compradoPor: PessoaViagem | null;
+  criadoEm: string;
+};
+
+/** GET /viagens/:id/compras: primeiro o que falta. */
+export type ListaCompras = { itens: ItemCompra[]; faltam: number; comprados: number };
+
+export type DadosItemCompra = { nome: string; quantidade: string | null; responsavelId: string | null };
