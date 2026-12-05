@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const resposta = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json" } });
 
+const CONTATO = { nome: "Ana", email: "a@b.com", assunto: "duvida" as const, mensagem: "Funciona no iPhone?", site: "" };
+
 async function carregarApi(apiUrl: string) {
   vi.resetModules();
   vi.stubEnv("VITE_API_URL", apiUrl);
@@ -18,27 +20,27 @@ describe("api", () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     const { api, ApiError } = await carregarApi("");
-    const erro = await api.entrarNaListaDeEspera({ email: "a@b.com", origem: "landing" }).catch((e) => e);
+    const erro = await api.enviarContato(CONTATO).catch((e) => e);
     expect(erro).toBeInstanceOf(ApiError);
     expect(erro.codigo).toBe("api_indisponivel");
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("envia POST /lista-de-espera em JSON para a URL configurada (sem barra no fim)", async () => {
-    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => resposta({ inscrito: true }, 201));
+  it("envia POST /contato em JSON para a URL configurada (sem barra no fim)", async () => {
+    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => resposta({ enviado: true }, 201));
     vi.stubGlobal("fetch", fetch);
     const { api } = await carregarApi("https://api.exemplo.com/");
-    await expect(api.entrarNaListaDeEspera({ email: "a@b.com", origem: "landing", site: "" })).resolves.toEqual({ inscrito: true });
+    await expect(api.enviarContato(CONTATO)).resolves.toEqual({ enviado: true });
     const [url, init] = fetch.mock.calls[0]!;
-    expect(url).toBe("https://api.exemplo.com/lista-de-espera");
+    expect(url).toBe("https://api.exemplo.com/contato");
     expect(init!.method).toBe("POST");
-    expect(JSON.parse(String(init!.body))).toEqual({ email: "a@b.com", origem: "landing", site: "" });
+    expect(JSON.parse(String(init!.body))).toEqual(CONTATO);
   });
 
   it("transforma { erro, codigo } da API em ApiError com a mensagem pronta", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => resposta({ erro: "Muitas tentativas.", codigo: "muitas_tentativas" }, 429)));
     const { api, ApiError } = await carregarApi("https://api.exemplo.com");
-    const erro = await api.entrarNaListaDeEspera({ email: "a@b.com", origem: "landing" }).catch((e) => e);
+    const erro = await api.enviarContato(CONTATO).catch((e) => e);
     expect(erro).toBeInstanceOf(ApiError);
     expect(erro).toMatchObject({ status: 429, message: "Muitas tentativas.", codigo: "muitas_tentativas" });
   });
@@ -46,7 +48,7 @@ describe("api", () => {
   it("falha de rede vira sem_conexao", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     const { api } = await carregarApi("https://api.exemplo.com");
-    await expect(api.entrarNaListaDeEspera({ email: "a@b.com", origem: "landing" })).rejects.toMatchObject({ codigo: "sem_conexao" });
+    await expect(api.enviarContato(CONTATO)).rejects.toMatchObject({ codigo: "sem_conexao" });
   });
 });
 

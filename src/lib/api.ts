@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoListaDeEspera, PessoaBloqueada, PreviaConvite, RespostaListaDeEspera, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao } from "./tipos";
+import type { Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -69,8 +69,7 @@ const v = (viagemId: string) => `/viagens/${encodeURIComponent(viagemId)}`;
 
 export const api = {
   /** Waitlist from the landing ("Quero testar"). */
-  entrarNaListaDeEspera: (dados: PedidoListaDeEspera) =>
-    request<RespostaListaDeEspera>("/lista-de-espera", { method: "POST", body: dados, token: null }),
+  enviarContato: (dados: PedidoContato) => request<RespostaContato>("/contato", { method: "POST", body: dados, token: null }),
 
   pedirCodigo: (email: string) => request<null>("/auth/codigo", { method: "POST", body: { email }, token: null }),
   entrar: (email: string, codigo: string) => request<Sessao>("/auth/entrar", { method: "POST", body: { email, codigo }, token: null }),

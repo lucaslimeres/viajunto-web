@@ -14,7 +14,7 @@ export function Hero() {
         </p>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Button asChild tamanho="grande">
-            <Link to="/" hash="lista">
+            <Link to="/entrar">
               Criar minha viagem grátis <ArrowRight aria-hidden />
             </Link>
           </Button>

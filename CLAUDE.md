@@ -22,8 +22,8 @@
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
     denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; e, da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), `denunciar` e `bloqueados`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
-- `src/features/landing/`: seções da landing (hero, seções, planos e chamada final).
-- `src/features/lista-de-espera.tsx`: formulário "Quero testar".
+- `src/features/landing/`: seções da landing (hero, seções, planos e contato).
+- `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
   `/entrar`, sem nome → `/nome`).
 - `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem e Contas (`abas.tsx`, a barra de baixo do app) e as peças das contas (`contas.tsx`).
@@ -56,6 +56,10 @@
     tela diz que a função "abre em breve".
 - **A API é a fonte da verdade**: o web não calcula saldo, divisão nem
   resultado de votação, só mostra o que a API devolve.
+- **"Em breve" na landing:** recurso que ainda não está no app leva `emBreve` em
+  `lib/conteudo.ts` (`RECURSOS` e `DESTAQUES_EM_BREVE`), com a versão do
+  `docs/planejamento.md` que o traz. **Ao terminar uma versão, tire o selo** do que ela entregou
+  (ou troque o texto, se faltar só uma parte) e ajuste o e2e de `landing.spec.ts`.
 - **Planos e preços** ficam em `lib/planos.ts`, iguais à discovery. Se mudarem, atualize
   os dois lugares.
 - **Marca:**

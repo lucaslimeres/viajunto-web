@@ -1,18 +1,21 @@
 // Contratos com a viajunto-api. Iguais aos do viajunto-mobile (src/lib/tipos.ts) e ao
-// README da API; a lista de espera ainda não existe na API.
+// README da API. O contato é só do site.
 
-/** POST /lista-de-espera */
-export interface PedidoListaDeEspera {
+export type AssuntoContato = "duvida" | "parceria" | "imprensa" | "outro";
+
+/** POST /contato: a API manda um e-mail para a equipe, com "responder para" a pessoa. */
+export interface PedidoContato {
+  nome: string;
   email: string;
-  /** Where the sign-up came from, e.g. "landing". */
-  origem: string;
-  /** Hidden honeypot field: bots fill it, people don't. */
+  assunto: AssuntoContato;
+  mensagem: string;
+  /** Campo escondido: gente não preenche, robô sim. */
   site?: string;
 }
 
-/** 201 — the same e-mail twice also answers 201. */
-export interface RespostaListaDeEspera {
-  inscrito: true;
+/** 201 */
+export interface RespostaContato {
+  enviado: true;
 }
 
 // ---- Versão 1.0: conta, viagem e convite ----
