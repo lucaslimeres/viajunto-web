@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { DadosDesafio, Desafio, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -19,6 +19,8 @@ export const chaves = {
   nota: (id: string, notaId: string) => ["viagens", id, "notas", notaId] as const,
   desafios: (id: string) => ["viagens", id, "desafios"] as const,
   desafio: (id: string, desafioId: string) => ["viagens", id, "desafios", desafioId] as const,
+  fotos: (id: string) => ["viagens", id, "fotos"] as const,
+  foto: (id: string, fotoId: string) => ["viagens", id, "fotos", fotoId] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -81,7 +83,14 @@ export function useEntrarNaViagem() {
 
 export const useBloqueados = () => useQuery({ queryKey: chaves.bloqueados, queryFn: api.bloqueados });
 
-export const useDenunciar = () => useMutation({ mutationFn: (denuncia: NovaDenuncia) => api.denunciar(denuncia) });
+export function useDenunciar() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (denuncia: NovaDenuncia) => api.denunciar(denuncia),
+    // A foto denunciada some da galeria e das provas de quem denunciou.
+    onSuccess: (_r, d) => (d.alvo === "foto" && d.viagemId ? qc.invalidateQueries({ queryKey: ["viagens", d.viagemId] }) : undefined),
+  });
+}
 
 /** Bloquear e desbloquear mudam a lista de bloqueados e as viagens (nome escondido, pessoa removida). */
 function useInvalidarBloqueios() {
@@ -348,6 +357,47 @@ export function useExcluirDesafio(viagemId: string) {
     onSuccess: (_r, desafioId) => {
       qc.removeQueries({ queryKey: chaves.desafio(viagemId, desafioId) });
       return qc.invalidateQueries({ queryKey: chaves.desafios(viagemId), exact: true });
+    },
+  });
+}
+
+// --- 1.7: galeria ---
+
+/** A galeria. Os links das fotos valem algumas horas: busca de novo depois de 1 hora. */
+export const useFotos = (viagemId: string) => useQuery({ queryKey: chaves.fotos(viagemId), queryFn: () => api.fotos(viagemId), staleTime: 60_000 });
+
+export function useFoto(viagemId: string, fotoId: string) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: chaves.foto(viagemId, fotoId),
+    queryFn: () => api.foto(viagemId, fotoId),
+    initialData: () => qc.getQueryData<Galeria>(chaves.fotos(viagemId))?.fotos.find((f) => f.id === fotoId),
+  });
+}
+
+/** Foto mudou (curtida) ou chegou: guarda, troca na galeria e atualiza as provas. */
+export function useGuardarFoto(viagemId: string) {
+  const qc = useQueryClient();
+  return (foto: Foto, nova = false) => {
+    qc.setQueryData(chaves.foto(viagemId, foto.id), foto);
+    if (nova) void qc.invalidateQueries({ queryKey: chaves.fotos(viagemId), exact: true });
+    else qc.setQueryData<Galeria>(chaves.fotos(viagemId), (g) => (g ? { ...g, fotos: g.fotos.map((f) => (f.id === foto.id ? foto : f)) } : g));
+    if (foto.desafio) void qc.invalidateQueries({ queryKey: chaves.desafio(viagemId, foto.desafio.id) });
+  };
+}
+
+export function useCurtir(viagemId: string) {
+  const guardar = useGuardarFoto(viagemId);
+  return useMutation({ mutationFn: ({ fotoId, curtir }: { fotoId: string; curtir: boolean }) => api.curtir(viagemId, fotoId, curtir), onSuccess: (f) => guardar(f) });
+}
+
+export function useExcluirFoto(viagemId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (fotoId: string) => api.excluirFoto(viagemId, fotoId),
+    onSuccess: (_r, fotoId) => {
+      qc.removeQueries({ queryKey: chaves.foto(viagemId, fotoId) });
+      return Promise.all([qc.invalidateQueries({ queryKey: chaves.fotos(viagemId), exact: true }), qc.invalidateQueries({ queryKey: chaves.desafios(viagemId) })]);
     },
   });
 }

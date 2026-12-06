@@ -151,4 +151,4 @@ function TelaNotificacoes() {
 /** Despesa, Pix e cobrança ganham o ícone do dinheiro (azul piscina), igual ao app. */
 const dinheiro = (tipo: string) => tipo === "despesa_nova" || tipo === "cobranca" || tipo.startsWith("pagamento_");
 /** Desafios e votações ganham o troféu no amarelo. */
-const desafio = (tipo: string) => tipo === "desafio_novo" || tipo === "votacao_encerrada" || tipo === "resultado_revelado";
+const desafio = (tipo: string) => tipo === "desafio_novo" || tipo === "votacao_encerrada" || tipo === "resultado_revelado" || tipo === "prova_na_frente";

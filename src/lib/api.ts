@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { DadosDesafio, Desafio, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -164,4 +164,26 @@ export const api = {
   encerrarDesafio: (viagemId: string, desafioId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}/encerrar`, { method: "POST" }),
   revelarDesafio: (viagemId: string, desafioId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}/revelar`, { method: "POST" }),
   excluirDesafio: (viagemId: string, desafioId: string) => request<null>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}`, { method: "DELETE" }),
+
+  fotos: (viagemId: string) => request<Galeria>(`${v(viagemId)}/fotos`),
+  foto: (viagemId: string, fotoId: string) => request<Foto>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}`),
+  /** Começa o envio; depois o site manda os arquivos com `subirArquivo` e chama `fotoPronta`. */
+  comecarFoto: (viagemId: string, dados: DadosFoto) => request<EnvioFoto>(`${v(viagemId)}/fotos`, { method: "POST", body: dados }),
+  fotoPronta: (viagemId: string, fotoId: string) => request<Foto>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}/pronta`, { method: "POST" }),
+  excluirFoto: (viagemId: string, fotoId: string) => request<null>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}`, { method: "DELETE" }),
+  curtir: (viagemId: string, fotoId: string, curtir: boolean) => request<Foto>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}/curtida`, { method: curtir ? "PUT" : "DELETE" }),
 };
+
+/**
+ * Manda um arquivo direto para o armazenamento das fotos (1.7), pelo link assinado que a API
+ * deu. Não leva o token da sessão: quem autoriza é o próprio link.
+ */
+export async function subirArquivo(url: string, arquivo: Blob, tipo: string): Promise<void> {
+  let resposta: Response;
+  try {
+    resposta = await fetch(url, { method: "PUT", headers: { "Content-Type": tipo }, body: arquivo });
+  } catch {
+    throw new ApiError(0, "Sem conexão. A foto não subiu; tente de novo.", "sem_conexao");
+  }
+  if (!resposta.ok) throw new ApiError(resposta.status, "A foto não subiu. Tente de novo.", "envio_falhou");
+}
