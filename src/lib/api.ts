@@ -148,7 +148,9 @@ export const api = {
   salvarItemCompra: (viagemId: string, dados: Partial<DadosItemCompra> & { comprado?: boolean }, itemId?: string) =>
     request<ListaCompras>(`${v(viagemId)}/compras${itemId ? `/${encodeURIComponent(itemId)}` : ""}`, { method: itemId ? "PATCH" : "POST", body: dados }),
   excluirItemCompra: (viagemId: string, itemId: string) => request<ListaCompras>(`${v(viagemId)}/compras/${encodeURIComponent(itemId)}`, { method: "DELETE" }),
-  lerNota: (viagemId: string, qrcode: string) => request<NotaFiscal>(`${v(viagemId)}/notas`, { method: "POST", body: { qrcode } }),
+  /** `consultar: false`: só tenta a página da Sefaz (grátis); a nota ainda não lida volta `409 ler_pela_pagina`. O site não usa. */
+  lerNota: (viagemId: string, qrcode: string, consultar?: boolean) =>
+    request<NotaFiscal>(`${v(viagemId)}/notas`, { method: "POST", body: consultar === false ? { qrcode, consultar } : { qrcode } }),
   lerPaginaNota: (viagemId: string, url: string, html: string) => request<NotaFiscal>(`${v(viagemId)}/notas/pagina`, { method: "POST", body: { url, html } }),
   nota: (viagemId: string, notaId: string) => request<NotaFiscal>(`${v(viagemId)}/notas/${encodeURIComponent(notaId)}`),
   simularNota: (viagemId: string, notaId: string, itens: ItensNota) =>

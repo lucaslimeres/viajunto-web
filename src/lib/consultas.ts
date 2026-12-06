@@ -277,12 +277,15 @@ export const useSimulacaoNota = (viagemId: string, notaId: string, itens: ItensN
     placeholderData: (anterior) => anterior,
   });
 
-/** Ler a nota: pelo QR Code ou chave (`qrcode`), ou pela página da Sefaz que o celular abriu (`url` + `html`). */
+/**
+ * Ler a nota: pelo QR Code ou chave (`qrcode`; com `consultar: false`, sem pagar a consulta), ou
+ * pela página da Sefaz que o celular abriu (`url` + `html`).
+ */
 export function useLerNota(viagemId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (dados: { qrcode: string } | { url: string; html: string }) =>
-      "qrcode" in dados ? api.lerNota(viagemId, dados.qrcode) : api.lerPaginaNota(viagemId, dados.url, dados.html),
+    mutationFn: (dados: { qrcode: string; consultar?: boolean } | { url: string; html: string }) =>
+      "qrcode" in dados ? api.lerNota(viagemId, dados.qrcode, dados.consultar) : api.lerPaginaNota(viagemId, dados.url, dados.html),
     onSuccess: (nota: NotaFiscal) => qc.setQueryData(chaves.nota(viagemId, nota.id), nota),
   });
 }
