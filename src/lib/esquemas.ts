@@ -201,6 +201,24 @@ export const esquemaItemCompra = z.object({
   quantidade: z.string().trim().max(30, { error: "A quantidade pode ter até 30 letras." }),
 });
 
+// --- 1.6: desafios e votações ---
+
+/** Título e opções escritas, com os limites da API. As opções vazias saem antes de enviar. */
+export const esquemaDesafio = z
+  .object({
+    tipo: z.enum(["votacao", "desafio"]),
+    titulo: z.string().trim().max(80, { error: "O título pode ter até 80 letras." }),
+    alvo: z.enum(["pessoas", "opcoes"]),
+    opcoes: z.array(z.string().trim().max(60, { error: "A opção pode ter até 60 letras." })).transform((o) => o.filter(Boolean)),
+  })
+  .superRefine((d, ctx) => {
+    if (!d.titulo) ctx.addIssue({ code: "custom", path: ["titulo"], message: d.tipo === "desafio" ? "Escreva o desafio." : "Escreva a pergunta." });
+    if (d.tipo === "votacao" && d.alvo === "opcoes") {
+      if (d.opcoes.length < 2) ctx.addIssue({ code: "custom", path: ["opcoes"], message: "Escreva pelo menos 2 opções." });
+      else if (new Set(d.opcoes.map((o) => o.toLowerCase())).size !== d.opcoes.length) ctx.addIssue({ code: "custom", path: ["opcoes"], message: "Tem opção repetida." });
+    }
+  });
+
 /** Primeira mensagem de erro de cada campo, para mostrar embaixo dele. */
 export function errosDe(resultado: z.ZodSafeParseResult<unknown>): Record<string, string> {
   if (resultado.success) return {};

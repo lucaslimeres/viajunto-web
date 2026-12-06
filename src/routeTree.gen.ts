@@ -31,6 +31,7 @@ import { Route as ViagensIdCarrosRouteImport } from './routes/viagens/$id/carros
 import { Route as ViagensIdComprasRouteImport } from './routes/viagens/$id/compras'
 import { Route as ViagensIdContasRouteImport } from './routes/viagens/$id/contas'
 import { Route as ViagensIdConvidarRouteImport } from './routes/viagens/$id/convidar'
+import { Route as ViagensIdCriarDesafioRouteImport } from './routes/viagens/$id/criar-desafio'
 import { Route as ViagensIdDespesaRouteImport } from './routes/viagens/$id/despesa'
 import { Route as ViagensIdDiaRouteImport } from './routes/viagens/$id/dia'
 import { Route as ViagensIdEditarRouteImport } from './routes/viagens/$id/editar'
@@ -45,6 +46,8 @@ import { Route as ViagensIdNotificacoesRouteImport } from './routes/viagens/$id/
 import { Route as ViagensIdProgramaRouteImport } from './routes/viagens/$id/programa'
 import { Route as ViagensIdRoteiroRouteImport } from './routes/viagens/$id/roteiro'
 import { Route as ViagensIdTransporteRouteImport } from './routes/viagens/$id/transporte'
+import { Route as ViagensIdDesafiosIndexRouteImport } from './routes/viagens/$id/desafios/index'
+import { Route as ViagensIdDesafiosDesafioIdRouteImport } from './routes/viagens/$id/desafios/$desafioId'
 import { Route as ViagensIdPessoaUsuarioIdRouteImport } from './routes/viagens/$id/pessoa/$usuarioId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -157,6 +160,11 @@ const ViagensIdConvidarRoute = ViagensIdConvidarRouteImport.update({
   path: '/viagens/$id/convidar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdCriarDesafioRoute = ViagensIdCriarDesafioRouteImport.update({
+  id: '/viagens/$id/criar-desafio',
+  path: '/viagens/$id/criar-desafio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ViagensIdDespesaRoute = ViagensIdDespesaRouteImport.update({
   id: '/viagens/$id/despesa',
   path: '/viagens/$id/despesa',
@@ -227,6 +235,17 @@ const ViagensIdTransporteRoute = ViagensIdTransporteRouteImport.update({
   path: '/viagens/$id/transporte',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdDesafiosIndexRoute = ViagensIdDesafiosIndexRouteImport.update({
+  id: '/viagens/$id/desafios/',
+  path: '/viagens/$id/desafios/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdDesafiosDesafioIdRoute =
+  ViagensIdDesafiosDesafioIdRouteImport.update({
+    id: '/viagens/$id/desafios/$desafioId',
+    path: '/viagens/$id/desafios/$desafioId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ViagensIdPessoaUsuarioIdRoute =
   ViagensIdPessoaUsuarioIdRouteImport.update({
     id: '/viagens/$id/pessoa/$usuarioId',
@@ -256,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/compras': typeof ViagensIdComprasRoute
   '/viagens/$id/contas': typeof ViagensIdContasRoute
   '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/criar-desafio': typeof ViagensIdCriarDesafioRoute
   '/viagens/$id/despesa': typeof ViagensIdDespesaRoute
   '/viagens/$id/dia': typeof ViagensIdDiaRoute
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
@@ -271,7 +291,9 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
+  '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
+  '/viagens/$id/desafios/': typeof ViagensIdDesafiosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -295,6 +317,7 @@ export interface FileRoutesByTo {
   '/viagens/$id/compras': typeof ViagensIdComprasRoute
   '/viagens/$id/contas': typeof ViagensIdContasRoute
   '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/criar-desafio': typeof ViagensIdCriarDesafioRoute
   '/viagens/$id/despesa': typeof ViagensIdDespesaRoute
   '/viagens/$id/dia': typeof ViagensIdDiaRoute
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
@@ -310,7 +333,9 @@ export interface FileRoutesByTo {
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
   '/viagens/$id': typeof ViagensIdIndexRoute
+  '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
+  '/viagens/$id/desafios': typeof ViagensIdDesafiosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -335,6 +360,7 @@ export interface FileRoutesById {
   '/viagens/$id/compras': typeof ViagensIdComprasRoute
   '/viagens/$id/contas': typeof ViagensIdContasRoute
   '/viagens/$id/convidar': typeof ViagensIdConvidarRoute
+  '/viagens/$id/criar-desafio': typeof ViagensIdCriarDesafioRoute
   '/viagens/$id/despesa': typeof ViagensIdDespesaRoute
   '/viagens/$id/dia': typeof ViagensIdDiaRoute
   '/viagens/$id/editar': typeof ViagensIdEditarRoute
@@ -350,7 +376,9 @@ export interface FileRoutesById {
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
+  '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
+  '/viagens/$id/desafios/': typeof ViagensIdDesafiosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -376,6 +404,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/compras'
     | '/viagens/$id/contas'
     | '/viagens/$id/convidar'
+    | '/viagens/$id/criar-desafio'
     | '/viagens/$id/despesa'
     | '/viagens/$id/dia'
     | '/viagens/$id/editar'
@@ -391,7 +420,9 @@ export interface FileRouteTypes {
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
     | '/viagens/$id/'
+    | '/viagens/$id/desafios/$desafioId'
     | '/viagens/$id/pessoa/$usuarioId'
+    | '/viagens/$id/desafios/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -415,6 +446,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/compras'
     | '/viagens/$id/contas'
     | '/viagens/$id/convidar'
+    | '/viagens/$id/criar-desafio'
     | '/viagens/$id/despesa'
     | '/viagens/$id/dia'
     | '/viagens/$id/editar'
@@ -430,7 +462,9 @@ export interface FileRouteTypes {
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
     | '/viagens/$id'
+    | '/viagens/$id/desafios/$desafioId'
     | '/viagens/$id/pessoa/$usuarioId'
+    | '/viagens/$id/desafios'
   id:
     | '__root__'
     | '/'
@@ -454,6 +488,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/compras'
     | '/viagens/$id/contas'
     | '/viagens/$id/convidar'
+    | '/viagens/$id/criar-desafio'
     | '/viagens/$id/despesa'
     | '/viagens/$id/dia'
     | '/viagens/$id/editar'
@@ -469,7 +504,9 @@ export interface FileRouteTypes {
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
     | '/viagens/$id/'
+    | '/viagens/$id/desafios/$desafioId'
     | '/viagens/$id/pessoa/$usuarioId'
+    | '/viagens/$id/desafios/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -494,6 +531,7 @@ export interface RootRouteChildren {
   ViagensIdComprasRoute: typeof ViagensIdComprasRoute
   ViagensIdContasRoute: typeof ViagensIdContasRoute
   ViagensIdConvidarRoute: typeof ViagensIdConvidarRoute
+  ViagensIdCriarDesafioRoute: typeof ViagensIdCriarDesafioRoute
   ViagensIdDespesaRoute: typeof ViagensIdDespesaRoute
   ViagensIdDiaRoute: typeof ViagensIdDiaRoute
   ViagensIdEditarRoute: typeof ViagensIdEditarRoute
@@ -509,7 +547,9 @@ export interface RootRouteChildren {
   ViagensIdRoteiroRoute: typeof ViagensIdRoteiroRoute
   ViagensIdTransporteRoute: typeof ViagensIdTransporteRoute
   ViagensIdIndexRoute: typeof ViagensIdIndexRoute
+  ViagensIdDesafiosDesafioIdRoute: typeof ViagensIdDesafiosDesafioIdRoute
   ViagensIdPessoaUsuarioIdRoute: typeof ViagensIdPessoaUsuarioIdRoute
+  ViagensIdDesafiosIndexRoute: typeof ViagensIdDesafiosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -668,6 +708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdConvidarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/criar-desafio': {
+      id: '/viagens/$id/criar-desafio'
+      path: '/viagens/$id/criar-desafio'
+      fullPath: '/viagens/$id/criar-desafio'
+      preLoaderRoute: typeof ViagensIdCriarDesafioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/despesa': {
       id: '/viagens/$id/despesa'
       path: '/viagens/$id/despesa'
@@ -766,6 +813,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdTransporteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/desafios/': {
+      id: '/viagens/$id/desafios/'
+      path: '/viagens/$id/desafios'
+      fullPath: '/viagens/$id/desafios/'
+      preLoaderRoute: typeof ViagensIdDesafiosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/desafios/$desafioId': {
+      id: '/viagens/$id/desafios/$desafioId'
+      path: '/viagens/$id/desafios/$desafioId'
+      fullPath: '/viagens/$id/desafios/$desafioId'
+      preLoaderRoute: typeof ViagensIdDesafiosDesafioIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/pessoa/$usuarioId': {
       id: '/viagens/$id/pessoa/$usuarioId'
       path: '/viagens/$id/pessoa/$usuarioId'
@@ -798,6 +859,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdComprasRoute: ViagensIdComprasRoute,
   ViagensIdContasRoute: ViagensIdContasRoute,
   ViagensIdConvidarRoute: ViagensIdConvidarRoute,
+  ViagensIdCriarDesafioRoute: ViagensIdCriarDesafioRoute,
   ViagensIdDespesaRoute: ViagensIdDespesaRoute,
   ViagensIdDiaRoute: ViagensIdDiaRoute,
   ViagensIdEditarRoute: ViagensIdEditarRoute,
@@ -813,7 +875,9 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdRoteiroRoute: ViagensIdRoteiroRoute,
   ViagensIdTransporteRoute: ViagensIdTransporteRoute,
   ViagensIdIndexRoute: ViagensIdIndexRoute,
+  ViagensIdDesafiosDesafioIdRoute: ViagensIdDesafiosDesafioIdRoute,
   ViagensIdPessoaUsuarioIdRoute: ViagensIdPessoaUsuarioIdRoute,
+  ViagensIdDesafiosIndexRoute: ViagensIdDesafiosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

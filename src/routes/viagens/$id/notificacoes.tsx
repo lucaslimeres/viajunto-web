@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { BellOff, Car, Users, Wallet } from "lucide-react";
+import { BellOff, Car, Trophy, Users, Wallet } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -114,10 +114,10 @@ function TelaNotificacoes() {
                         aria-hidden
                         className={cn(
                           "inline-flex size-11 shrink-0 items-center justify-center rounded-2xl",
-                          dinheiro(n.tipo) ? "bg-piscina-claro text-tinta-piscina" : "bg-lavanda text-grafite",
+                          dinheiro(n.tipo) ? "bg-piscina-claro text-tinta-piscina" : desafio(n.tipo) ? "bg-sol-claro text-grafite" : "bg-lavanda text-grafite",
                         )}
                       >
-                        {dinheiro(n.tipo) ? <Wallet className="size-5" /> : n.tipo.startsWith("carro_") ? <Car className="size-5" /> : <Users className="size-5" />}
+                        {dinheiro(n.tipo) ? <Wallet className="size-5" /> : desafio(n.tipo) ? <Trophy className="size-5" /> : n.tipo.startsWith("carro_") ? <Car className="size-5" /> : <Users className="size-5" />}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         {n.lida ? null : (
@@ -150,3 +150,5 @@ function TelaNotificacoes() {
 
 /** Despesa, Pix e cobrança ganham o ícone do dinheiro (azul piscina), igual ao app. */
 const dinheiro = (tipo: string) => tipo === "despesa_nova" || tipo === "cobranca" || tipo.startsWith("pagamento_");
+/** Desafios e votações ganham o troféu no amarelo. */
+const desafio = (tipo: string) => tipo === "desafio_novo" || tipo === "votacao_encerrada" || tipo === "resultado_revelado";
