@@ -551,6 +551,69 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     expect(lancadas).toEqual([{ itens: [{ participantes: ["u-bia", "u-ana"] }, { participantes: ["u-ana"] }], pagoPor: "u-ana", descricao: "MERCADO DA PRAIA LTDA", categoria: "mercado" }]);
   });
 
+  test("1.6: cria a votação, vota, encerra e revela o resultado junto", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    const ana = { id: "u-ana", nome: "Ana", voce: true };
+    const bia = { id: "u-bia", nome: "Bia", voce: false };
+    let criado: Record<string, unknown> | null = null;
+    let d: Record<string, unknown> | null = null;
+    // Esta simulação só devolve o que a API devolveria; a apuração é da API.
+    await page.route(`${API}/**`, (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      const json = (status: number, dados: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (chave === "GET /viagens/v-carnaval/desafios") return json(200, d ? [d] : []);
+      if (chave === "POST /viagens/v-carnaval/desafios") {
+        criado = corpo;
+        d = {
+          id: "d1", ...corpo, prova: null, status: "aberta", reveladoEm: null, reveladoPor: null, criadoPor: ana, criadoEm: "2026-12-06T10:00:00Z",
+          opcoes: [bia, ana].map((p) => ({ id: p.id, texto: p.nome, pessoa: p })), membros: 2, votaram: 0, naoVotaram: [bia, ana], meuVoto: null, podeEncerrar: true, podeApagar: true, resultado: null,
+        };
+        return json(201, d);
+      }
+      if (chave === "GET /viagens/v-carnaval/desafios/d1") return json(200, d);
+      if (chave === "PUT /viagens/v-carnaval/desafios/d1/voto") return json(200, (d = { ...d, meuVoto: corpo.opcaoId, votaram: 1, naoVotaram: [bia] }));
+      if (chave === "POST /viagens/v-carnaval/desafios/d1/encerrar") return json(200, (d = { ...d, status: "encerrada", podeEncerrar: false }));
+      if (chave === "POST /viagens/v-carnaval/desafios/d1/revelar")
+        return json(200, (d = {
+          ...d, status: "revelada", reveladoPor: ana,
+          resultado: { votos: 1, opcoes: [
+            { id: "u-bia", texto: "Bia", pessoa: bia, votos: 1, porcentagem: 100, posicao: 1, vencedor: true, eleitores: null },
+            { id: "u-ana", texto: "Ana", pessoa: ana, votos: 0, porcentagem: 0, posicao: 2, vencedor: false, eleitores: null },
+          ] },
+        }));
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+
+    await page.getByRole("link", { name: "Desafios" }).click();
+    await expect(page.getByText("Nenhum desafio ainda")).toBeVisible();
+    await page.getByRole("link", { name: "Criar o primeiro" }).click();
+    await page.getByRole("button", { name: "Abrir votação" }).click();
+    await expect(page.getByText("Escreva a pergunta.")).toBeVisible();
+    await page.getByRole("button", { name: "Usar a ideia: Quem foi o mais proativo?" }).click();
+    await page.getByRole("button", { name: "Abrir votação" }).click();
+
+    await expect(page.getByRole("heading", { name: "Quem foi o mais proativo?" })).toBeVisible();
+    expect(criado).toEqual({ tipo: "votacao", titulo: "Quem foi o mais proativo?", alvo: "pessoas", opcoes: [], quando: "durante", valeFigurinha: true, anonimo: true, encerraEm: null });
+    await expect(page.getByText("Falta votar: Bia e você.")).toBeVisible();
+    await page.getByRole("radio", { name: "Votar em Bia" }).click({ force: true });
+    await expect(page.getByText(/Voto registrado!/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Encerrar votação" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Encerrar" }).click();
+    await expect(page.getByRole("heading", { name: "A votação encerrou!" })).toBeVisible();
+    await expect(page.getByText("QUEM LEVOU")).toHaveCount(0);
+    await page.getByRole("button", { name: "Revelar resultado" }).click();
+    await expect(page.getByText("QUEM LEVOU")).toBeVisible();
+    await expect(page.getByText("1 voto · 100% · ganhou a figurinha")).toBeVisible();
+    await expect(page.getByText("SEU VOTO")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Mandar no WhatsApp" })).toHaveAttribute("href", /wa\.me/);
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {

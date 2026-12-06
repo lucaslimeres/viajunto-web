@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { DadosDesafio, Desafio, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -157,4 +157,11 @@ export const api = {
     request<SimulacaoNota>(`${v(viagemId)}/notas/${encodeURIComponent(notaId)}/simular`, { method: "POST", body: { itens } }),
   lancarNota: (viagemId: string, notaId: string, dados: DadosLancarNota) =>
     request<{ despesaId: string; nota: NotaFiscal }>(`${v(viagemId)}/notas/${encodeURIComponent(notaId)}/despesa`, { method: "POST", body: dados }),
+  desafios: (viagemId: string) => request<Desafio[]>(`${v(viagemId)}/desafios`),
+  desafio: (viagemId: string, desafioId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}`),
+  criarDesafio: (viagemId: string, dados: DadosDesafio) => request<Desafio>(`${v(viagemId)}/desafios`, { method: "POST", body: dados }),
+  votar: (viagemId: string, desafioId: string, opcaoId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}/voto`, { method: "PUT", body: { opcaoId } }),
+  encerrarDesafio: (viagemId: string, desafioId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}/encerrar`, { method: "POST" }),
+  revelarDesafio: (viagemId: string, desafioId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}/revelar`, { method: "POST" }),
+  excluirDesafio: (viagemId: string, desafioId: string) => request<null>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}`, { method: "DELETE" }),
 };
