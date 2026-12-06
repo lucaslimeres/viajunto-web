@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Camera, Clock, MessageCircle, Trash2 } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Camera, Clock, MessageCircle, Sticker, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Campo, Carregando, Confirmar } from "@/components/ui/app";
@@ -68,7 +68,7 @@ function TelaDesafio() {
       <p className="mb-1 text-[13px] font-bold tracking-wide text-texto-3">{marcas.join(" · ")}</p>
       <h1 className="font-display mb-6 text-4xl leading-tight">{d.titulo}</h1>
       <div className="flex max-w-xl flex-col gap-5">
-        {comFoto ? <ComFoto viagemId={id} desafio={d} /> : d.status === "aberta" ? <Aberta viagemId={id} desafio={d} /> : d.status === "encerrada" ? <Encerrada viagemId={id} desafio={d} /> : <Revelada desafio={d} />}
+        {comFoto ? <ComFoto viagemId={id} desafio={d} /> : d.status === "aberta" ? <Aberta viagemId={id} desafio={d} /> : d.status === "encerrada" ? <Encerrada viagemId={id} desafio={d} /> : <Revelada viagemId={id} desafio={d} />}
       </div>
     </Pagina>
   );
@@ -197,6 +197,7 @@ function ComFoto({ viagemId, desafio: d }: { viagemId: string; desafio: Desafio 
           aoConfirmar={() => encerrar.mutate(d.id)}
         />
       ) : null}
+      {!aberta ? <VerFigurinha viagemId={viagemId} desafio={d} /> : null}
       {!aberta ? (
         <Button asChild variant="contorno" tamanho="grande">
           <a href={`https://wa.me/?text=${encodeURIComponent(textoResultado(d))}`} target="_blank" rel="noreferrer">
@@ -257,7 +258,20 @@ function Encerrada({ viagemId, desafio: d }: { viagemId: string; desafio: Desafi
   );
 }
 
-function Revelada({ desafio: d }: { desafio: Desafio }) {
+/** Quem levou ganha a figurinha (1.9): o primeiro vencedor abre direto no álbum. */
+function VerFigurinha({ viagemId, desafio: d }: { viagemId: string; desafio: Desafio }) {
+  const vencedor = d.prova === "foto" ? (naFrente(d)?.id ?? null) : (d.resultado?.opcoes.find((o) => o.vencedor)?.id ?? null);
+  if (!d.valeFigurinha || !vencedor) return null;
+  return (
+    <Button asChild tamanho="grande">
+      <Link to="/viagens/$id/figurinha" params={{ id: viagemId }} search={{ desafioId: d.id, vencedor }}>
+        <Sticker aria-hidden /> Ver figurinha
+      </Link>
+    </Button>
+  );
+}
+
+function Revelada({ viagemId, desafio: d }: { viagemId: string; desafio: Desafio }) {
   const vencedores = d.resultado?.opcoes.filter((o) => o.vencedor) ?? [];
   return (
     <>
@@ -269,6 +283,7 @@ function Revelada({ desafio: d }: { desafio: Desafio }) {
         </section>
       ) : null}
       <QuemNaoVotou desafio={d} />
+      <VerFigurinha viagemId={viagemId} desafio={d} />
       <Button asChild variant="contorno" tamanho="grande">
         <a href={`https://wa.me/?text=${encodeURIComponent(textoResultado(d))}`} target="_blank" rel="noreferrer">
           <MessageCircle aria-hidden /> Mandar no WhatsApp
