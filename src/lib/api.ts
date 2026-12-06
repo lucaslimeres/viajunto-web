@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -62,6 +62,20 @@ export async function request<T>(caminho: string, opcoes: Opcoes = {}): Promise<
     throw new ApiError(resposta.status, mensagem, (corpo as { codigo?: string } | null)?.codigo ?? null);
   }
   return corpo as T;
+}
+
+/** Um arquivo da API (o card PNG da figurinha, 1.9), com o token da sessão. */
+export async function baixar(caminho: string): Promise<Blob> {
+  if (!config.apiUrl) throw new ApiError(0, "Essa parte do Viajunto abre em breve.", "api_indisponivel");
+  const token = lerToken();
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${config.apiUrl}${caminho}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError(0, "Sem conexão com o servidor. Confira sua internet e tente de novo.", "sem_conexao");
+  }
+  if (!resposta.ok) throw new ApiError(resposta.status, "Não conseguimos preparar a figurinha. Tente de novo.", null);
+  return resposta.blob();
 }
 
 /** `/viagens/:id`, com o id escapado. */
@@ -158,6 +172,7 @@ export const api = {
   lancarNota: (viagemId: string, notaId: string, dados: DadosLancarNota) =>
     request<{ despesaId: string; nota: NotaFiscal }>(`${v(viagemId)}/notas/${encodeURIComponent(notaId)}/despesa`, { method: "POST", body: dados }),
   desafios: (viagemId: string) => request<Desafio[]>(`${v(viagemId)}/desafios`),
+  premiacao: (viagemId: string) => request<Premiacao>(`${v(viagemId)}/premiacao`),
   desafio: (viagemId: string, desafioId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}`),
   criarDesafio: (viagemId: string, dados: DadosDesafio) => request<Desafio>(`${v(viagemId)}/desafios`, { method: "POST", body: dados }),
   votar: (viagemId: string, desafioId: string, opcaoId: string) => request<Desafio>(`${v(viagemId)}/desafios/${encodeURIComponent(desafioId)}/voto`, { method: "PUT", body: { opcaoId } }),

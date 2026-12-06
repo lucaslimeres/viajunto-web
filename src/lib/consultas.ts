@@ -1,6 +1,6 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "./api";
+import { api, baixar } from "./api";
 import type { DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
@@ -19,6 +19,7 @@ export const chaves = {
   nota: (id: string, notaId: string) => ["viagens", id, "notas", notaId] as const,
   desafios: (id: string) => ["viagens", id, "desafios"] as const,
   desafio: (id: string, desafioId: string) => ["viagens", id, "desafios", desafioId] as const,
+  premiacao: (id: string) => ["viagens", id, "premiacao"] as const,
   fotos: (id: string) => ["viagens", id, "fotos"] as const,
   foto: (id: string, fotoId: string) => ["viagens", id, "fotos", fotoId] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
@@ -401,3 +402,11 @@ export function useExcluirFoto(viagemId: string) {
     },
   });
 }
+
+// --- Premiação (1.9) ---
+
+/** O álbum de figurinhas da viagem. A API monta a partir dos resultados; o site só mostra. */
+export const usePremiacao = (viagemId: string) => useQuery({ queryKey: chaves.premiacao(viagemId), queryFn: () => api.premiacao(viagemId) });
+
+/** O PNG do card para os stories (a imagem precisa do token, então vem por fetch). */
+export const useCard = (caminho: string | null) => useQuery({ queryKey: ["card", caminho], queryFn: () => baixar(caminho!), enabled: !!caminho, staleTime: 5 * 60_000, retry: false });

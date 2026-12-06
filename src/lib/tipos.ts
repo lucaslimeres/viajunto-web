@@ -86,7 +86,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -335,3 +335,23 @@ export type DadosFoto = { largura: number; altura: number; tiradaEm: string | nu
 
 /** POST /viagens/:id/fotos: os links para mandar a foto e a miniatura direto para o armazenamento. */
 export type EnvioFoto = { id: string; envio: { foto: string; miniatura: string; tipo: string; tamanhoMaximo: { foto: number; miniatura: number } } };
+
+// --- Premiação (1.9) ---
+
+/** Uma figurinha do álbum: quem levou uma votação ou um desafio que vale figurinha. */
+export type Figurinha = {
+  numero: number;
+  desafioId: string;
+  tipo: TipoDesafio;
+  titulo: string;
+  vencedorId: string;
+  vencedor: { texto: string; pessoa: PessoaViagem | null };
+  /** Nulo no desafio com foto. */
+  votos: number | null;
+  foto: { id: string; url: string; tiradaEm: string } | null;
+  ganhouEm: string;
+  /** Caminho do PNG para os stories, na API (com o token). */
+  card: string;
+};
+
+export type Premiacao = { viagem: { id: string; nome: string }; figurinhas: Figurinha[]; faltam: number };

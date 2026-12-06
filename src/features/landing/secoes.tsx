@@ -19,8 +19,8 @@ export function Secao({ id, titulo, subtitulo, children, className }: { id?: str
 }
 
 /** "Em breve": o recurso aparece na landing, mas ainda não está no app. */
-function SeloEmBreve({ children, tom = "claro" }: { children: string; tom?: "claro" | "sol" | "noite" }) {
-  const cores = { claro: "border-borda-forte bg-areia text-texto-2", sol: "border-[#5C4400]/30 bg-sol-claro text-[#5C4400]", noite: "border-lavanda/40 bg-transparent text-lavanda" }[tom];
+function SeloEmBreve({ children, tom = "claro" }: { children: string; tom?: "claro" | "noite" }) {
+  const cores = { claro: "border-borda-forte bg-areia text-texto-2", noite: "border-lavanda/40 bg-transparent text-lavanda" }[tom];
   return <span className={cn("inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap", cores)}>{children}</span>;
 }
 
@@ -83,10 +83,7 @@ export function Destaques() {
   return (
     <section className="mx-auto grid max-w-6xl gap-6 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-24">
       <div className="flex flex-col gap-4 rounded-[32px] bg-sol p-8 sm:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="rotulo text-[#5C4400]">Desafios e votações</span>
-          <SeloEmBreve tom="sol">{DESTAQUES_EM_BREVE.desafios.texto}</SeloEmBreve>
-        </div>
+        <span className="rotulo text-[#5C4400]">Desafios e votações</span>
         <h2 className="font-display text-3xl leading-[1.05] sm:text-[38px]">O grupo cria. O grupo vota. Todo mundo ganha uma figurinha.</h2>
         <p className="text-[17px] leading-relaxed text-tinta-sol">
           Mais proativo, melhor momento, quem dormiu primeiro. No fim da viagem, cada prêmio vira um card pronto para os stories.

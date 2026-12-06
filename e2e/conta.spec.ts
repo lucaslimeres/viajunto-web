@@ -598,7 +598,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("button", { name: "Abrir votação" }).click();
 
     await expect(page.getByRole("heading", { name: "Quem foi o mais proativo?" })).toBeVisible();
-    expect(criado).toEqual({ tipo: "votacao", titulo: "Quem foi o mais proativo?", alvo: "pessoas", opcoes: [], quando: "durante", valeFigurinha: true, anonimo: true, encerraEm: null });
+    expect(criado).toEqual({ tipo: "votacao", titulo: "Quem foi o mais proativo?", alvo: "pessoas", opcoes: [], quando: "durante", prova: "grupo", valeFigurinha: true, anonimo: true, encerraEm: null });
     await expect(page.getByText("Falta votar: Bia e você.")).toBeVisible();
     await page.getByRole("radio", { name: "Votar em Bia" }).click({ force: true });
     await expect(page.getByText(/Voto registrado!/)).toBeVisible();
@@ -676,6 +676,58 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("button", { name: "Apagar a foto" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
     await expect(page.getByText("Nenhuma foto ainda")).toBeVisible();
+  });
+
+  test("1.9: abre o álbum da galera, vê a figurinha e baixa o card", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.goto("/");
+    // Um PNG de verdade, feito num canvas, no lugar do card que a API gera.
+    const png = await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 9;
+      c.height = 16;
+      c.getContext("2d")!.fillRect(0, 0, 9, 16);
+      return c.toDataURL("image/png").split(",")[1];
+    });
+    const ana = { id: "u-ana", nome: "Ana", voce: true };
+    let token = "";
+    await page.route(`${API}/**`, (rota) => {
+      const req = rota.request();
+      const url = new URL(req.url());
+      const chave = `${req.method()} ${url.pathname}`;
+      const cors = { "access-control-allow-origin": "*" };
+      if (chave === "GET /viagens/v-carnaval/premiacao")
+        return rota.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: cors,
+          body: JSON.stringify({
+            viagem: { id: "v-carnaval", nome: "Carnaval 2027" },
+            figurinhas: [{ numero: 1, desafioId: "d1", tipo: "votacao", titulo: "Mais proativo", vencedorId: "u-ana", vencedor: { texto: "Ana", pessoa: ana }, votos: 3, foto: null, ganhouEm: "2027-02-07T12:00:00Z", card: "/viagens/v-carnaval/premiacao/d1/card.png?vencedor=u-ana" }],
+            faltam: 1,
+          }),
+        });
+      if (chave === "GET /viagens/v-carnaval/premiacao/d1/card.png") {
+        token = req.headers()["authorization"] ?? "";
+        return rota.fulfill({ status: 200, contentType: "image/png", headers: cors, body: Buffer.from(png, "base64") });
+      }
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+    await expect(page).toHaveURL(/\/viagens\/v-carnaval/);
+
+    await page.goto("/viagens/v-carnaval/premiacao");
+    await expect(page.getByRole("heading", { name: "O álbum da galera" })).toBeVisible();
+    await expect(page.getByText("CARNAVAL 2027 · 1 FIGURINHA · FALTA 1")).toBeVisible();
+    await page.getByRole("link", { name: "Figurinha #01: Mais proativo, Ana (você) · 3 votos" }).click();
+    await expect(page.getByRole("heading", { name: "Você ganhou a figurinha!" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Card da figurinha: Mais proativo, Ana" })).toBeVisible();
+    expect(token).toBe("Bearer tok");
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Baixar a imagem" }).click();
+    expect((await download).suggestedFilename()).toBe("figurinha-1.png");
   });
 
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
