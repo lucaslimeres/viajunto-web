@@ -136,8 +136,9 @@ function Privacidade() {
             <strong>Resend</strong>: envio do e-mail com o código de login, do aviso de denúncia e das mensagens do formulário de contato para a nossa equipe.
           </li>
           <li>
-            <strong>Infosimples e Secretaria da Fazenda do estado (Sefaz)</strong>: para buscar os itens da nota fiscal. Eles recebem só a chave de acesso ou o
-            link do QR Code da nota. No app, se essa busca falhar, o celular abre a página pública da nota na Sefaz e manda essa página para o Viajunto ler.
+            <strong>Secretaria da Fazenda do estado (Sefaz) e Infosimples</strong>: para buscar os itens da nota fiscal. No app, o celular abre primeiro a
+            página pública da nota na Sefaz e manda essa página para o Viajunto ler. Se não der, e no site, a busca é feita pela Infosimples, que recebe só a
+            chave de acesso ou o link do QR Code da nota.
           </li>
           <li>
             <strong>Vercel</strong>: hospedagem do site.

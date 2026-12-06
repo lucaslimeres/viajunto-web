@@ -50,8 +50,9 @@
 - **Web e app fazem o mesmo.** Cada versão do `docs/planejamento.md` entra no app e no site.
   - Mesmas regras, textos e validações do app. `consultas.ts`, `convite.ts`, `datas.ts`,
     `dinheiro.ts`, `esquemas.ts`, `links.ts` e `nota.ts` são cópias dos do mobile: mudou lá, mude aqui.
-  - Exceção da 1.5: o site não tem câmera nem o plano B da página da Sefaz (o navegador não
-    deixa ler outra página). Lá a pessoa cola o link do QR Code ou digita a chave.
+  - Exceção da 1.5: o site não tem câmera nem a leitura gratuita pela página da Sefaz (o
+    navegador não deixa ler outra página). Lá a pessoa cola o link do QR Code ou digita a
+    chave, e a API vai direto pela consulta paga.
   - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.
   - Sem `VITE_API_URL`, `request` lança `ApiError` com o código `api_indisponivel`, e a

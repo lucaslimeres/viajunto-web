@@ -12,7 +12,8 @@ import { ehLink } from "@/lib/nota";
 
 /**
  * Ler a nota fiscal no site: sem câmera, a pessoa cola o link do QR Code ou digita a chave de acesso.
- * O plano B da página da Sefaz é só do app (o navegador não deixa o site ler outra página).
+ * A leitura gratuita pela página da Sefaz é só do app (o navegador não deixa o site ler outra
+ * página): aqui a API vai direto pela consulta paga.
  */
 export const Route = createFileRoute("/viagens/$id/ler-nota")({
   component: () => (
