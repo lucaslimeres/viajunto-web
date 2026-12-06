@@ -24,7 +24,7 @@ export const RECURSOS: Recurso[] = [
   { titulo: "Acerto via Pix", texto: "Cada pessoa vê quanto deve e para quem, com a chave Pix pronta para copiar.", icone: HandCoins, cor: "piscina" },
   // Desafios e votações chegaram na 1.6; falta a premiação (1.9).
   { titulo: "Desafios e votações", texto: "Crie o que quiser antes, durante e depois da viagem, e feche com uma premiação.", icone: Trophy, cor: "sol", emBreve: { texto: "Premiação em breve", versao: "1.9" } },
-  { titulo: "Galeria e vídeo com IA", texto: "Um álbum só do grupo e um vídeo vertical feito com as fotos de todo mundo.", icone: Clapperboard, cor: "coral", emBreve: { texto: EM_BREVE, versao: "1.7" } },
+  { titulo: "Galeria e vídeo com IA", texto: "Um álbum só do grupo e um vídeo vertical feito com as fotos de todo mundo.", icone: Clapperboard, cor: "coral", emBreve: { texto: "Vídeo em breve", versao: "2.1" } },
 ];
 
 /** Os dois destaques grandes da landing. Mesma regra do `emBreve` dos recursos. */

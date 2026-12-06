@@ -9,9 +9,9 @@ import { Escolha, Marcar } from "@/features/viagens/escolha";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { useCriarDesafio } from "@/lib/consultas";
-import { encerraEm, IDEIAS, MOMENTOS, OPCOES, PRAZOS } from "@/lib/desafios";
+import { encerraEm, IDEIAS, MOMENTOS, OPCOES, PRAZOS, PROVAS } from "@/lib/desafios";
 import { errosDe, esquemaDesafio } from "@/lib/esquemas";
-import type { AlvoVotacao, MomentoDesafio, TipoDesafio } from "@/lib/tipos";
+import type { AlvoVotacao, MomentoDesafio, ProvaDesafio, TipoDesafio } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 /** Criar votação ou desafio (1.6). No desafio, o grupo decide quem cumpriu. Igual ao app. */
@@ -36,6 +36,7 @@ function TelaCriarDesafio() {
   const [titulo, setTitulo] = useState("");
   const [alvo, setAlvo] = useState<AlvoVotacao>("pessoas");
   const [opcoes, setOpcoes] = useState(["", ""]);
+  const [prova, setProva] = useState<ProvaDesafio>("foto");
   const [quando, setQuando] = useState<MomentoDesafio>("durante");
   const [prazo, setPrazo] = useState("sem");
   const [valeFigurinha, setValeFigurinha] = useState(true);
@@ -51,7 +52,7 @@ function TelaCriarDesafio() {
     if (!validacao.success) return;
     const v = validacao.data;
     criar.mutate(
-      { tipo, titulo: v.titulo, alvo: votacao ? alvo : "pessoas", opcoes: votacao && alvo === "opcoes" ? v.opcoes : [], quando, valeFigurinha, anonimo: votacao ? anonimo : true, encerraEm: encerraEm(prazo) },
+      { tipo, titulo: v.titulo, alvo: votacao ? alvo : "pessoas", opcoes: votacao && alvo === "opcoes" ? v.opcoes : [], quando, prova: votacao ? "grupo" : prova, valeFigurinha, anonimo: votacao ? anonimo : true, encerraEm: encerraEm(prazo) },
       { onSuccess: (d) => void navegar({ to: "/viagens/$id/desafios/$desafioId", params: { id, desafioId: d.id }, replace: true }) },
     );
   }
@@ -127,14 +128,14 @@ function TelaCriarDesafio() {
             ) : null}
           </>
         ) : (
-          <div className="rounded-3xl border border-borda bg-white p-5">
-            <p className="font-bold">Como provar: o grupo decide</p>
-            <p className="text-sm text-texto-3">A galera vota em quem cumpriu o desafio. O resultado é revelado junto, como numa votação.</p>
+          <div className="flex flex-col gap-2">
+            <Escolha rotulo="Como provar" opcoes={PROVAS} valor={prova} aoMudar={setProva} />
+            <p className="text-sm text-texto-3">{PROVAS.find((p) => p.valor === prova)!.ajuda}</p>
           </div>
         )}
 
         <Escolha rotulo="Quando" opcoes={MOMENTOS} valor={quando} aoMudar={setQuando} />
-        <Escolha rotulo="Prazo para votar" opcoes={PRAZOS} valor={prazo} aoMudar={setPrazo} />
+        <Escolha rotulo={!votacao && prova === "foto" ? "Prazo para mandar a prova" : "Prazo para votar"} opcoes={PRAZOS} valor={prazo} aoMudar={setPrazo} />
 
         <div className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4">
           <Marcar rotulo="Vale figurinha" ajuda="Quem vencer ganha figurinha na premiação" valor={valeFigurinha} aoMudar={setValeFigurinha} />

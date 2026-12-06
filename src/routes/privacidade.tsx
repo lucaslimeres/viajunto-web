@@ -64,6 +64,11 @@ function Privacidade() {
             anônimos) e o seu voto. Guardamos em quem você votou para contar o resultado, mas, numa votação anônima, isso nunca aparece para ninguém.
           </li>
           <li>
+            <strong>Galeria e fotos</strong>: as fotos que você manda para a galeria da viagem ou como prova de um desafio, com a legenda, o tamanho, a hora em
+            que foi tirada (lida da própria foto) e as curtidas. Antes de enviar, o app e o site fazem uma cópia menor da foto, sem a localização e sem os
+            outros dados do arquivo. A câmera e as fotos do celular só são abertas quando você toca para enviar, e só a foto que você escolhe sai do aparelho.
+          </li>
+          <li>
             <strong>Chave Pix</strong>, se você cadastrar, para quem te deve pagar no acerto.
           </li>
           <li>
@@ -85,7 +90,7 @@ function Privacidade() {
           e-mail, só para responder, e não ficam guardados no Viajunto.
         </p>
         <p>
-          <strong>O que não coletamos:</strong> localização, contatos, fotos, câmera, dados de cartão ou de conta bancária, identificador de publicidade. Não usamos ferramentas
+          <strong>O que não coletamos:</strong> localização, contatos, fotos que você não escolheu enviar, dados de cartão ou de conta bancária, identificador de publicidade. Não usamos ferramentas
           de anúncio nem de rastreamento.
         </p>
       </Secao>
@@ -116,7 +121,7 @@ function Privacidade() {
         <ul>
           <li>
             As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro), as informações da viagem (inclusive o endereço e a senha do
-            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto. Nos carros e nas compras, veem quem vai em qual carro, quem vai de outro jeito e a lista de compras. As notas fiscais lidas na viagem aparecem para todo mundo dela, com os itens e o total. Nas votações, veem quem criou, quem já votou e quem não votou e, depois que alguém revela, o resultado; em quem cada um votou só aparece quando quem criou desligou os votos anônimos.
+            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto. Nos carros e nas compras, veem quem vai em qual carro, quem vai de outro jeito e a lista de compras. As notas fiscais lidas na viagem aparecem para todo mundo dela, com os itens e o total. Nas votações, veem quem criou, quem já votou e quem não votou e, depois que alguém revela, o resultado; em quem cada um votou só aparece quando quem criou desligou os votos anônimos. Na galeria, veem as fotos, quem enviou, a legenda e as curtidas. As fotos ficam guardadas de forma privada e só abrem por links temporários, para quem está na viagem.
           </li>
           <li>A sua chave Pix só aparece para quem te deve no acerto da viagem, e só enquanto deve.</li>
           <li>
@@ -134,7 +139,7 @@ function Privacidade() {
         <p>Só com empresas que prestam serviço para o Viajunto funcionar, e apenas com o necessário:</p>
         <ul>
           <li>
-            <strong>Railway</strong>: servidores da API e do banco de dados.
+            <strong>Railway</strong>: servidores da API e do banco de dados, e o armazenamento das fotos da galeria, em um espaço privado.
           </li>
           <li>
             <strong>Resend</strong>: envio do e-mail com o código de login, do aviso de denúncia e das mensagens do formulário de contato para a nossa equipe.
@@ -163,6 +168,10 @@ function Privacidade() {
       <Secao titulo="Por quanto tempo guardamos">
         <ul>
           <li>Os dados da conta e das viagens ficam enquanto a conta existir.</li>
+          <li>
+            As fotos ficam na galeria até quem enviou ou quem organiza a viagem apagar. Se você sai de uma viagem, as suas fotos continuam na galeria dela.
+            Quando uma foto é apagada, o arquivo sai do armazenamento em até uma hora.
+          </li>
           <li>O código de login vale 10 minutos e não pode ser usado de novo.</li>
           <li>As mensagens do formulário de contato ficam só na caixa de e-mail da equipe, pelo tempo necessário para responder.</li>
           <li>
@@ -172,7 +181,7 @@ function Privacidade() {
           <li>
             Quando você exclui a conta, apagamos na hora o e-mail, o nome, as sessões e a sua participação nas viagens (com o seu lugar nos carros e o seu jeito de ir). As viagens que você organizava
             passam para a pessoa que entrou primeiro; se ninguém mais estiver nela, a viagem é apagada. As despesas e os Pix em que você aparece continuam
-            nas contas da viagem, para o saldo do grupo não mudar, mas com o nome "Conta excluída".
+            nas contas da viagem, para o saldo do grupo não mudar, mas com o nome "Conta excluída". As suas fotos e curtidas são apagadas junto com a conta.
           </li>
           <li>Cópias de segurança dos provedores são substituídas no ciclo normal deles, e não são usadas para nada além de recuperar o serviço.</li>
         </ul>

@@ -53,6 +53,7 @@ funciona e as telas que precisam da API dizem que "abre em breve".
 | `/viagens/$id/carros`, `/carro`, `/transporte`, `/compras`, `/item` | Carros com vagas, oferecer ou editar carro, como você vai (passagem ou por conta) e a lista de compras (1.4) |
 | `/viagens/$id/ler-nota`, `/nota` | Ler a nota fiscal colando o link do QR Code ou digitando a chave, e dividir os itens por grupo (Todos, grupo de consumo ou Só eu) antes de lançar nas contas (1.5) |
 | `/viagens/$id/desafios`, `/desafios/$desafioId`, `/criar-desafio` | Desafios e votações (1.6): votar ali mesmo, criar (nas pessoas ou em opções escritas; o desafio é decidido pelo grupo), encerrar e revelar o resultado junto. A apuração vem da API, e a tela busca de novo a cada 5 s até revelar |
+| `/viagens/$id/galeria`, `/foto?fotoId=` | Galeria (1.7): as fotos do grupo por dia ou favoritas, enviar várias de uma vez (o navegador reduz a foto e manda direto para o armazenamento), curtir, apagar e denunciar. Num desafio com foto, a prova sai da tela do desafio |
 | `/perfil`, `/pix` | Nome, chave Pix, sair e excluir a conta |
 
 ## API

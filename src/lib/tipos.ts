@@ -50,7 +50,7 @@ export type EntradaConvite = { viagemId: string; jaEraMembro: boolean };
 export type Motivo = "ofensivo" | "assedio" | "golpe" | "sexual" | "outro";
 
 /** Viagem: pelo `viagemId` (sendo membro) ou pelo `codigo` do convite. Pessoa: `viagemId` + `usuarioId`. */
-export type NovaDenuncia = { alvo: "viagem" | "membro"; viagemId?: string; codigo?: string; usuarioId?: string; motivo: Motivo; detalhe?: string };
+export type NovaDenuncia = { alvo: "viagem" | "membro" | "foto"; viagemId?: string; codigo?: string; usuarioId?: string; fotoId?: string; motivo: Motivo; detalhe?: string };
 
 export type PessoaBloqueada = { id: string; nome: string };
 
@@ -86,7 +86,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -270,8 +270,8 @@ export type Desafio = {
   titulo: string;
   alvo: AlvoVotacao;
   quando: MomentoDesafio;
-  /** No desafio, como se prova: "grupo" (o grupo vota em quem cumpriu). */
-  prova: "grupo" | null;
+  /** No desafio, como se prova: "grupo" (o grupo vota em quem cumpriu) ou "foto" (1.7: vence quem tirou a foto primeiro). */
+  prova: ProvaDesafio | null;
   valeFigurinha: boolean;
   anonimo: boolean;
   status: SituacaoDesafio;
@@ -288,7 +288,13 @@ export type Desafio = {
   podeEncerrar: boolean;
   podeApagar: boolean;
   resultado: { votos: number; opcoes: ResultadoOpcao[] } | null;
+  /** Desafio com foto (1.7): as provas, da foto mais cedo para a mais tarde. `votaram` conta quem mandou. */
+  provas?: Prova[] | null;
+  minhaProva?: string | null;
 };
+
+export type ProvaDesafio = "grupo" | "foto";
+export type Prova = { posicao: number; naFrente: boolean; foto: Foto };
 
 export type DadosDesafio = {
   tipo: TipoDesafio;
@@ -296,7 +302,36 @@ export type DadosDesafio = {
   alvo: AlvoVotacao;
   opcoes: string[];
   quando: MomentoDesafio;
+  prova: ProvaDesafio;
   valeFigurinha: boolean;
   anonimo: boolean;
   encerraEm: string | null;
 };
+
+// --- 1.7: galeria e provas com foto ---
+
+/** Uma foto da galeria. `url` é a miniatura; os links valem por algumas horas. */
+export type Foto = {
+  id: string;
+  url: string;
+  urlGrande: string;
+  largura: number;
+  altura: number;
+  /** Quando foi tirada; sem o horário na foto, quando foi enviada (`semHorario`). */
+  tiradaEm: string;
+  semHorario: boolean;
+  legenda: string | null;
+  autor: PessoaViagem;
+  curtidas: number;
+  curti: boolean;
+  desafio: { id: string; titulo: string } | null;
+  podeApagar: boolean;
+};
+
+/** GET /viagens/:id/fotos */
+export type Galeria = { total: number; pessoas: number; fotos: Foto[] };
+
+export type DadosFoto = { largura: number; altura: number; tiradaEm: string | null; legenda?: string | null; desafioId?: string | null };
+
+/** POST /viagens/:id/fotos: os links para mandar a foto e a miniatura direto para o armazenamento. */
+export type EnvioFoto = { id: string; envio: { foto: string; miniatura: string; tipo: string; tamanhoMaximo: { foto: number; miniatura: number } } };
