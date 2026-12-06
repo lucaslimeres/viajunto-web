@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Camera, ChevronRight, Plus, Trophy } from "lucide-react";
+import { Camera, ChevronRight, Plus, Sticker, Trophy } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -106,6 +106,18 @@ function TelaDesafios() {
                 ))}
               </ul>
             </section>
+          ) : null}
+          {lista.some((d) => d.valeFigurinha) ? (
+            <Link to="/viagens/$id/premiacao" params={{ id }} className="flex min-h-16 items-center gap-4 rounded-[20px] bg-noite p-3.5 text-areia hover:opacity-90">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sol text-grafite">
+                <Sticker aria-hidden className="size-5" />
+              </span>
+              <span className="flex flex-1 flex-col">
+                <span className="text-[17px] font-bold">O álbum da galera</span>
+                <span className="text-sm text-lavanda">As figurinhas de quem levou, prontas para os stories</span>
+              </span>
+              <ChevronRight aria-hidden className="size-5" />
+            </Link>
           ) : null}
         </>
       )}

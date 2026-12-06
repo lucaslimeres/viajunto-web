@@ -22,8 +22,8 @@ test("o que ainda não está no app aparece com o selo Em breve", async ({ page 
   const recurso = (titulo: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: titulo }) });
   // A 1.7 trouxe a galeria: falta só o vídeo com IA (2.1).
   await expect(recurso("Galeria e vídeo com IA").getByText("Vídeo em breve")).toBeVisible();
-  // A 1.6 trouxe desafios e votações: falta só a premiação (1.9).
-  await expect(recurso("Desafios e votações").getByText("Premiação em breve")).toBeVisible();
+  // A 1.9 trouxe a premiação: desafios e votações saíram do Em breve.
+  await expect(recurso("Desafios e votações").getByText(/em breve/i)).toHaveCount(0);
   // A 1.4 trouxe carros e compras: a organização saiu do Em breve.
   await expect(recurso("Organização da viagem").getByText(/em breve/i)).toHaveCount(0);
   await expect(recurso("Acerto via Pix").getByText(/em breve/i)).toHaveCount(0);
