@@ -614,6 +614,70 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByRole("link", { name: "Mandar no WhatsApp" })).toHaveAttribute("href", /wa\.me/);
   });
 
+  test("1.7: envia uma foto direto para o armazenamento, curte e apaga", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    // Um JPEG de verdade, feito num canvas, para o site reduzir e mandar.
+    await page.goto("/");
+    const jpeg = await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 48;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#ff7a59";
+      g.fillRect(0, 0, 64, 48);
+      return c.toDataURL("image/jpeg", 0.9);
+    });
+    const ana = { id: "u-ana", nome: "Ana", voce: true };
+    let foto: Record<string, unknown> | null = null;
+    let pedido: Record<string, unknown> | null = null;
+    const subidos: string[] = [];
+    await page.route("https://bucket.teste/**", (rota) => {
+      subidos.push(`${rota.request().method()} ${new URL(rota.request().url()).pathname} ${rota.request().headers()["content-type"]}`);
+      return rota.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" } });
+    });
+    await page.route(`${API}/**`, (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      const json = (status: number, dados: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (chave === "GET /viagens/v-carnaval/fotos") return json(200, { total: foto ? 1 : 0, pessoas: foto ? 1 : 0, fotos: foto ? [foto] : [] });
+      if (chave === "POST /viagens/v-carnaval/fotos") {
+        pedido = corpo;
+        return json(201, { id: "f1", envio: { foto: "https://bucket.teste/f1.jpg", miniatura: "https://bucket.teste/f1-mini.jpg", tipo: "image/jpeg", tamanhoMaximo: { foto: 8_000_000, miniatura: 1_000_000 } } });
+      }
+      if (chave === "POST /viagens/v-carnaval/fotos/f1/pronta") {
+        foto = { id: "f1", url: jpeg, urlGrande: jpeg, largura: corpo.largura ?? 64, altura: 48, tiradaEm: "2026-12-06T10:00:00Z", semHorario: true, legenda: null, autor: ana, curtidas: 0, curti: false, desafio: null, podeApagar: true };
+        return json(200, foto);
+      }
+      if (chave === "GET /viagens/v-carnaval/fotos/f1") return json(200, foto);
+      if (chave === "PUT /viagens/v-carnaval/fotos/f1/curtida") return json(200, (foto = { ...foto, curti: true, curtidas: 1 }));
+      if (chave === "DELETE /viagens/v-carnaval/fotos/f1") {
+        foto = null;
+        return rota.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } });
+      }
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/c/VJ7K2MPQ");
+    await page.getByRole("button", { name: "Entrar na viagem" }).click();
+
+    await page.getByRole("link", { name: "Galeria" }).click();
+    await expect(page.getByText("Nenhuma foto ainda")).toBeVisible();
+    await page.getByLabel("Enviar as primeiras").setInputFiles({ name: "praia.jpg", mimeType: "image/jpeg", buffer: Buffer.from(jpeg.split(",")[1], "base64") });
+    await expect(page.getByText("Foto na galeria!")).toBeVisible();
+    expect(pedido).toEqual({ largura: 64, altura: 48, tiradaEm: null, legenda: null, desafioId: null });
+    expect(subidos).toEqual(["PUT /f1.jpg image/jpeg", "PUT /f1-mini.jpg image/jpeg"]);
+    await expect(page.getByText("1 foto")).toBeVisible();
+
+    await page.getByRole("link", { name: "Abrir a foto de Ana" }).click();
+    await expect(page.getByText("Ana (você)")).toBeVisible();
+    await page.getByRole("button", { name: "Curtir" }).click();
+    await expect(page.getByRole("button", { name: "Descurtir" })).toBeVisible();
+    await page.getByRole("button", { name: "Apagar a foto" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Apagar" }).click();
+    await expect(page.getByText("Nenhuma foto ainda")).toBeVisible();
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {

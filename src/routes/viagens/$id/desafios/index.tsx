@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Plus, Trophy } from "lucide-react";
+import { Camera, ChevronRight, Plus, Trophy } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,8 @@ function TelaDesafios() {
   const desafios = useDesafios(id);
   const votar = useVotar(id);
   const lista = desafios.data;
-  const destaque = lista?.find((d) => d.status === "aberta");
+  // O destaque é a votação aberta, para votar ali mesmo; o desafio com foto abre a página dele.
+  const destaque = lista?.find((d) => d.status === "aberta" && d.prova !== "foto");
   const resto = lista?.filter((d) => d !== destaque) ?? [];
 
   return (
@@ -92,7 +93,7 @@ function TelaDesafios() {
                       className="flex min-h-16 items-center gap-4 rounded-[20px] border border-borda bg-white p-3.5 hover:border-borda-forte"
                     >
                       <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", d.tipo === "desafio" ? "bg-piscina-claro" : "bg-sol-claro")}>
-                        <Trophy aria-hidden className="size-5" />
+                        {d.prova === "foto" ? <Camera aria-hidden className="size-5" /> : <Trophy aria-hidden className="size-5" />}
                       </span>
                       <span className="flex flex-1 flex-col">
                         <span className="text-[17px] font-bold">{d.titulo}</span>

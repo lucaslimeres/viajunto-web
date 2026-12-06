@@ -27,6 +27,7 @@ function ExcluirConta() {
         <ul>
           <li>O seu e-mail, o seu nome e todas as sessões abertas.</li>
           <li>A sua participação em todas as viagens: você sai da lista de pessoas.</li>
+          <li>As fotos que você mandou para as galerias e as suas curtidas.</li>
           <li>Os códigos de login enviados para o seu e-mail.</li>
         </ul>
       </Secao>
