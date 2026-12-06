@@ -53,6 +53,8 @@
   - Exceção da 1.5: o site não tem câmera nem a leitura gratuita pela página da Sefaz (o
     navegador não deixa ler outra página). Lá a pessoa cola o link do QR Code ou digita a
     chave, e a API vai direto pela consulta paga.
+  - Exceção da 1.8: despesa sem internet é só do app (o site precisa da conexão para abrir).
+    O site lança como antes, sem `id` nem `lancadaEm`.
   - Na 1.7, o site escolhe as fotos pelo seletor de arquivos do navegador (no celular, ele
     já oferece a câmera). O bucket precisa liberar o `PUT` do domínio do site no CORS (veja
     o README da API).

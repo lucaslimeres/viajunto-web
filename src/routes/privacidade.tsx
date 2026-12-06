@@ -202,7 +202,8 @@ function Privacidade() {
       <Secao titulo="Segurança">
         <p>
           Toda comunicação entre o app e os nossos servidores é criptografada (HTTPS). Códigos de login e sessões ficam guardados só em formato cifrado, e o
-          acesso no celular fica no armazenamento seguro do sistema. Nenhum sistema é infalível: se acontecer um incidente que traga risco a você, avisamos
+          acesso no celular fica no armazenamento seguro do sistema. Para funcionar sem internet, o app guarda no próprio celular uma cópia das suas viagens e
+          das contas, e as despesas que você lançou sem conexão até elas subirem. Essa cópia fica só na área do app e é apagada quando você sai da conta. Nenhum sistema é infalível: se acontecer um incidente que traga risco a você, avisamos
           você e a ANPD.
         </p>
       </Secao>
