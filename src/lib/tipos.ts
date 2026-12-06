@@ -86,7 +86,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -247,3 +247,56 @@ export type ItensNota = { participantes: string[] }[];
 export type SimulacaoNota = { itens: { valor: number }[]; partes: { pessoa: PessoaContas; valor: number }[]; minhaParte: number };
 
 export type DadosLancarNota = { itens: ItensNota; pagoPor: string; descricao?: string; categoria?: CategoriaDespesa };
+
+// --- 1.6: desafios e votações ---
+
+export type TipoDesafio = "votacao" | "desafio";
+/** pessoas: vota em alguém do grupo; opcoes: nas opções escritas. */
+export type AlvoVotacao = "pessoas" | "opcoes";
+export type MomentoDesafio = "antes" | "durante" | "depois";
+/** Aberta: dá para votar. Encerrada: espera alguém revelar. Revelada: o resultado aparece para todos. */
+export type SituacaoDesafio = "aberta" | "encerrada" | "revelada";
+
+/** Para pessoas, o `id` da opção é o da pessoa. */
+export type OpcaoVotacao = { id: string; texto: string; pessoa: PessoaViagem | null };
+
+/** Calculado na API. `eleitores` só quando a votação não é anônima. */
+export type ResultadoOpcao = OpcaoVotacao & { votos: number; porcentagem: number; posicao: number; vencedor: boolean; eleitores: PessoaViagem[] | null };
+
+/** GET /viagens/:id/desafios/:desafioId. O `resultado` só vem depois de revelado. */
+export type Desafio = {
+  id: string;
+  tipo: TipoDesafio;
+  titulo: string;
+  alvo: AlvoVotacao;
+  quando: MomentoDesafio;
+  /** No desafio, como se prova: "grupo" (o grupo vota em quem cumpriu). */
+  prova: "grupo" | null;
+  valeFigurinha: boolean;
+  anonimo: boolean;
+  status: SituacaoDesafio;
+  encerraEm: string | null;
+  reveladoEm: string | null;
+  reveladoPor: PessoaViagem | null;
+  criadoPor: PessoaViagem | null;
+  criadoEm: string;
+  opcoes: OpcaoVotacao[];
+  membros: number;
+  votaram: number;
+  naoVotaram: PessoaViagem[];
+  meuVoto: string | null;
+  podeEncerrar: boolean;
+  podeApagar: boolean;
+  resultado: { votos: number; opcoes: ResultadoOpcao[] } | null;
+};
+
+export type DadosDesafio = {
+  tipo: TipoDesafio;
+  titulo: string;
+  alvo: AlvoVotacao;
+  opcoes: string[];
+  quando: MomentoDesafio;
+  valeFigurinha: boolean;
+  anonimo: boolean;
+  encerraEm: string | null;
+};

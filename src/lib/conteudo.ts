@@ -22,12 +22,13 @@ export const RECURSOS: Recurso[] = [
   // A nota fiscal chegou na 1.5, por enquanto só para notas de SP.
   { titulo: "Lê a nota fiscal", texto: "Aponte a câmera para o QR Code do cupom e os itens entram sozinhos. Por enquanto, notas de SP.", icone: QrCode, cor: "sol" },
   { titulo: "Acerto via Pix", texto: "Cada pessoa vê quanto deve e para quem, com a chave Pix pronta para copiar.", icone: HandCoins, cor: "piscina" },
-  { titulo: "Desafios e votações", texto: "Crie o que quiser antes, durante e depois da viagem, e feche com uma premiação.", icone: Trophy, cor: "sol", emBreve: { texto: EM_BREVE, versao: "1.6" } },
+  // Desafios e votações chegaram na 1.6; falta a premiação (1.9).
+  { titulo: "Desafios e votações", texto: "Crie o que quiser antes, durante e depois da viagem, e feche com uma premiação.", icone: Trophy, cor: "sol", emBreve: { texto: "Premiação em breve", versao: "1.9" } },
   { titulo: "Galeria e vídeo com IA", texto: "Um álbum só do grupo e um vídeo vertical feito com as fotos de todo mundo.", icone: Clapperboard, cor: "coral", emBreve: { texto: EM_BREVE, versao: "1.7" } },
 ];
 
 /** Os dois destaques grandes da landing. Mesma regra do `emBreve` dos recursos. */
-export const DESTAQUES_EM_BREVE = { desafios: { texto: EM_BREVE, versao: "1.6" }, video: { texto: EM_BREVE, versao: "2.1" } } as const;
+export const DESTAQUES_EM_BREVE = { desafios: { texto: "Figurinhas em breve", versao: "1.9" }, video: { texto: EM_BREVE, versao: "2.1" } } as const;
 
 export const PASSOS = [
   { numero: "1", titulo: "Crie a viagem", texto: "Destino, datas e hospedagem em menos de um minuto.", cor: "text-coral" },
@@ -39,4 +40,4 @@ export const PASSOS = [
 export const EMAIL_CONTATO = "contato@viajunto.com.br";
 
 /** Data em que a política de privacidade e os termos passaram a valer. */
-export const VIGENCIA_DOCUMENTOS = "4 de dezembro de 2026";
+export const VIGENCIA_DOCUMENTOS = "6 de dezembro de 2026";

@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
-import type { ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { DadosDesafio, Desafio, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -17,6 +17,8 @@ export const chaves = {
   logistica: (id: string) => ["viagens", id, "logistica"] as const,
   compras: (id: string) => ["viagens", id, "compras"] as const,
   nota: (id: string, notaId: string) => ["viagens", id, "notas", notaId] as const,
+  desafios: (id: string) => ["viagens", id, "desafios"] as const,
+  desafio: (id: string, desafioId: string) => ["viagens", id, "desafios", desafioId] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -298,6 +300,54 @@ export function useLancarNota(viagemId: string, notaId: string) {
     onSuccess: (r) => {
       qc.setQueryData(chaves.nota(viagemId, notaId), r.nota);
       return invalidar();
+    },
+  });
+}
+
+// --- 1.6: desafios e votações ---
+
+/** Enquanto alguma está encerrada e esperando a revelação, a lista se atualiza sozinha. */
+export const ATUALIZAR_MS = 5_000;
+
+export const useDesafios = (viagemId: string) =>
+  useQuery({
+    queryKey: chaves.desafios(viagemId),
+    queryFn: () => api.desafios(viagemId),
+    refetchInterval: (q) => (q.state.data?.some((d) => d.status !== "revelada") ? ATUALIZAR_MS : false),
+  });
+
+/** Aberta ou esperando a revelação, a tela busca de novo a cada 5 s: quando alguém revela, todo mundo vê junto. */
+export const useDesafio = (viagemId: string, desafioId: string) =>
+  useQuery({
+    queryKey: chaves.desafio(viagemId, desafioId),
+    queryFn: () => api.desafio(viagemId, desafioId),
+    refetchInterval: (q) => (q.state.data && q.state.data.status !== "revelada" ? ATUALIZAR_MS : false),
+  });
+
+/** Toda mudança devolve o desafio inteiro: guarda e atualiza a lista. */
+function useMudarDesafio<V>(viagemId: string, fn: (v: V) => Promise<Desafio>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (d) => {
+      qc.setQueryData(chaves.desafio(viagemId, d.id), d);
+      return qc.invalidateQueries({ queryKey: chaves.desafios(viagemId), exact: true });
+    },
+  });
+}
+
+export const useCriarDesafio = (viagemId: string) => useMudarDesafio(viagemId, (dados: DadosDesafio) => api.criarDesafio(viagemId, dados));
+export const useVotar = (viagemId: string) => useMudarDesafio(viagemId, ({ desafioId, opcaoId }: { desafioId: string; opcaoId: string }) => api.votar(viagemId, desafioId, opcaoId));
+export const useEncerrarDesafio = (viagemId: string) => useMudarDesafio(viagemId, (desafioId: string) => api.encerrarDesafio(viagemId, desafioId));
+export const useRevelarDesafio = (viagemId: string) => useMudarDesafio(viagemId, (desafioId: string) => api.revelarDesafio(viagemId, desafioId));
+
+export function useExcluirDesafio(viagemId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (desafioId: string) => api.excluirDesafio(viagemId, desafioId),
+    onSuccess: (_r, desafioId) => {
+      qc.removeQueries({ queryKey: chaves.desafio(viagemId, desafioId) });
+      return qc.invalidateQueries({ queryKey: chaves.desafios(viagemId), exact: true });
     },
   });
 }
