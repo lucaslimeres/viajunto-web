@@ -139,7 +139,7 @@ function Privacidade() {
         <p>Só com empresas que prestam serviço para o Viajunto funcionar, e apenas com o necessário:</p>
         <ul>
           <li>
-            <strong>Railway</strong>: servidores da API e do banco de dados.
+            <strong>Railway</strong>: servidores da API e do banco de dados, e o armazenamento das fotos da galeria, em um espaço privado.
           </li>
           <li>
             <strong>Resend</strong>: envio do e-mail com o código de login, do aviso de denúncia e das mensagens do formulário de contato para a nossa equipe.
@@ -148,9 +148,6 @@ function Privacidade() {
             <strong>Secretaria da Fazenda do estado (Sefaz) e Infosimples</strong>: para buscar os itens da nota fiscal. No app, o celular abre primeiro a
             página pública da nota na Sefaz e manda essa página para o Viajunto ler. Se não der, e no site, a busca é feita pela Infosimples, que recebe só a
             chave de acesso ou o link do QR Code da nota.
-          </li>
-          <li>
-            <strong>Cloudflare</strong>: armazenamento das fotos da galeria, em um espaço privado.
           </li>
           <li>
             <strong>Vercel</strong>: hospedagem do site.
