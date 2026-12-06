@@ -60,6 +60,10 @@ function Privacidade() {
             serve para ler o QR Code: a imagem não é gravada nem enviada.
           </li>
           <li>
+            <strong>Desafios e votações</strong>: as votações e os desafios que você cria (pergunta, opções, quando acontece, prazo e se os votos são
+            anônimos) e o seu voto. Guardamos em quem você votou para contar o resultado, mas, numa votação anônima, isso nunca aparece para ninguém.
+          </li>
+          <li>
             <strong>Chave Pix</strong>, se você cadastrar, para quem te deve pagar no acerto.
           </li>
           <li>
@@ -112,7 +116,7 @@ function Privacidade() {
         <ul>
           <li>
             As pessoas da mesma viagem veem o seu nome, o seu papel (organizador ou membro), as informações da viagem (inclusive o endereço e a senha do
-            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto. Nos carros e nas compras, veem quem vai em qual carro, quem vai de outro jeito e a lista de compras. As notas fiscais lidas na viagem aparecem para todo mundo dela, com os itens e o total.
+            Wi-Fi), o roteiro e quantas pessoas marcaram "Eu vou" em cada programa. Nas contas, veem as despesas, os saldos e quem já pagou o acerto. Nos carros e nas compras, veem quem vai em qual carro, quem vai de outro jeito e a lista de compras. As notas fiscais lidas na viagem aparecem para todo mundo dela, com os itens e o total. Nas votações, veem quem criou, quem já votou e quem não votou e, depois que alguém revela, o resultado; em quem cada um votou só aparece quando quem criou desligou os votos anônimos.
           </li>
           <li>A sua chave Pix só aparece para quem te deve no acerto da viagem, e só enquanto deve.</li>
           <li>
@@ -200,7 +204,7 @@ function Privacidade() {
 
       <Secao titulo="Mudanças nesta política">
         <p>
-          Quando o app ganhar funções novas (como despesas, fotos ou votações), esta política vai mudar. Mudanças importantes são avisadas no app antes de
+          Quando o app ganhar funções novas (como fotos e vídeos), esta política vai mudar. Mudanças importantes são avisadas no app antes de
           valer, e a data no topo desta página sempre mostra a versão atual.
         </p>
       </Secao>
