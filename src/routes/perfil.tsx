@@ -11,6 +11,7 @@ import { Voltar } from "@/features/viagens/voltar";
 import { api, mensagemErro } from "@/lib/api";
 import { descreverPix } from "@/lib/dinheiro";
 import { esquemaNome } from "@/lib/esquemas";
+import { useEuAdmin } from "@/lib/consultas";
 import { useSessao } from "@/lib/sessao-contexto";
 import type { Usuario } from "@/lib/tipos";
 
@@ -71,6 +72,8 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
         <ChevronRight aria-hidden className="size-5 text-texto-3" />
       </Link>
 
+      <AtalhoAdmin />
+
       <Link to="/pix" className="mb-10 flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white px-5 py-4 hover:border-borda-forte">
         <span className="flex-1">
           <span className="block font-bold">Chave Pix</span>
@@ -115,5 +118,20 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
         </Link>
       </p>
     </Pagina>
+  );
+}
+
+/** Só para a equipe: o painel administrativo. */
+function AtalhoAdmin() {
+  const eu = useEuAdmin();
+  if (!eu.data?.admin) return null;
+  return (
+    <Link to="/admin" className="mb-4 flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white px-5 py-4 hover:border-borda-forte">
+      <span className="flex-1">
+        <span className="block font-bold">Painel administrativo</span>
+        <span className="block text-sm text-texto-3">Números, financeiro, viagens e administradores</span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 text-texto-3" />
+    </Link>
   );
 }

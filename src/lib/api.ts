@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, NovaViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, NovaViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -201,6 +201,23 @@ export const api = {
   planoDaViagem: (viagemId: string) => request<PlanoViagem>(`${v(viagemId)}/plano`),
   comprarPasse: (viagemId: string, dados: { passe: Passe; metodo: "pix" | "cartao"; cartaoId?: string }) => request<CompraPasse>(`${v(viagemId)}/passes`, { method: "POST", body: dados }),
   compraPasse: (viagemId: string, compraId: string) => request<CompraPasse>(`${v(viagemId)}/passes/${encodeURIComponent(compraId)}`),
+
+  // Painel administrativo (/admin): só para administradores.
+  adminPainel: () => request<PainelAdmin>("/admin/painel"),
+  adminFinanceiro: (mes?: string) => request<FinanceiroAdmin>(`/admin/financeiro${mes ? `?mes=${encodeURIComponent(mes)}` : ""}`),
+  adminViagens: (f: { busca?: string; filtro?: FiltroViagensAdmin; pagina?: number }) => {
+    const q = new URLSearchParams();
+    if (f.busca) q.set("busca", f.busca);
+    if (f.filtro && f.filtro !== "todas") q.set("filtro", f.filtro);
+    if (f.pagina && f.pagina > 1) q.set("pagina", String(f.pagina));
+    const texto = q.toString();
+    return request<ListaViagensAdmin>(`/admin/viagens${texto ? `?${texto}` : ""}`);
+  },
+  adminViagem: (id: string) => request<DetalheViagemAdmin>(`/admin/viagens/${encodeURIComponent(id)}`),
+  adminCortesia: (id: string, dados: { passe: Passe; motivo: string }) => request<DetalheViagemAdmin>(`/admin/viagens/${encodeURIComponent(id)}/cortesia`, { method: "POST", body: dados }),
+  administradores: () => request<{ administradores: Administrador[] }>("/admin/administradores"),
+  adicionarAdministrador: (email: string) => request<{ id: string; nome: string | null; email: string }>("/admin/administradores", { method: "POST", body: { email } }),
+  tirarAdministrador: (usuarioId: string) => request<null>(`/admin/administradores/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
 };
 
 /**

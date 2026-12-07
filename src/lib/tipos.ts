@@ -21,7 +21,8 @@ export interface RespostaContato {
 // ---- Versão 1.0: conta, viagem e convite ----
 
 /** `notificacoes`: recebe os avisos no celular (1.2). Sem o campo, vale como ligado. */
-export type Usuario = { id: string; email: string; nome: string | null; notificacoes?: boolean; pix?: ChavePix | null };
+/** `admin`: entra no painel administrativo (`/admin`). */
+export type Usuario = { id: string; email: string; nome: string | null; notificacoes?: boolean; pix?: ChavePix | null; admin?: boolean };
 
 /** POST /auth/entrar */
 export type Sessao = { token: string; usuario: Usuario; novo: boolean };
@@ -401,7 +402,7 @@ export type CompraPasse = {
   nome: string;
   valor: number;
   /** "loja": comprado pelo app, na App Store ou no Google Play. */
-  metodo: "pix" | "cartao" | "loja";
+  metodo: "pix" | "cartao" | "loja" | "cortesia";
   situacao: SituacaoCompra;
   pix: { copiaCola: string; expiraEm: string | null } | null;
   cartaoFinal: string | null;
@@ -422,3 +423,70 @@ export type PlanoViagem = {
   esperandoPasse?: boolean;
   compraAguardando: CompraPasse | null;
 };
+
+// --- Painel administrativo (/admin) ---------------------------------------------------------
+
+export type PlanoAdmin = { plano: NomePlano; nome: string; origem: OrigemPlano };
+export type Soma = { quantidade: number; valor: number };
+
+/** GET /admin/painel */
+export type PainelAdmin = {
+  usuarios: { total: number; novos7: number; novos30: number };
+  viagens: { total: number; ativas: number; ativasComPasse: { viagem: number; galera: number }; mediaDePessoas: number };
+  uso: { despesas: number; fotos: number; desafios: number; notas: number };
+  receita: { mes: string; valor: number; vendas: number; mesAnterior: number };
+  assinaturas: { mensal: number; anual: number; total: number; mrr: number };
+  serie: { dia: string; usuarios: number; viagens: number }[];
+};
+
+export type CompraAdmin = {
+  id: string;
+  passe: Passe;
+  nome: string;
+  valor: number;
+  metodo: "pix" | "cartao" | "loja" | "cortesia";
+  situacao: SituacaoCompra;
+  observacao: string | null;
+  criadoEm: string;
+  pagaEm: string | null;
+  viagem?: { id: string; nome: string } | null;
+  comprador: { nome: string | null; email: string } | null;
+};
+
+/** GET /admin/financeiro */
+export type FinanceiroAdmin = {
+  mes: string;
+  passes: { total: Soma; porPasse: Record<Passe, Soma>; porMetodo: { pix: Soma; cartao: Soma; loja: Soma }; cortesias: number };
+  assinaturas: { mensal: number; anual: number; total: number; mrr: number; novas: number; canceladas: number };
+  compras: CompraAdmin[];
+};
+
+export type FiltroViagensAdmin = "todas" | "ativas" | "pagas" | "gratuitas" | "esperando";
+
+export type ViagemAdmin = DadosViagem & {
+  id: string;
+  criadoEm: string;
+  ativa: boolean;
+  membros: number;
+  plano: PlanoAdmin;
+  esperandoPasse: boolean;
+  organizador: { id: string; nome: string | null; email: string } | null;
+};
+
+/** GET /admin/viagens */
+export type ListaViagensAdmin = { itens: ViagemAdmin[]; total: number; pagina: number; porPagina: number };
+
+/** GET /admin/viagens/:id */
+export type DetalheViagemAdmin = DadosViagem & {
+  id: string;
+  criadoEm: string;
+  ativa: boolean;
+  plano: PlanoAdmin & { membros: number };
+  esperandoPasse: boolean;
+  membros: { id: string; nome: string | null; email: string; papel: Papel; entrouEm: string }[];
+  uso: { despesas: number; fotos: number; desafios: number; notas: number };
+  compras: CompraAdmin[];
+  cortesias: Passe[];
+};
+
+export type Administrador = { id: string | null; nome: string | null; email: string; fixo: boolean; criadoEm: string | null; criadoPor: string | null };

@@ -20,9 +20,10 @@
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
-    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; da 1.5, `ler-nota` e `nota`; da 1.6, `desafios`, `desafios/$desafioId` e `criar-desafio`; da 1.7, `galeria` e `foto`; e, da 1.9, `premiacao` (o álbum da galera) e `figurinha` (o card dos stories: compartilhar pelo navegador ou baixar o PNG); e, da 2.0, `plano` (o plano da viagem e a compra do Passe no Pix ou no cartão)), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), da 2.0 `pagamento`, `assinatura`, `cartao` e `cobranca`, `denunciar` e `bloqueados`.
+    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; da 1.5, `ler-nota` e `nota`; da 1.6, `desafios`, `desafios/$desafioId` e `criar-desafio`; da 1.7, `galeria` e `foto`; e, da 1.9, `premiacao` (o álbum da galera) e `figurinha` (o card dos stories: compartilhar pelo navegador ou baixar o PNG); e, da 2.0, `plano` (o plano da viagem e a compra do Passe no Pix ou no cartão)), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), da 2.0 `pagamento`, `assinatura`, `cartao` e `cobranca`, `denunciar` e `bloqueados`, e o painel administrativo `admin/` (`index` dashboard, `financeiro`, `viagens/` com o detalhe e o Passe de cortesia, e `administradores`), só para quem tem `admin` em `GET /eu` e só no site (o app não tem).
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e contato).
+- `src/features/admin/`: as peças do painel administrativo (números, barras por dia e a tabela de compras).
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
   `/entrar`, sem nome → `/nome`).

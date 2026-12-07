@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -466,3 +466,32 @@ export function useCompraPasse(viagemId: string, compraId: string | null, interv
     refetchInterval: (q) => (q.state.data && q.state.data.situacao !== "aguardando" ? false : intervalo),
   });
 }
+
+// --- Painel administrativo (/admin) ---------------------------------------------------------
+
+const ADMIN = ["admin"] as const;
+
+/** Quem sou eu, direto da API: o login e o PATCH de /eu não trazem o `admin`. */
+export const useEuAdmin = (ligado = true) => useQuery({ queryKey: [...ADMIN, "eu"], queryFn: () => api.eu(), enabled: ligado, staleTime: 60_000 });
+export const usePainelAdmin = () => useQuery({ queryKey: [...ADMIN, "painel"], queryFn: api.adminPainel });
+export const useFinanceiroAdmin = (mes?: string) => useQuery({ queryKey: [...ADMIN, "financeiro", mes ?? "atual"], queryFn: () => api.adminFinanceiro(mes) });
+export const useViagensAdmin = (f: { busca?: string; filtro?: FiltroViagensAdmin; pagina?: number }) =>
+  useQuery({ queryKey: [...ADMIN, "viagens", f], queryFn: () => api.adminViagens(f), placeholderData: (antes) => antes });
+export const useViagemAdmin = (id: string) => useQuery({ queryKey: [...ADMIN, "viagem", id], queryFn: () => api.adminViagem(id) });
+export function useCortesia(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (dados: { passe: Passe; motivo: string }) => api.adminCortesia(id, dados),
+    onSuccess: (d) => {
+      qc.setQueryData([...ADMIN, "viagem", id], d);
+      void qc.invalidateQueries({ queryKey: ADMIN });
+    },
+  });
+}
+export const useAdministradores = () => useQuery({ queryKey: [...ADMIN, "administradores"], queryFn: api.administradores });
+function useMudarAdministradores<T, R>(fn: (dado: T) => Promise<R>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: [...ADMIN, "administradores"] }) });
+}
+export const useAdicionarAdministrador = () => useMudarAdministradores((email: string) => api.adicionarAdministrador(email));
+export const useTirarAdministrador = () => useMudarAdministradores((usuarioId: string) => api.tirarAdministrador(usuarioId));
