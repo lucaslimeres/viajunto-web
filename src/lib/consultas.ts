@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -499,6 +499,14 @@ function useMudarAdministradores<T, R>(fn: (dado: T) => Promise<R>) {
 }
 export const useAdicionarAdministrador = () => useMudarAdministradores((email: string) => api.adicionarAdministrador(email));
 export const useTirarAdministrador = () => useMudarAdministradores((usuarioId: string) => api.tirarAdministrador(usuarioId));
+export const useIntegracoes = () => useQuery({ queryKey: [...ADMIN, "integracoes"], queryFn: api.integracoes });
+export function useSalvarIntegracao() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ servico, opcoes }: { servico: ServicoIntegracao; opcoes: { id: string; ativa: boolean }[] }) => api.salvarIntegracao(servico, opcoes),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...ADMIN, "integracoes"] }),
+  });
+}
 
 // --- 2.1: destinos, acomodação e locomoção ---
 

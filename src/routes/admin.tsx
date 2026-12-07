@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { LayoutDashboard, Map, ShieldCheck, Wallet } from "lucide-react";
+import { LayoutDashboard, Map, PlugZap, ShieldCheck, Wallet } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ const SECOES = [
   { to: "/admin", rotulo: "Dashboard", Icone: LayoutDashboard, exato: true },
   { to: "/admin/financeiro", rotulo: "Financeiro", Icone: Wallet, exato: false },
   { to: "/admin/viagens", rotulo: "Viagens", Icone: Map, exato: false },
+  { to: "/admin/integracoes", rotulo: "Integrações", Icone: PlugZap, exato: false },
   { to: "/admin/administradores", rotulo: "Administradores", Icone: ShieldCheck, exato: false },
 ] as const;
 
