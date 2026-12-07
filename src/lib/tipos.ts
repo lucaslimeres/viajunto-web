@@ -32,7 +32,11 @@ export type DadosViagem = { nome: string; destino: string; dataIda: string; data
 
 /** GET /viagens */
 /** `plano` vem da API a partir da 2.0. */
-export type ViagemResumo = DadosViagem & { id: string; papel: Papel; totalMembros: number; plano?: ResumoPlano };
+/** `esperandoPasse`: criada para um Passe ainda não pago, com o convite fechado até pagar. */
+export type ViagemResumo = DadosViagem & { id: string; papel: Papel; totalMembros: number; plano?: ResumoPlano; esperandoPasse?: boolean };
+
+/** POST /viagens. `paraPasse`: no Gratuito, cria acima do limite esperando o Passe. */
+export type NovaViagem = DadosViagem & { paraPasse?: boolean };
 
 /** Quem você bloqueou vem com `bloqueado: true` e o nome "Pessoa bloqueada". */
 export type Membro = { id: string; nome: string; papel: Papel; entrouEm: string; voce: boolean; bloqueado: boolean };
@@ -41,7 +45,7 @@ export type Convite = { codigo: string; link: string };
 
 /** GET /viagens/:id */
 /** `plano` vem da API a partir da 2.0. */
-export type Viagem = DadosViagem & { id: string; papel: Papel; convite: Convite; membros: Membro[]; plano?: ResumoPlano };
+export type Viagem = DadosViagem & { id: string; papel: Papel; convite: Convite; membros: Membro[]; plano?: ResumoPlano; esperandoPasse?: boolean };
 
 /** GET /convites/:codigo (público) */
 export type PreviaConvite = { codigo: string; viagem: DadosViagem; organizador: string | null; totalMembros: number };
@@ -414,5 +418,7 @@ export type PlanoViagem = {
   opcoes: { passe: Passe; nome: string; valor: number; membros: number }[];
   /** Quem organiza (e ainda não assina) pode liberar a viagem com a Assinatura. */
   podeAssinar?: boolean;
+  /** Criada para o Passe: o convite abre quando ele for pago. */
+  esperandoPasse?: boolean;
   compraAguardando: CompraPasse | null;
 };

@@ -823,6 +823,80 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByRole("heading", { name: "Passe Galera liberado!" })).toBeVisible({ timeout: 10_000 });
   });
 
+  test("2.0: cria uma viagem nova para o Passe, com o convite fechado até pagar", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    const gratuito = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    const pago = (membros: number) => ({ membros, desafios: null, fotos: 3000, notas: null, porItem: true, marcaDagua: false });
+    let criada: unknown = null;
+    const nova = { id: "v-nova", nome: "Réveillon", destino: "Paraty, RJ", dataIda: "2027-12-29", dataVolta: "2028-01-02", papel: "organizador", convite: { codigo: "VJ9X4TRS", link: "https://www.viajunto.com.br/c/VJ9X4TRS" }, membros: [], totalMembros: 1, esperandoPasse: true };
+    await page.route(`${API}/**`, async (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const json = (status: number, dados?: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fallback();
+      if (chave === "GET /planos")
+        return json(200, {
+          passes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, limites: pago(12) }, { passe: "galera", nome: "Passe Galera", valor: 4990, limites: pago(30) }],
+          assinaturas: [{ plano: "mensal", nome: "Assinatura mensal", valor: 2490 }, { plano: "anual", nome: "Assinatura anual", valor: 11990 }],
+          gratuito: { nome: "Gratuito", limites: gratuito, viagensAtivas: 1 }, chavePublica: "pk_test_x", compraNoApp: true,
+        });
+      if (chave === "GET /viagens") return json(200, [{ id: "v-carnaval", nome: "Carnaval 2027", destino: "Ilhabela, SP", dataIda: "2027-02-06", dataVolta: "2027-02-10", papel: "organizador", totalMembros: 2 }]);
+      if (chave === "GET /eu/cobranca") return json(200, { cadastro: true, cartoes: [], assinatura: null });
+      if (chave === "POST /viagens") {
+        criada = JSON.parse(req.postData() ?? "{}");
+        return json(201, nova);
+      }
+      if (chave === "GET /viagens/v-nova") return json(200, nova);
+      if (chave === "GET /viagens/v-nova/plano")
+        return json(200, { plano: "gratuito", nome: "Gratuito", origem: "gratuito", limites: gratuito, uso: { membros: 1, desafios: 0, fotos: 0, notas: 0 }, opcoes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, membros: 12 }, { passe: "galera", nome: "Passe Galera", valor: 4990, membros: 30 }], podeAssinar: true, esperandoPasse: true, compraAguardando: null });
+      return rota.fallback();
+    });
+
+    await page.goto("/pagamento");
+    await page.getByRole("button", { name: "Comprar o Passe Viagem" }).click();
+    await expect(page.getByRole("link", { name: "Passe para Carnaval 2027" })).toBeVisible();
+    await page.getByRole("link", { name: "Criar nova viagem" }).click();
+    await expect(page).toHaveURL(/\/viagens\/nova\?passe=viagem/);
+    await page.getByLabel("Nome da viagem").fill("Réveillon");
+    await page.getByLabel("Destino").fill("Paraty, RJ");
+    await page.getByLabel("Ida").fill("2027-12-29");
+    await page.getByLabel("Volta").fill("2028-01-02");
+    await page.getByRole("button", { name: "Criar e ir para o pagamento" }).click();
+    expect(criada).toEqual({ nome: "Réveillon", destino: "Paraty, RJ", dataIda: "2027-12-29", dataVolta: "2028-01-02", paraPasse: true });
+
+    // Cai direto no pagamento, já com o Passe Viagem escolhido e o aviso do convite fechado.
+    await expect(page).toHaveURL(/\/viagens\/v-nova\/plano\?passe=viagem/);
+    await expect(page.getByText("Essa viagem está esperando o Passe")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pagar R$ 29,90 no Pix" })).toBeVisible();
+  });
+
+  test("2.0: sem a Pagar.me ligada, os planos avisam que a compra abre em breve", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    const limites = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    await page.route(`${API}/**`, async (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const json = (dados: unknown) => rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fallback();
+      if (chave === "GET /planos")
+        return json({ passes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, limites }], assinaturas: [{ plano: "anual", nome: "Assinatura anual", valor: 11990 }], gratuito: { nome: "Gratuito", limites, viagensAtivas: 1 }, chavePublica: null, compraNoApp: true });
+      if (chave === "GET /eu/cobranca") return json({ cadastro: false, cartoes: [], assinatura: null });
+      if (chave === "GET /viagens/v-carnaval/plano")
+        return json({ plano: "gratuito", nome: "Gratuito", origem: "gratuito", limites, uso: { membros: 2, desafios: 0, fotos: 0, notas: 0 }, opcoes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, membros: 12 }], podeAssinar: true, compraAguardando: null });
+      return rota.fallback();
+    });
+
+    await page.goto("/pagamento");
+    await expect(page.getByText("A compra dos planos abre em breve")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Comprar o/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Assinar" })).toHaveCount(0);
+    await page.goto("/viagens/v-carnaval/plano");
+    await expect(page.getByText("A compra dos planos abre em breve")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Ou assine/ })).toHaveCount(0);
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {

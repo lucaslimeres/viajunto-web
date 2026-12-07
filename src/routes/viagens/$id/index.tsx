@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { AbasViagem } from "@/features/viagens/abas";
 import { Voltar } from "@/features/viagens/voltar";
+import { EsperandoPasse } from "@/features/viagens/planos";
 import { mensagemErro } from "@/lib/api";
 import { useNotificacoes, useRemoverMembro, useViagem } from "@/lib/consultas";
 import { contagem, periodo } from "@/lib/datas";
@@ -92,6 +93,12 @@ function TelaViagem() {
         </Link>
       ) : null}
 
+      {v.esperandoPasse ? (
+        <Link to="/viagens/$id/plano" params={{ id }} className="mb-6 block hover:opacity-90">
+          <EsperandoPasse />
+        </Link>
+      ) : null}
+
       <nav aria-label="Da viagem" className="mb-8 grid grid-cols-2 gap-3">
         <Link to="/viagens/$id/info" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
           <House aria-hidden className="size-6" />
@@ -117,11 +124,13 @@ function TelaViagem() {
 
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-bold">Quem vai ({v.membros.length})</h2>
-        <Button asChild>
-          <Link to="/viagens/$id/convidar" params={{ id }}>
-            <UserPlus aria-hidden /> Convidar a galera
-          </Link>
-        </Button>
+        {v.esperandoPasse ? null : (
+          <Button asChild>
+            <Link to="/viagens/$id/convidar" params={{ id }}>
+              <UserPlus aria-hidden /> Convidar a galera
+            </Link>
+          </Button>
+        )}
       </div>
 
       {remover.isError ? <Aviso>{mensagemErro(remover.error)}</Aviso> : null}
