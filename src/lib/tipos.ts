@@ -84,9 +84,8 @@ export type Horario = { data: string | null; hora: string | null; nota: string |
 export type Destaque = { titulo: string; valor: string; detalhe: string | null };
 export type Contato = { nome: string; descricao: string | null; telefone: string | null };
 
-export type DadosInfo = {
-  endereco: string | null;
-  enderecoDetalhe: string | null;
+/** Check-in, check-out, Wi-Fi, regras da casa, outros cartões e contatos de cada acomodação (decisão 29). Tudo opcional. */
+export type InfoHospedagem = {
   checkIn: Horario;
   checkOut: Horario;
   wifi: { rede: string | null; senha: string | null };
@@ -94,8 +93,6 @@ export type DadosInfo = {
   destaques: Destaque[];
   contatos: Contato[];
 };
-
-export type InfoViagem = DadosInfo & { atualizadoEm: string | null };
 
 export type TipoRoteiro = "passeio" | "deslocamento" | "casa" | "refeicao" | "festa" | "outro";
 
@@ -570,7 +567,7 @@ export type Acomodacao = {
   reservas: ReservaPessoa[] | null;
   /** Casa alugada: o valor (nulo até quem organiza preencher), as parcelas e a parte de cada um. */
   aluguel: { valor: number | null; parcelas: number; pessoas: AluguelPessoa[] } | null;
-};
+} & InfoHospedagem;
 /** GET /viagens/:id/acomodacoes */
 export type Acomodacoes = { semAcomodacao: boolean; podeEditar: boolean; acomodacoes: Acomodacao[] };
 export type DadosAcomodacao = {
@@ -583,7 +580,7 @@ export type DadosAcomodacao = {
   link: string | null;
   aluguelValor: number | null;
   aluguelParcelas: number;
-};
+} & Partial<InfoHospedagem>;
 
 export type MeioLocomocao = "onibus" | "trem" | "metro" | "aviao" | "carro";
 export type MeioComTrecho = Exclude<MeioLocomocao, "carro">;

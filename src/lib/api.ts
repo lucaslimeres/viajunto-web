@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -105,8 +105,6 @@ export const api = {
   previaConvite: (codigo: string) => request<PreviaConvite>(`/convites/${encodeURIComponent(codigo)}`, { token: null }),
   entrarNaViagem: (codigo: string) => request<EntradaConvite>(`/convites/${encodeURIComponent(codigo)}/entrar`, { method: "POST" }),
 
-  info: (viagemId: string) => request<InfoViagem>(`/viagens/${encodeURIComponent(viagemId)}/info`),
-  salvarInfo: (viagemId: string, dados: DadosInfo) => request<InfoViagem>(`/viagens/${encodeURIComponent(viagemId)}/info`, { method: "PUT", body: dados }),
   roteiro: (viagemId: string) => request<Roteiro>(`/viagens/${encodeURIComponent(viagemId)}/roteiro`),
   salvarDia: (viagemId: string, data: string, dados: { titulo: string | null; aviso: string | null }) =>
     request<Omit<DiaRoteiro, "itens">>(`/viagens/${encodeURIComponent(viagemId)}/roteiro/dias/${data}`, { method: "PUT", body: dados }),

@@ -80,7 +80,7 @@ function Definir({ viagemId, l, aoSalvar }: { viagemId: string; l: Locomocao; ao
             <Marcar
               key={m.valor}
               rotulo={m.titulo}
-              ajuda={m.valor === "carro" ? "Abre a aba Carros, para ver quem vai com quem." : "Com dia e horário de saída e o link da passagem."}
+              ajuda={m.valor === "carro" ? "Abre os Carros aqui na Locomoção, para ver quem vai com quem." : "Com dia e horário de saída e o link da passagem."}
               valor={meios.includes(m.valor)}
               aoMudar={(v) => setMeios((atual) => (v ? [...atual, m.valor] : atual.filter((x) => x !== m.valor)))}
             />
@@ -119,7 +119,8 @@ function Resumo({ viagemId, l, aoEditar }: { viagemId: string; l: Locomocao; aoE
         {comTrecho.map((m) => (
           <Meio key={m} viagemId={viagemId} meio={m} l={l} />
         ))}
-        {l.meios.includes("carro") ? (
+        {/* Os Carros ficam aqui: com o carro na locomoção, ou enquanto ela não foi definida. */}
+        {l.modo === null || l.meios.includes("carro") ? (
           <Link to="/viagens/$id/carros" params={{ id: viagemId }} className="flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
             <Car aria-hidden className="size-6" />
             <span className="flex-1">

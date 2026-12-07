@@ -1,6 +1,6 @@
 // Igual ao viajunto-mobile (src/lib/esquemas.ts). Mudou lá, mude aqui.
 import { z } from "zod";
-import type { DadosInfo, DadosItem } from "./tipos";
+import type { DadosItem, InfoHospedagem } from "./tipos";
 
 /** Mesmas regras da API, para avisar antes de enviar. */
 export const esquemaNome = z.object({
@@ -46,10 +46,11 @@ export const AVISO_BLOQUEIO =
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const horaOpcional = z.string().trim().refine((h) => !h || HORA.test(h), { error: "Use a hora no formato 14:30." });
 
-/** No formulário tudo é texto; vazio vira `null` ao enviar (ver `paraDadosInfo`). */
-export const esquemaInfo = z.object({
-  endereco: z.string().trim().max(200, { error: "O endereço pode ter até 200 letras." }),
-  enderecoDetalhe: z.string().trim().max(120, { error: "O complemento pode ter até 120 letras." }),
+/**
+ * As informações de cada acomodação (decisão 29; eram as "Informações" da viagem, 1.1). No formulário
+ * tudo é texto; vazio vira `null` ao enviar (ver `paraDadosHospedagem`).
+ */
+export const esquemaHospedagem = z.object({
   checkInData: z.string(),
   checkInHora: horaOpcional,
   checkInNota: z.string().trim().max(80, { error: "Use até 80 letras." }),
@@ -79,13 +80,21 @@ export const esquemaInfo = z.object({
     .max(5),
 });
 
-export type FormInfo = z.infer<typeof esquemaInfo>;
+export type FormHospedagem = z.infer<typeof esquemaHospedagem>;
 
 const nulo = (t: string) => t.trim() || null;
 
-export const paraFormInfo = (i: DadosInfo): FormInfo => ({
-  endereco: i.endereco ?? "",
-  enderecoDetalhe: i.enderecoDetalhe ?? "",
+/** A acomodação nova, sem nenhuma informação. */
+export const HOSPEDAGEM_VAZIA: InfoHospedagem = {
+  checkIn: { data: null, hora: null, nota: null },
+  checkOut: { data: null, hora: null, nota: null },
+  wifi: { rede: null, senha: null },
+  regras: [],
+  destaques: [],
+  contatos: [],
+};
+
+export const paraFormHospedagem = (i: InfoHospedagem): FormHospedagem => ({
   checkInData: i.checkIn.data ?? "",
   checkInHora: i.checkIn.hora ?? "",
   checkInNota: i.checkIn.nota ?? "",
@@ -99,9 +108,7 @@ export const paraFormInfo = (i: DadosInfo): FormInfo => ({
   contatos: i.contatos.map((c) => ({ nome: c.nome, descricao: c.descricao ?? "", telefone: c.telefone ?? "" })),
 });
 
-export const paraDadosInfo = (f: FormInfo): DadosInfo => ({
-  endereco: nulo(f.endereco),
-  enderecoDetalhe: nulo(f.enderecoDetalhe),
+export const paraDadosHospedagem = (f: FormHospedagem): InfoHospedagem => ({
   checkIn: { data: nulo(f.checkInData), hora: nulo(f.checkInHora), nota: nulo(f.checkInNota) },
   checkOut: { data: nulo(f.checkOutData), hora: nulo(f.checkOutHora), nota: nulo(f.checkOutNota) },
   wifi: { rede: nulo(f.wifiRede), senha: nulo(f.wifiSenha) },
