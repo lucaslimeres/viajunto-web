@@ -49,6 +49,16 @@ function Dashboard() {
         </div>
       </Secao>
 
+      {p.pendentes ? (
+        <Secao titulo="Viagens ativas com algo a configurar">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Numero rotulo="Sem destino da lista" valor={milhar(p.pendentes.destinos)} />
+            <Numero rotulo="Sem acomodação" valor={milhar(p.pendentes.acomodacao)} />
+            <Numero rotulo="Sem locomoção" valor={milhar(p.pendentes.locomocao)} />
+          </div>
+        </Secao>
+      ) : null}
+
       <Secao titulo="Uso do app">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Numero rotulo="Despesas lançadas" valor={milhar(p.uso.despesas)} />

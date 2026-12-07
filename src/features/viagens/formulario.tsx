@@ -1,16 +1,23 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Aviso, Campo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { esquemaViagem, type FormViagem } from "@/lib/esquemas";
-import type { DadosViagem } from "@/lib/tipos";
+import type { EntradaDestino } from "@/lib/tipos";
+import { type DestinoEscolhido, EscolherDestinos } from "./lugares";
 
-const VAZIO: FormViagem = { nome: "", destino: "", dataIda: "", dataVolta: "" };
+const VAZIO: FormViagem = { nome: "", dataIda: "", dataVolta: "" };
 
-/** Nome, destino e datas: criar e editar usam o mesmo formulário (como no app). */
+/**
+ * Nome, destinos e datas: criar e editar usam o mesmo formulário (como no app). Os destinos vêm da
+ * lista e podem ficar para depois. `destinos` só vai para a API quando a pessoa mexeu neles, para não
+ * apagar o texto de uma viagem antiga.
+ */
 export function FormularioViagem({
   inicial = VAZIO,
+  destinosIniciais = [],
+  destinoAntigo,
   tituloBotao,
   enviando,
   erro,
@@ -18,19 +25,39 @@ export function FormularioViagem({
   extras,
 }: {
   inicial?: FormViagem;
+  destinosIniciais?: DestinoEscolhido[];
+  /** O texto do destino de uma viagem de antes da lista, para a pessoa saber o que escolher. */
+  destinoAntigo?: string;
   tituloBotao: string;
   enviando: boolean;
   /** Texto do erro, ou um elemento pronto (como o aviso do limite do plano). */
   erro: ReactNode;
-  aoEnviar: (dados: DadosViagem) => void;
+  aoEnviar: (dados: FormViagem & { destinos?: EntradaDestino[] }) => void;
   extras?: ReactNode;
 }) {
   const form = useForm<FormViagem>({ resolver: zodResolver(esquemaViagem), defaultValues: inicial });
+  const [destinos, setDestinos] = useState(destinosIniciais);
+  const [mexeu, setMexeu] = useState(false);
   const e = form.formState.errors;
   return (
-    <form noValidate onSubmit={form.handleSubmit(aoEnviar)} className="flex flex-col gap-5">
+    <form
+      noValidate
+      onSubmit={form.handleSubmit((dados) => aoEnviar(mexeu ? { ...dados, destinos: destinos.map(({ lugarId, sessao }) => ({ lugarId, sessao })) } : dados))}
+      className="flex flex-col gap-5"
+    >
       <Campo rotulo="Nome da viagem" placeholder="Ex.: Carnaval 2027" maxLength={60} erro={e.nome?.message} {...form.register("nome")} />
-      <Campo rotulo="Destino" placeholder="Ex.: Ilhabela, SP" maxLength={80} erro={e.destino?.message} {...form.register("destino")} />
+      {destinoAntigo && !destinos.length ? (
+        <p className="rounded-2xl bg-areia px-4 py-3 text-sm text-texto-2">
+          Hoje o destino está como "{destinoAntigo}". Escolha as cidades na lista para completar.
+        </p>
+      ) : null}
+      <EscolherDestinos
+        valor={destinos}
+        aoMudar={(d) => {
+          setDestinos(d);
+          setMexeu(true);
+        }}
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo rotulo="Ida" type="date" erro={e.dataIda?.message} {...form.register("dataIda")} />
         <Campo rotulo="Volta" type="date" erro={e.dataVolta?.message} {...form.register("dataVolta")} />

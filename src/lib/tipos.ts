@@ -36,8 +36,12 @@ export type DadosViagem = { nome: string; destino: string; dataIda: string; data
 /** `esperandoPasse`: criada para um Passe ainda não pago, com o convite fechado até pagar. */
 export type ViagemResumo = DadosViagem & { id: string; papel: Papel; totalMembros: number; plano?: ResumoPlano; esperandoPasse?: boolean };
 
-/** POST /viagens. `paraPasse`: no Gratuito, cria acima do limite esperando o Passe. */
-export type NovaViagem = DadosViagem & { paraPasse?: boolean };
+/**
+ * POST /viagens. `paraPasse`: no Gratuito, cria acima do limite esperando o Passe. Desde a 2.1 o
+ * destino vem da lista (`destinos`) e pode ficar para depois; o texto `destino` é dos apps antigos.
+ */
+export type NovaViagem = Omit<DadosViagem, "destino"> & { destino?: string; destinos?: EntradaDestino[]; paraPasse?: boolean };
+export type EdicaoViagem = Partial<DadosViagem> & { destinos?: EntradaDestino[] };
 
 /** Quem você bloqueou vem com `bloqueado: true` e o nome "Pessoa bloqueada". */
 export type Membro = { id: string; nome: string; papel: Papel; entrouEm: string; voce: boolean; bloqueado: boolean };
@@ -46,7 +50,20 @@ export type Convite = { codigo: string; link: string };
 
 /** GET /viagens/:id */
 /** `plano` vem da API a partir da 2.0. */
-export type Viagem = DadosViagem & { id: string; papel: Papel; convite: Convite; membros: Membro[]; plano?: ResumoPlano; esperandoPasse?: boolean };
+/** Os campos da 2.1 (`destinos`, `pendencias`, `locomocao`, `semAcomodacao`, `carros`) faltam numa API antiga. */
+export type Viagem = DadosViagem & {
+  id: string;
+  papel: Papel;
+  convite: Convite;
+  membros: Membro[];
+  plano?: ResumoPlano;
+  esperandoPasse?: boolean;
+  destinos?: Destino[];
+  pendencias?: Pendencias;
+  locomocao?: ResumoLocomocao;
+  semAcomodacao?: boolean;
+  carros?: boolean;
+};
 
 /** GET /convites/:codigo (público) */
 export type PreviaConvite = { codigo: string; viagem: DadosViagem; organizador: string | null; totalMembros: number };
@@ -434,6 +451,8 @@ export type PainelAdmin = {
   usuarios: { total: number; novos7: number; novos30: number };
   viagens: { total: number; ativas: number; ativasComPasse: { viagem: number; galera: number }; mediaDePessoas: number };
   uso: { despesas: number; fotos: number; desafios: number; notas: number };
+  /** Viagens ativas com cada configuração pendente (2.1). */
+  pendentes?: { destinos: number; acomodacao: number; locomocao: number };
   receita: { mes: string; valor: number; vendas: number; mesAnterior: number };
   assinaturas: { mensal: number; anual: number; total: number; mrr: number };
   serie: { dia: string; usuarios: number; viagens: number }[];
@@ -461,7 +480,7 @@ export type FinanceiroAdmin = {
   compras: CompraAdmin[];
 };
 
-export type FiltroViagensAdmin = "todas" | "ativas" | "pagas" | "gratuitas" | "esperando";
+export type FiltroViagensAdmin = "todas" | "ativas" | "pagas" | "gratuitas" | "esperando" | "pendentes";
 
 export type ViagemAdmin = DadosViagem & {
   id: string;
@@ -487,6 +506,94 @@ export type DetalheViagemAdmin = DadosViagem & {
   uso: { despesas: number; fotos: number; desafios: number; notas: number };
   compras: CompraAdmin[];
   cortesias: Passe[];
+  /** Destinos, acomodação e locomoção (2.1). */
+  configuracao?: {
+    pendencias: Pendencias;
+    destinos: string[];
+    semAcomodacao: boolean;
+    acomodacoes: { id: string; tipo: TipoAcomodacao; nome: string; endereco: string; aluguelValor: number | null; aluguelParcelas: number }[];
+    locomocao: ResumoLocomocao;
+    trechos: { tipo: MeioComTrecho; descricao: string | null; saidaData: string; saidaHora: string }[];
+  };
 };
 
 export type Administrador = { id: string | null; nome: string | null; email: string; fixo: boolean; criadoEm: string | null; criadoPor: string | null };
+
+// --- 2.1: destinos, acomodação e locomoção ---
+
+/** GET /lugares/paises */
+export type Pais = { codigo: string; nome: string; temEstado: boolean; rotuloEstado: string | null };
+/** GET /lugares/sugestoes */
+export type SugestaoLugar = { id: string; texto: string; secundario: string | null };
+export type TipoBuscaLugar = "estado" | "cidade" | "endereco";
+
+/** O que vai para a API: o lugar escolhido na lista e a sessão da busca (o Google cobra por sessão). */
+export type EntradaDestino = { lugarId: string; sessao?: string };
+export type Destino = {
+  id: string;
+  lugarId: string;
+  paisCodigo: string;
+  paisNome: string;
+  estadoNome: string | null;
+  estadoSigla: string | null;
+  cidadeNome: string;
+  /** "Ubatuba, SP" ou "Lisboa, Portugal". */
+  nome: string;
+  lat: number | null;
+  lng: number | null;
+};
+
+export type Pendencias = { destinos: boolean; acomodacao: boolean; locomocao: boolean };
+
+export type TipoAcomodacao = "hotel" | "pousada" | "hostel" | "casa_alugada" | "casa_conhecido";
+export type ReservaPessoa = { usuarioId: string; nome: string; voce: boolean; reservou: boolean };
+export type ParcelaPessoa = { numero: number; valor: number; paga: boolean };
+export type AluguelPessoa = { usuarioId: string; nome: string; voce: boolean; cota: number; parcelas: ParcelaPessoa[]; quitado: boolean };
+export type Acomodacao = {
+  id: string;
+  tipo: TipoAcomodacao;
+  nome: string;
+  endereco: string;
+  complemento: string | null;
+  lugarId: string;
+  lat: number | null;
+  lng: number | null;
+  /** Link do endereço no Google Maps. */
+  mapa: string;
+  link: string | null;
+  /** Hotel, pousada e hostel: quem já reservou. */
+  reservas: ReservaPessoa[] | null;
+  /** Casa alugada: o valor (nulo até quem organiza preencher), as parcelas e a parte de cada um. */
+  aluguel: { valor: number | null; parcelas: number; pessoas: AluguelPessoa[] } | null;
+};
+/** GET /viagens/:id/acomodacoes */
+export type Acomodacoes = { semAcomodacao: boolean; podeEditar: boolean; acomodacoes: Acomodacao[] };
+export type DadosAcomodacao = {
+  tipo: TipoAcomodacao;
+  nome: string;
+  /** Só quando o endereço mudou. */
+  lugarId?: string;
+  sessao?: string;
+  complemento: string | null;
+  link: string | null;
+  aluguelValor: number | null;
+  aluguelParcelas: number;
+};
+
+export type MeioLocomocao = "onibus" | "trem" | "metro" | "aviao" | "carro";
+export type MeioComTrecho = Exclude<MeioLocomocao, "carro">;
+export type ModoLocomocao = "cada_um" | "definida";
+/** `modo` nulo: ainda não definida. */
+export type ResumoLocomocao = { modo: ModoLocomocao | null; meios: MeioLocomocao[] };
+export type DadosTrecho = {
+  tipo: MeioComTrecho;
+  descricao: string | null;
+  saidaData: string;
+  saidaHora: string;
+  chegadaData: string | null;
+  chegadaHora: string | null;
+  link: string | null;
+};
+export type Trecho = DadosTrecho & { id: string };
+/** GET /viagens/:id/locomocao */
+export type Locomocao = ResumoLocomocao & { carros: boolean; podeEditar: boolean; trechos: Trecho[] };
