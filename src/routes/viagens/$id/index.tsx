@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { BedDouble, Bell, Bus, CalendarDays, Car, ChevronRight, ClipboardList, House, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
+import { BedDouble, Bell, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -104,11 +104,6 @@ function TelaViagem() {
       <Configurar id={id} faltam={faltando(v.pendencias)} pendencias={v.pendencias} organizo={organizo} />
 
       <nav aria-label="Da viagem" className="mb-8 grid grid-cols-2 gap-3">
-        <Link to="/viagens/$id/info" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
-          <House aria-hidden className="size-6" />
-          <span className="font-bold">Informações</span>
-          <span className="text-sm text-texto-3">Endereço, check-in, Wi-Fi e regras</span>
-        </Link>
         <Link to="/viagens/$id/roteiro" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
           <IconeRoteiro aria-hidden className="size-6" />
           <span className="font-bold">Roteiro</span>
@@ -119,22 +114,14 @@ function TelaViagem() {
             <Link to="/viagens/$id/acomodacao" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
               <BedDouble aria-hidden className="size-6" />
               <span className="font-bold">Acomodação</span>
-              <span className="text-sm text-texto-3">{v.pendencias.acomodacao ? "Ainda a definir" : "Onde a galera fica, reservas e aluguel"}</span>
+              <span className="text-sm text-texto-3">{v.pendencias.acomodacao ? "Ainda a definir" : "Onde fica, check-in, Wi-Fi e regras"}</span>
             </Link>
             <Link to="/viagens/$id/locomocao" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
               <Bus aria-hidden className="size-6" />
               <span className="font-bold">Locomoção</span>
-              <span className="text-sm text-texto-3">{v.pendencias.locomocao ? "Ainda a definir" : v.locomocao?.modo === "cada_um" ? "Cada um por si" : "Saídas, chegadas e passagens"}</span>
+              <span className="text-sm text-texto-3">{v.pendencias.locomocao ? "Ainda a definir" : v.locomocao?.modo === "cada_um" ? "Cada um por si" : v.locomocao?.meios.includes("carro") ? "Passagens e carros" : "Saídas, chegadas e passagens"}</span>
             </Link>
           </>
-        ) : null}
-        {/* Os Carros aparecem com o carro na locomoção, ou enquanto ela não foi definida (2.1). */}
-        {v.carros !== false ? (
-          <Link to="/viagens/$id/carros" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
-            <Car aria-hidden className="size-6" />
-            <span className="font-bold">Carros</span>
-            <span className="text-sm text-texto-3">Quem vai em qual carro e as passagens</span>
-          </Link>
         ) : null}
         <Link to="/viagens/$id/compras" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
           <ShoppingCart aria-hidden className="size-6" />

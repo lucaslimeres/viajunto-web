@@ -10,7 +10,6 @@ type Membro = { id: string; nome: string; papel: "organizador" | "membro"; entro
 async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
   let usuario: Usuario | null = inicial.usuario ?? null;
   const denuncias: unknown[] = [];
-  const infos = new Map<string, Record<string, unknown>>();
   const itens: { id: string; viagemId: string; data: string; hora: string | null; titulo: string; detalhe: string | null; tipo: string; opcional: boolean; vou: boolean; totalVao: number }[] = [];
   const bloqueados = new Map<string, string>();
   const notificacoes = [
@@ -127,12 +126,6 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     }
     const v = viagens.find((x) => caminho.startsWith(`/viagens/${x.id}`));
     if (v && chave === `GET /viagens/${v.id}`) return json(200, detalhe(v));
-    if (v && chave === `GET /viagens/${v.id}/info`)
-      return json(200, infos.get(v.id) ?? { endereco: null, enderecoDetalhe: null, checkIn: { data: null, hora: null, nota: null }, checkOut: { data: null, hora: null, nota: null }, wifi: { rede: null, senha: null }, regras: [], destaques: [], contatos: [], atualizadoEm: null });
-    if (v && chave === `PUT /viagens/${v.id}/info`) {
-      infos.set(v.id, { ...corpo, atualizadoEm: "2026-12-04T12:00:00Z" });
-      return json(200, infos.get(v.id));
-    }
     if (v && chave === `GET /viagens/${v.id}/roteiro`) {
       const dias: string[] = [];
       for (let d = new Date(`${v.dataIda}T12:00:00Z`); d.toISOString().slice(0, 10) <= v.dataVolta; d.setUTCDate(d.getUTCDate() + 1)) dias.push(d.toISOString().slice(0, 10));
@@ -255,7 +248,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Você não bloqueou ninguém.")).toBeVisible();
   });
 
-  test("1.1: o organizador preenche as informações e o roteiro, e marca \"Eu vou\"", async ({ page }) => {
+  test("1.1: o organizador preenche o roteiro e marca \"Eu vou\"", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
     await page.goto("/viagens/nova");
@@ -265,26 +258,9 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("button", { name: "Criar viagem" }).click();
     await page.getByRole("link", { name: "Ir para a viagem" }).click();
 
-    await page.getByRole("link", { name: /^Informações/ }).click();
-    await expect(page.getByText("Ainda sem informações da viagem.")).toBeVisible();
-    await page.getByRole("link", { name: "Preencher informações" }).click();
-    await page.getByLabel("Endereço", { exact: true }).fill("Rua do Perequê, 1240");
-    await page.getByRole("group", { name: "Check-in" }).getByLabel("Hora").fill("14:00");
-    await page.getByLabel("Senha").fill("carnaval27");
-    await page.getByRole("button", { name: "Adicionar regra" }).click();
-    await page.getByRole("textbox", { name: "Regra 1" }).fill("Sem pet");
-    await page.getByRole("button", { name: "Adicionar contato" }).click();
-    await page.getByLabel("Nome", { exact: true }).fill("Marcos");
-    await page.getByLabel("Telefone").fill("(12) 99999-0000");
-    await page.getByRole("button", { name: "Salvar informações" }).click();
-
-    await expect(page.getByText("Rua do Perequê, 1240")).toBeVisible();
-    await expect(page.getByText("Senha: carnaval27")).toBeVisible();
-    await expect(page.getByText("Sem pet")).toBeVisible();
-    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/5512999990000");
-    await expect(page.getByRole("link", { name: "Abrir no mapa" })).toHaveAttribute("href", /google\.com\/maps/);
-
-    await page.getByRole("link", { name: "Viagem" }).click();
+    // As Informações saíram da viagem e foram para cada acomodação (decisão 29).
+    await expect(page.getByRole("link", { name: /^Informações/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^Carros/ })).toHaveCount(0);
     await page.getByRole("link", { name: /^Roteiro/ }).click();
     await page.getByRole("tab", { name: "Dom 7" }).click();
     await page.getByRole("link", { name: "Adicionar programa" }).click();
@@ -458,7 +434,8 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.goto("/c/VJ7K2MPQ");
     await page.getByRole("button", { name: "Entrar na viagem" }).click();
 
-    await page.getByRole("link", { name: /^Carros/ }).click();
+    // Os Carros ficam na Locomoção (decisão 29).
+    await page.goto("/viagens/v-carnaval/carros");
     await expect(page.getByText("Escolha um carro com vaga ou diga como vai.")).toBeVisible();
     await expect(page.getByText("3 vagas")).toBeVisible();
     await expect(page.getByText("Sai de Metrô, 7h")).toBeVisible();
@@ -977,7 +954,22 @@ test.describe("conta, viagens e convite (API simulada)", () => {
       if (req.method() === "OPTIONS") return rota.fallback();
       if (chave === "GET /viagens/v1/acomodacoes") return json(200, estadoAcomodacao());
       if (chave === "POST /viagens/v1/acomodacoes") {
-        expect(corpo).toEqual({ tipo: "casa_alugada", nome: "Casa da praia", lugarId: "casa", sessao: expect.any(String), complemento: null, link: "https://www.airbnb.com.br/rooms/1", aluguelValor: 300000, aluguelParcelas: 3 });
+        expect(corpo).toEqual({
+          tipo: "casa_alugada",
+          nome: "Casa da praia",
+          lugarId: "casa",
+          sessao: expect.any(String),
+          complemento: null,
+          link: "https://www.airbnb.com.br/rooms/1",
+          aluguelValor: 300000,
+          aluguelParcelas: 3,
+          checkIn: { data: null, hora: "14:00", nota: null },
+          checkOut: { data: null, hora: null, nota: null },
+          wifi: { rede: null, senha: "carnaval27" },
+          regras: ["Sem pet"],
+          destaques: [],
+          contatos: [{ nome: "Marcos", descricao: null, telefone: "(12) 99999-0000" }],
+        });
         acomodacao = corpo;
         return json(201, estadoAcomodacao());
       }
@@ -1016,9 +1008,20 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByLabel("Valor total do aluguel (R$)").fill("300000");
     await page.getByRole("radio", { name: "Parcelado" }).check({ force: true });
     await page.getByLabel("Em quantas parcelas").fill("3");
-    await page.getByRole("button", { name: "Salvar" }).click();
+    // As informações da acomodação, todas opcionais.
+    await page.getByRole("group", { name: "Check-in" }).getByLabel("Hora").fill("14:00");
+    await page.getByLabel("Senha").fill("carnaval27");
+    await page.getByRole("button", { name: "Adicionar regra" }).click();
+    await page.getByRole("textbox", { name: "Regra 1" }).fill("Sem pet");
+    await page.getByRole("button", { name: "Adicionar contato" }).click();
+    await page.getByLabel("Nome", { exact: true }).fill("Marcos");
+    await page.getByLabel("Telefone").fill("(12) 99999-0000");
+    await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
     await expect(page.getByRole("heading", { name: "Casa da praia" })).toBeVisible();
+    await expect(page.getByText("Senha: carnaval27")).toBeVisible();
+    await expect(page.getByText("Sem pet")).toBeVisible();
+    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/5512999990000");
     await expect(page.getByText("Aluguel de R$ 3.000,00 em 3 parcelas")).toBeVisible();
     await page.getByRole("button", { name: "Minha: parcela 1 não paga" }).click();
     await expect(page.getByRole("button", { name: "Minha: parcela 1 paga" })).toHaveAttribute("aria-pressed", "true");

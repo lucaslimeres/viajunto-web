@@ -5,6 +5,7 @@ import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Marcar } from "@/features/viagens/escolha";
+import { InfoDaHospedagem } from "@/features/viagens/hospedagem";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { nomeDoTipo } from "@/lib/configuracao";
@@ -99,6 +100,7 @@ function CartaoAcomodacao({ viagemId, a, podeEditar }: { viagemId: string; a: Ac
           <ExternalLink aria-hidden className="size-5" /> Ver o lugar ou a reserva
         </a>
       ) : null}
+      <InfoDaHospedagem i={a} />
       {a.reservas ? <Reservas viagemId={viagemId} a={a} /> : null}
       {a.aluguel ? <Aluguel viagemId={viagemId} a={a} podeEditar={podeEditar} /> : null}
     </article>
