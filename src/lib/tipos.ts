@@ -519,6 +519,11 @@ export type DetalheViagemAdmin = DadosViagem & {
 
 export type Administrador = { id: string | null; nome: string | null; email: string; fixo: boolean; criadoEm: string | null; criadoPor: string | null };
 
+/** Os serviços de fora com uma opção gratuita e uma paga (decisão 28). */
+export type ServicoIntegracao = "lugares" | "notas";
+export type OpcaoIntegracao = { id: string; nome: string; tipo: "gratuita" | "paga"; descricao: string; ativa: boolean; prioridade: number; configurada: boolean };
+export type Integracao = { servico: ServicoIntegracao; nome: string; opcoes: OpcaoIntegracao[]; atualizadoEm: string | null; atualizadoPor: string | null };
+
 // --- 2.1: destinos, acomodação e locomoção ---
 
 /** GET /lugares/paises */

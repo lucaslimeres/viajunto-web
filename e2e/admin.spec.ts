@@ -28,6 +28,12 @@ async function simular(page: Page, admin: boolean) {
     compras: passe ? [{ id: "c9", passe, nome: "Passe Galera", valor: 0, metodo: "cortesia", situacao: "paga", observacao: "Parceria", criadoEm: "2026-12-07T12:00:00Z", pagaEm: "2026-12-07T12:00:00Z", comprador: { nome: "Chefe", email: "chefe@exemplo.com" } }] : [],
     cortesias: passe ? [] : ["viagem", "galera"],
   });
+  const opcao = (id: string, nome: string, tipo: "gratuita" | "paga", configurada = true) => ({ id, nome, tipo, descricao: `Sobre ${nome}.`, ativa: true, prioridade: 1, configurada });
+  const integracoes = [
+    { servico: "lugares", nome: "Busca de lugares", atualizadoEm: null as string | null, atualizadoPor: null as string | null, opcoes: [opcao("osm", "OpenStreetMap (Photon)", "gratuita"), { ...opcao("google", "Google Places", "paga", false), prioridade: 2 }] },
+    { servico: "notas", nome: "Leitura da nota fiscal", atualizadoEm: null, atualizadoPor: null, opcoes: [opcao("pagina", "Página da Sefaz", "gratuita"), { ...opcao("infosimples", "Infosimples", "paga"), prioridade: 2 }] },
+  ];
+  const salvas: unknown[] = [];
   await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
   await page.route(`${API}/**`, async (rota) => {
     const req = rota.request();
@@ -68,6 +74,15 @@ async function simular(page: Page, admin: boolean) {
       passe = "galera";
       return json(201, viagem());
     }
+    if (chave === "GET /admin/integracoes") return json(200, { integracoes });
+    if (chave === "PUT /admin/integracoes/lugares") {
+      const { opcoes } = JSON.parse(req.postData() ?? "{}") as { opcoes: { id: string; ativa: boolean }[] };
+      salvas.push(opcoes);
+      const atual = integracoes[0]!;
+      atual.opcoes = opcoes.map((o, i) => ({ ...atual.opcoes.find((x) => x.id === o.id)!, ativa: o.ativa, prioridade: i + 1 }));
+      Object.assign(atual, { atualizadoEm: "2026-12-07T15:00:00Z", atualizadoPor: "Chefe" });
+      return json(200, atual);
+    }
     if (chave === "GET /admin/administradores") return json(200, { administradores: admins });
     if (chave === "POST /admin/administradores") {
       const { email } = JSON.parse(req.postData() ?? "{}");
@@ -81,7 +96,7 @@ async function simular(page: Page, admin: boolean) {
     }
     return rota.fallback();
   });
-  return { cortesia: () => cortesia };
+  return { cortesia: () => cortesia, salvas };
 }
 
 test.describe("painel administrativo (API simulada)", () => {
@@ -144,5 +159,22 @@ test.describe("painel administrativo (API simulada)", () => {
     await page.getByRole("button", { name: "Tirar o acesso de Bia" }).click();
     await page.getByRole("button", { name: "Tirar acesso" }).click();
     await expect(page.getByText("bia@exemplo.com")).toHaveCount(0);
+  });
+
+  test("integrações: ordem e liga-desliga, com uma sempre ligada", async ({ page }) => {
+    const api = await simular(page, true);
+    await page.goto("/admin");
+    await page.getByRole("navigation", { name: "Painel administrativo" }).getByRole("link", { name: "Integrações" }).click();
+    const lugares = page.getByRole("region", { name: "Busca de lugares" });
+    await expect(lugares.getByText("Falta configurar na Railway", { exact: false })).toBeVisible();
+    await expect(lugares.getByRole("button", { name: "Salvar" })).toBeDisabled();
+    await lugares.getByRole("button", { name: "Subir Google Places" }).click();
+    await lugares.getByRole("switch", { name: "OpenStreetMap (Photon) ligada" }).click();
+    await expect(lugares.getByRole("switch", { name: "Google Places ligada" })).toBeDisabled();
+    await expect(lugares.getByText("Pelo menos uma opção fica ligada.")).toBeVisible();
+    await lugares.getByRole("button", { name: "Salvar" }).click();
+    await expect(lugares.getByText("Salvo. Vale a partir de agora.")).toBeVisible();
+    await expect(lugares.getByText(/Mudou em .*por Chefe/)).toBeVisible();
+    expect(api.salvas).toEqual([[{ id: "google", ativa: true }, { id: "osm", ativa: false }]]);
   });
 });

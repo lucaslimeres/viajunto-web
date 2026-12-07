@@ -29,6 +29,7 @@ import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAdministradoresRouteImport } from './routes/admin/administradores'
 import { Route as AdminFinanceiroRouteImport } from './routes/admin/financeiro'
+import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
 import { Route as CCodigoRouteImport } from './routes/c/$codigo'
 import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
 import { Route as ViagensNovaRouteImport } from './routes/viagens/nova'
@@ -167,6 +168,11 @@ const AdminAdministradoresRoute = AdminAdministradoresRouteImport.update({
 const AdminFinanceiroRoute = AdminFinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminIntegracoesRoute = AdminIntegracoesRouteImport.update({
+  id: '/integracoes',
+  path: '/integracoes',
   getParentRoute: () => AdminRoute,
 } as any)
 const CCodigoRoute = CCodigoRouteImport.update({
@@ -388,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/admin/administradores': typeof AdminAdministradoresRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
+  '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
   '/viagens/nova': typeof ViagensNovaRoute
   '/admin/': typeof AdminIndexRoute
@@ -448,6 +455,7 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/admin/administradores': typeof AdminAdministradoresRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
+  '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
   '/viagens/nova': typeof ViagensNovaRoute
   '/admin': typeof AdminIndexRoute
@@ -510,6 +518,7 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/admin/administradores': typeof AdminAdministradoresRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
+  '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
   '/viagens/nova': typeof ViagensNovaRoute
   '/admin/': typeof AdminIndexRoute
@@ -573,6 +582,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/administradores'
     | '/admin/financeiro'
+    | '/admin/integracoes'
     | '/c/$codigo'
     | '/viagens/nova'
     | '/admin/'
@@ -633,6 +643,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/administradores'
     | '/admin/financeiro'
+    | '/admin/integracoes'
     | '/c/$codigo'
     | '/viagens/nova'
     | '/admin'
@@ -694,6 +705,7 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/administradores'
     | '/admin/financeiro'
+    | '/admin/integracoes'
     | '/c/$codigo'
     | '/viagens/nova'
     | '/admin/'
@@ -933,6 +945,13 @@ declare module '@tanstack/react-router' {
       path: '/financeiro'
       fullPath: '/admin/financeiro'
       preLoaderRoute: typeof AdminFinanceiroRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/integracoes': {
+      id: '/admin/integracoes'
+      path: '/integracoes'
+      fullPath: '/admin/integracoes'
+      preLoaderRoute: typeof AdminIntegracoesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/c/$codigo': {
@@ -1214,6 +1233,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAdministradoresRoute: typeof AdminAdministradoresRoute
   AdminFinanceiroRoute: typeof AdminFinanceiroRoute
+  AdminIntegracoesRoute: typeof AdminIntegracoesRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminViagensIdRoute: typeof AdminViagensIdRoute
   AdminViagensIndexRoute: typeof AdminViagensIndexRoute
@@ -1222,6 +1242,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAdministradoresRoute: AdminAdministradoresRoute,
   AdminFinanceiroRoute: AdminFinanceiroRoute,
+  AdminIntegracoesRoute: AdminIntegracoesRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminViagensIdRoute: AdminViagensIdRoute,
   AdminViagensIndexRoute: AdminViagensIndexRoute,
