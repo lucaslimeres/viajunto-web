@@ -1,0 +1,148 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Painel administrativo com a API simulada (dados inventados). Só roda com VITE_API_URL.
+const API = (process.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
+const serie = Array.from({ length: 30 }, (_, i) => ({ dia: new Date(Date.UTC(2026, 10, 8 + i)).toISOString().slice(0, 10), usuarios: (i * 7) % 11, viagens: (i * 5) % 4 }));
+
+async function simular(page: Page, admin: boolean) {
+  const eu = { id: "u-chefe", email: "chefe@exemplo.com", nome: "Chefe", admin };
+  let passe: "viagem" | "galera" | null = null;
+  let cortesia: unknown = null;
+  const admins = [
+    { id: "u-chefe", nome: "Chefe", email: "chefe@exemplo.com", fixo: true, criadoEm: null, criadoPor: null },
+    { id: "u-bia", nome: "Bia", email: "bia@exemplo.com", fixo: false, criadoEm: "2026-12-01T12:00:00Z", criadoPor: "Chefe" },
+  ];
+  const viagem = () => ({
+    id: "v1",
+    nome: "Carnaval 2027",
+    destino: "Ilhabela, SP",
+    dataIda: "2027-02-06",
+    dataVolta: "2027-02-10",
+    criadoEm: "2026-12-01T12:00:00Z",
+    ativa: true,
+    plano: passe ? { plano: passe, nome: passe === "galera" ? "Passe Galera" : "Passe Viagem", origem: "passe", membros: passe === "galera" ? 30 : 12 } : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", membros: 8 },
+    esperandoPasse: false,
+    membros: [{ id: "u-ana", nome: "Ana", email: "ana@exemplo.com", papel: "organizador", entrouEm: "2026-12-01T12:00:00Z" }],
+    uso: { despesas: 4, fotos: 12, desafios: 1, notas: 0 },
+    compras: passe ? [{ id: "c9", passe, nome: "Passe Galera", valor: 0, metodo: "cortesia", situacao: "paga", observacao: "Parceria", criadoEm: "2026-12-07T12:00:00Z", pagaEm: "2026-12-07T12:00:00Z", comprador: { nome: "Chefe", email: "chefe@exemplo.com" } }] : [],
+    cortesias: passe ? [] : ["viagem", "galera"],
+  });
+  await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+  await page.route(`${API}/**`, async (rota) => {
+    const req = rota.request();
+    const url = new URL(req.url());
+    const chave = `${req.method()} ${url.pathname}`;
+    const json = (status: number, dados?: unknown) => rota.fulfill({ status, contentType: "application/json", body: dados === undefined ? "" : JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+    if (req.method() === "OPTIONS") return rota.fallback();
+    if (chave === "GET /eu") return json(200, eu);
+    if (!admin && url.pathname.startsWith("/admin")) return json(403, { erro: "Essa área é só da equipe do Viajunto.", codigo: "sem_permissao" });
+    if (chave === "GET /admin/painel")
+      return json(200, {
+        usuarios: { total: 1234, novos7: 40, novos30: 180 },
+        viagens: { total: 300, ativas: 120, ativasComPasse: { viagem: 10, galera: 6 }, mediaDePessoas: 5.4 },
+        uso: { despesas: 5000, fotos: 9000, desafios: 400, notas: 80 },
+        receita: { mes: "2026-12", valor: 79840, vendas: 16, mesAnterior: 49900 },
+        assinaturas: { mensal: 3, anual: 2, total: 5, mrr: 9468 },
+        serie,
+      });
+    if (chave === "GET /admin/financeiro") {
+      const mes = url.searchParams.get("mes") ?? "2026-12";
+      const s = (q: number, v: number) => ({ quantidade: q, valor: v });
+      return json(200, {
+        mes,
+        passes: { total: s(2, 7980), porPasse: { viagem: s(1, 2990), galera: s(1, 4990) }, porMetodo: { pix: s(1, 4990), cartao: s(1, 2990), loja: s(0, 0) }, cortesias: 1 },
+        assinaturas: { mensal: 3, anual: 2, total: 5, mrr: 9468, novas: 1, canceladas: 0 },
+        compras: [{ id: "c1", passe: "galera", nome: "Passe Galera", valor: 4990, metodo: "pix", situacao: "paga", observacao: null, criadoEm: `${mes}-05T12:00:00Z`, pagaEm: `${mes}-05T12:05:00Z`, viagem: { id: "v1", nome: "Carnaval 2027" }, comprador: { nome: "Ana", email: "ana@exemplo.com" } }],
+      });
+    }
+    if (chave === "GET /admin/viagens") {
+      const busca = url.searchParams.get("busca") ?? "";
+      const v = viagem();
+      const itens = !busca || "carnaval ilhabela ana@exemplo.com".includes(busca.toLowerCase()) ? [{ ...v, membros: 1, organizador: { id: "u-ana", nome: "Ana", email: "ana@exemplo.com" } }] : [];
+      return json(200, { itens, total: itens.length, pagina: 1, porPagina: 20 });
+    }
+    if (chave === "GET /admin/viagens/v1") return json(200, viagem());
+    if (chave === "POST /admin/viagens/v1/cortesia") {
+      cortesia = JSON.parse(req.postData() ?? "{}");
+      passe = "galera";
+      return json(201, viagem());
+    }
+    if (chave === "GET /admin/administradores") return json(200, { administradores: admins });
+    if (chave === "POST /admin/administradores") {
+      const { email } = JSON.parse(req.postData() ?? "{}");
+      if (email === "ninguem@exemplo.com") return json(404, { erro: "Essa pessoa ainda não tem conta. Peça para ela entrar no Viajunto uma vez e tente de novo.", codigo: "usuario_nao_encontrado" });
+      admins.push({ id: "u-caio", nome: "Caio", email, fixo: false, criadoEm: "2026-12-07T12:00:00Z", criadoPor: "Chefe" });
+      return json(201, { id: "u-caio", nome: "Caio", email });
+    }
+    if (chave === "DELETE /admin/administradores/u-bia") {
+      admins.splice(admins.findIndex((a) => a.id === "u-bia"), 1);
+      return json(204);
+    }
+    return rota.fallback();
+  });
+  return { cortesia: () => cortesia };
+}
+
+test.describe("painel administrativo (API simulada)", () => {
+  test.skip(!API, "o painel precisa da API simulada");
+
+  test("quem não é da equipe não entra", async ({ page }) => {
+    await simular(page, false);
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Área da equipe" })).toBeVisible();
+    await page.goto("/perfil");
+    await expect(page.getByRole("heading", { level: 1, name: "Chefe" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Painel administrativo/ })).toHaveCount(0);
+  });
+
+  test("dashboard, financeiro, viagens com cortesia e administradores", async ({ page }) => {
+    const api = await simular(page, true);
+    await page.goto("/perfil");
+    await page.getByRole("link", { name: /Painel administrativo/ }).click();
+
+    // Dashboard.
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByText("1.234")).toBeVisible();
+    await expect(page.getByText("R$ 798,40")).toBeVisible();
+    await expect(page.getByText("+60% contra o mês passado", { exact: false })).toBeVisible();
+    await expect(page.getByRole("figure").filter({ hasText: "Cadastros" })).toBeVisible();
+
+    // Financeiro, e o mês anterior pelas setas.
+    await page.getByRole("navigation", { name: "Painel administrativo" }).getByRole("link", { name: "Financeiro" }).click();
+    await expect(page.getByText("dezembro de 2026")).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Carnaval 2027" })).toBeVisible();
+    await page.getByRole("button", { name: "Mês anterior" }).click();
+    await expect(page).toHaveURL(/mes=2026-11/);
+    await expect(page.getByText("novembro de 2026")).toBeVisible();
+
+    // Viagens: busca, detalhe e o Passe de cortesia.
+    await page.getByRole("navigation", { name: "Painel administrativo" }).getByRole("link", { name: "Viagens" }).click();
+    await page.getByLabel("Buscar viagem").fill("nada disso");
+    await expect(page.getByText("Nenhuma viagem com esse filtro.")).toBeVisible();
+    await page.getByLabel("Buscar viagem").fill("ana@");
+    await page.getByRole("link", { name: /Carnaval 2027/ }).click();
+    await expect(page.getByRole("heading", { name: "Carnaval 2027" })).toBeVisible();
+    await expect(page.getByText("ana@exemplo.com")).toBeVisible();
+    await page.getByRole("button", { name: "Dar o Passe Galera" }).click();
+    await expect(page.getByText("Conte o motivo da cortesia.")).toBeVisible();
+    await page.getByLabel("Motivo").fill("Parceria");
+    await page.getByRole("button", { name: "Dar o Passe Galera" }).click();
+    await expect(page.getByRole("cell", { name: /Cortesia/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Passe de cortesia" })).toHaveCount(0);
+    expect(api.cortesia()).toEqual({ passe: "galera", motivo: "Parceria" });
+
+    // Administradores: dar e tirar acesso; o fixo e você não têm o botão de tirar.
+    await page.getByRole("navigation", { name: "Painel administrativo" }).getByRole("link", { name: "Administradores" }).click();
+    await expect(page.getByRole("button", { name: /Tirar o acesso de Chefe/ })).toHaveCount(0);
+    await page.getByLabel("E-mail da conta").fill("ninguem@exemplo.com");
+    await page.getByRole("button", { name: "Dar acesso" }).click();
+    await expect(page.getByText("Essa pessoa ainda não tem conta.", { exact: false })).toBeVisible();
+    await page.getByLabel("E-mail da conta").fill("caio@exemplo.com");
+    await page.getByRole("button", { name: "Dar acesso" }).click();
+    await expect(page.getByText("Caio agora é administrador.")).toBeVisible();
+    await page.getByRole("button", { name: "Tirar o acesso de Bia" }).click();
+    await page.getByRole("button", { name: "Tirar acesso" }).click();
+    await expect(page.getByText("bia@exemplo.com")).toHaveCount(0);
+  });
+});
