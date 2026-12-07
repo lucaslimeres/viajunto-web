@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin/viagens/")({
   validateSearch: z.object({
     busca: z.string().optional().catch(undefined),
-    filtro: z.enum(["todas", "ativas", "pagas", "gratuitas", "esperando"]).optional().catch(undefined),
+    filtro: z.enum(["todas", "ativas", "pagas", "gratuitas", "esperando", "pendentes"]).optional().catch(undefined),
     pagina: z.number().int().min(1).optional().catch(undefined),
   }),
   component: Viagens,
@@ -25,6 +25,7 @@ const FILTROS: { valor: FiltroViagensAdmin; rotulo: string }[] = [
   { valor: "pagas", rotulo: "Com Passe" },
   { valor: "gratuitas", rotulo: "Sem Passe" },
   { valor: "esperando", rotulo: "Esperando o Passe" },
+  { valor: "pendentes", rotulo: "Falta configurar" },
 ];
 
 function Viagens() {

@@ -8,7 +8,9 @@ import { Numero, Secao, TabelaCompras } from "@/features/admin/pecas";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { useCortesia, useViagemAdmin } from "@/lib/consultas";
-import { periodo } from "@/lib/datas";
+import { diaEHora, periodo } from "@/lib/datas";
+import { emLista, nomeDoMeio, nomeDoTipo } from "@/lib/configuracao";
+import { reais } from "@/lib/dinheiro";
 import type { DetalheViagemAdmin, Passe } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +67,8 @@ function Detalhe({ v }: { v: DetalheViagemAdmin }) {
           ))}
         </ul>
       </Secao>
+
+      {v.configuracao ? <Configuracao c={v.configuracao} /> : null}
 
       <Secao titulo="Compras">
         <TabelaCompras compras={v.compras} comViagem={false} />
@@ -124,6 +128,51 @@ function Cortesia({ v }: { v: DetalheViagemAdmin }) {
           <Gift aria-hidden /> Dar o {NOME_PASSE[passe]}
         </Button>
       </form>
+    </Secao>
+  );
+}
+
+/** Destinos, acomodação e locomoção (2.1). */
+function Configuracao({ c }: { c: NonNullable<DetalheViagemAdmin["configuracao"]> }) {
+  const pend = (p: boolean) => (p ? <Selo tom="sol">Pendente</Selo> : null);
+  return (
+    <Secao titulo="Configuração">
+      <dl className="flex flex-col divide-y divide-borda rounded-3xl border border-borda bg-white">
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3">
+          <dt className="w-32 font-semibold">Destinos</dt>
+          <dd className="flex-1">{c.destinos.length ? c.destinos.join(" · ") : "Ainda não escolhidos na lista"}</dd>
+          {pend(c.pendencias.destinos)}
+        </div>
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3">
+          <dt className="w-32 font-semibold">Acomodação</dt>
+          <dd className="flex flex-1 flex-col gap-1">
+            {c.acomodacoes.length
+              ? c.acomodacoes.map((a) => (
+                  <span key={a.id}>
+                    {nomeDoTipo(a.tipo)}: {a.nome} <span className="text-sm text-texto-3">({a.endereco})</span>
+                    {a.aluguelValor ? <span className="text-sm text-texto-3"> · {reais(a.aluguelValor)} {a.aluguelParcelas > 1 ? `em ${a.aluguelParcelas}x` : "à vista"}</span> : null}
+                  </span>
+                ))
+              : c.semAcomodacao
+                ? "Ninguém precisa"
+                : "A definir"}
+          </dd>
+          {pend(c.pendencias.acomodacao)}
+        </div>
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3">
+          <dt className="w-32 font-semibold">Locomoção</dt>
+          <dd className="flex flex-1 flex-col gap-1">
+            <span>{c.locomocao.modo === null ? "A definir" : c.locomocao.modo === "cada_um" ? "Cada um por si" : emLista(c.locomocao.meios.map(nomeDoMeio))}</span>
+            {c.trechos.map((t, i) => (
+              <span key={i} className="text-sm text-texto-3">
+                {nomeDoMeio(t.tipo)}
+                {t.descricao ? ` · ${t.descricao}` : ""} · {diaEHora(t.saidaData, t.saidaHora)}
+              </span>
+            ))}
+          </dd>
+          {pend(c.pendencias.locomocao)}
+        </div>
+      </dl>
     </Secao>
   );
 }

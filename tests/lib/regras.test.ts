@@ -34,7 +34,7 @@ describe("datas", () => {
 
 describe("formulário da viagem", () => {
   it("a volta não pode ser antes da ida", () => {
-    const r = esquemaViagem.safeParse({ nome: "A", destino: "B", dataIda: "2027-01-03", dataVolta: "2026-12-29" });
+    const r = esquemaViagem.safeParse({ nome: "A", dataIda: "2027-01-03", dataVolta: "2026-12-29" });
     expect(r.success).toBe(false);
     expect(r.error?.issues[0]?.path).toEqual(["dataVolta"]);
   });

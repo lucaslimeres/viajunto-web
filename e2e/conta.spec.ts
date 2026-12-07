@@ -16,7 +16,9 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
   const notificacoes = [
     { id: "n1", tipo: "membro_entrou", texto: "Carla entrou na viagem. Agora são 3 no grupo.", viagemId: "v-carnaval", link: "/viagens/v-carnaval", lida: false, criadoEm: new Date().toISOString() },
   ];
-  const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[] }[] = [];
+  const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[]; destinos?: { lugarId: string }[] }[] = [];
+  /** As cidades que o "Google" conhece (2.1). */
+  const cidades: Record<string, { nome: string; estado: string }> = { trancoso: { nome: "Trancoso, BA", estado: "Bahia" }, ilhabela: { nome: "Ilhabela, SP", estado: "São Paulo" } };
   const convidada = {
     id: "v-carnaval",
     nome: "Carnaval 2027",
@@ -34,6 +36,11 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     dataIda: v.dataIda,
     dataVolta: v.dataVolta,
     papel: v.membros.find((m) => m.voce)?.papel ?? "membro",
+    destinos: (v.destinos ?? []).map((d) => ({ id: d.lugarId, lugarId: d.lugarId, nome: cidades[d.lugarId]!.nome, cidadeNome: cidades[d.lugarId]!.nome.split(",")[0], paisCodigo: "BR", paisNome: "Brasil", estadoNome: cidades[d.lugarId]!.estado, estadoSigla: null, lat: null, lng: null })),
+    pendencias: { destinos: !v.destinos?.length, acomodacao: true, locomocao: true },
+    locomocao: { modo: null, meios: [] },
+    semAcomodacao: false,
+    carros: true,
     convite: { codigo: v.codigo, link: `https://www.viajunto.com.br/c/${v.codigo}` },
     membros: v.membros.map((m) => {
       const bloqueado = bloqueados.has(m.id);
@@ -62,12 +69,26 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     if (!logado || !usuario) return json(401, { erro: "Entre de novo.", codigo: "nao_autenticado" });
 
     if (chave === "GET /eu") return json(200, usuario);
+    if (chave === "GET /lugares/paises")
+      return json(200, [
+        { codigo: "BR", nome: "Brasil", temEstado: true, rotuloEstado: "Estado" },
+        { codigo: "PT", nome: "Portugal", temEstado: false, rotuloEstado: null },
+      ]);
+    if (chave === "GET /lugares/sugestoes") {
+      const q = new URL(req.url()).searchParams;
+      const termo = q.get("q")!.toLowerCase();
+      if (q.get("tipo") === "estado") return json(200, [{ id: "ba", texto: "Bahia", secundario: "Brasil" }, { id: "sp", texto: "São Paulo", secundario: "Brasil" }].filter((e) => e.texto.toLowerCase().startsWith(termo)));
+      if (q.get("tipo") === "cidade")
+        return json(200, Object.entries(cidades).filter(([id, c]) => id.startsWith(termo.split(",")[0]!) && c.estado === q.get("estado")).map(([id, c]) => ({ id, texto: c.nome.split(",")[0], secundario: `${c.nome.split(", ")[1]}, Brasil` })));
+      return json(200, [{ id: "casa", texto: "Rua das Flores, 20", secundario: "Itaguá, Ubatuba - SP, Brasil" }]);
+    }
     if (chave === "PATCH /eu") return json(200, (usuario = { ...usuario, nome: corpo.nome }));
     if (chave === "POST /auth/sair") return json(204);
     if (chave === "GET /viagens")
       return json(200, viagens.map((v) => ({ ...detalhe(v), totalMembros: v.membros.length })));
     if (chave === "POST /viagens") {
-      const v = { id: `v${viagens.length + 1}`, ...corpo, codigo: "NOVA2026", membros: [{ id: usuario.id, nome: usuario.nome!, papel: "organizador", entrouEm: "2026-12-03T12:00:00Z", voce: true }] };
+      const destino = corpo.destinos?.length ? cidades[corpo.destinos[0].lugarId]!.nome : (corpo.destino ?? "A definir");
+      const v = { id: `v${viagens.length + 1}`, ...corpo, destino, codigo: "NOVA2026", membros: [{ id: usuario.id, nome: usuario.nome!, papel: "organizador", entrouEm: "2026-12-03T12:00:00Z", voce: true }] };
       viagens.push(v);
       return json(201, detalhe(v));
     }
@@ -160,12 +181,17 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByRole("heading", { name: "Bora planejar a próxima?" })).toBeVisible();
     await page.getByRole("link", { name: "Criar viagem" }).click();
     await page.getByLabel("Nome da viagem").fill("Réveillon da turma");
-    await page.getByLabel("Destino").fill("Trancoso, BA");
-    await page.getByLabel("Ida").fill("2027-01-03");
+    // Destino pelo campo inteligente: o Brasil já vem escolhido, depois o estado e a cidade.
+    await page.getByRole("combobox", { name: "Estado" }).fill("Bah");
+    await page.getByRole("option", { name: /Bahia/ }).click();
+    await page.getByRole("combobox", { name: "Cidade" }).fill("tran");
+    await page.getByRole("option", { name: /Trancoso/ }).click();
+    await expect(page.getByRole("list", { name: "Destinos escolhidos" }).getByText("Trancoso, BA")).toBeVisible();
+    await page.getByLabel("Ida", { exact: true }).fill("2027-01-03");
     await page.getByLabel("Volta").fill("2026-12-29");
     await page.getByRole("button", { name: "Criar viagem" }).click();
     await expect(page.getByText("A volta precisa ser no mesmo dia da ida ou depois.")).toBeVisible();
-    await page.getByLabel("Ida").fill("2026-12-29");
+    await page.getByLabel("Ida", { exact: true }).fill("2026-12-29");
     await page.getByLabel("Volta").fill("2027-01-03");
     await page.getByRole("button", { name: "Criar viagem" }).click();
 
@@ -174,6 +200,8 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("link", { name: "Ir para a viagem" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Réveillon da turma" })).toBeVisible();
     await expect(page.getByText("Organiza a viagem")).toBeVisible();
+    await expect(page.getByText("Trancoso, BA")).toBeVisible();
+    await expect(page.getByText("Falta definir acomodação e locomoção.")).toBeVisible();
 
     // A sessão fica salva: recarregar continua logado.
     await page.reload();
@@ -232,8 +260,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
     await page.goto("/viagens/nova");
     await page.getByLabel("Nome da viagem").fill("Carnaval 2027");
-    await page.getByLabel("Destino").fill("Ilhabela, SP");
-    await page.getByLabel("Ida").fill("2027-02-06");
+    await page.getByLabel("Ida", { exact: true }).fill("2027-02-06");
     await page.getByLabel("Volta").fill("2027-02-10");
     await page.getByRole("button", { name: "Criar viagem" }).click();
     await page.getByRole("link", { name: "Ir para a viagem" }).click();
@@ -867,11 +894,10 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("link", { name: "Criar nova viagem" }).click();
     await expect(page).toHaveURL(/\/viagens\/nova\?passe=viagem/);
     await page.getByLabel("Nome da viagem").fill("Réveillon");
-    await page.getByLabel("Destino").fill("Paraty, RJ");
-    await page.getByLabel("Ida").fill("2027-12-29");
+    await page.getByLabel("Ida", { exact: true }).fill("2027-12-29");
     await page.getByLabel("Volta").fill("2028-01-02");
     await page.getByRole("button", { name: "Criar e ir para o pagamento" }).click();
-    expect(criada).toEqual({ nome: "Réveillon", destino: "Paraty, RJ", dataIda: "2027-12-29", dataVolta: "2028-01-02", paraPasse: true });
+    expect(criada).toEqual({ nome: "Réveillon", dataIda: "2027-12-29", dataVolta: "2028-01-02", paraPasse: true });
 
     // Cai direto no pagamento, já com o Passe Viagem escolhido e o aviso do convite fechado.
     await expect(page).toHaveURL(/\/viagens\/v-nova\/plano\?passe=viagem/);
@@ -906,6 +932,111 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.goto("/viagens/v-carnaval/plano");
     await expect(page.getByText("A compra dos planos abre em breve")).toBeVisible();
     await expect(page.getByRole("link", { name: /Ou assine/ })).toHaveCount(0);
+  });
+
+  test("2.1: cadastra a casa alugada parcelada, marca a parcela e define a locomoção com voo", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    const ana = { usuarioId: "u-ana", nome: "Ana", voce: true };
+    let acomodacao: Record<string, unknown> | null = null;
+    const pagas = new Set<number>();
+    let locomocao: { modo: string | null; meios: string[] } = { modo: null, meios: [] };
+    const trechos: Record<string, unknown>[] = [];
+    const estadoAcomodacao = () => {
+      const a = acomodacao as { aluguelValor: number; aluguelParcelas: number } | null;
+      return {
+        semAcomodacao: false,
+        podeEditar: true,
+        acomodacoes: a
+          ? [
+              {
+                ...a,
+                id: "a1",
+                endereco: "Rua das Flores, 20 - Itaguá, Ubatuba - SP, Brasil",
+                lugarId: "casa",
+                lat: null,
+                lng: null,
+                mapa: "https://www.google.com/maps/search/?api=1&query=Rua",
+                reservas: null,
+                aluguel: {
+                  valor: a.aluguelValor,
+                  parcelas: a.aluguelParcelas,
+                  pessoas: [{ ...ana, cota: a.aluguelValor, quitado: pagas.size === a.aluguelParcelas, parcelas: Array.from({ length: a.aluguelParcelas }, (_, i) => ({ numero: i + 1, valor: a.aluguelValor / a.aluguelParcelas, paga: pagas.has(i + 1) })) }],
+                },
+              },
+            ]
+          : [],
+      };
+    };
+    const estadoLocomocao = () => ({ ...locomocao, carros: locomocao.modo === null || locomocao.meios.includes("carro"), podeEditar: true, trechos });
+    await page.route(`${API}/**`, async (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      const json = (status: number, dados?: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fallback();
+      if (chave === "GET /viagens/v1/acomodacoes") return json(200, estadoAcomodacao());
+      if (chave === "POST /viagens/v1/acomodacoes") {
+        expect(corpo).toEqual({ tipo: "casa_alugada", nome: "Casa da praia", lugarId: "casa", sessao: expect.any(String), complemento: null, link: "https://www.airbnb.com.br/rooms/1", aluguelValor: 300000, aluguelParcelas: 3 });
+        acomodacao = corpo;
+        return json(201, estadoAcomodacao());
+      }
+      if (chave === "POST /viagens/v1/acomodacoes/a1/pagamentos") {
+        expect(corpo).toEqual({ usuarioId: "u-ana", parcela: 1, paga: true });
+        pagas.add(1);
+        return json(200, estadoAcomodacao());
+      }
+      if (chave === "GET /viagens/v1/locomocao") return json(200, estadoLocomocao());
+      if (chave === "PUT /viagens/v1/locomocao") {
+        locomocao = corpo;
+        return json(200, estadoLocomocao());
+      }
+      if (chave === "POST /viagens/v1/trechos") {
+        trechos.push({ ...corpo, id: "t1" });
+        return json(201, estadoLocomocao());
+      }
+      return rota.fallback();
+    });
+
+    await page.goto("/viagens/nova");
+    await page.getByLabel("Nome da viagem").fill("Feriado");
+    await page.getByLabel("Ida", { exact: true }).fill("2027-04-18");
+    await page.getByLabel("Volta").fill("2027-04-21");
+    await page.getByRole("button", { name: "Criar viagem" }).click();
+    await page.getByRole("link", { name: "Ir para a viagem" }).click();
+    await expect(page.getByText("Falta definir destinos, acomodação e locomoção.")).toBeVisible();
+
+    await page.getByRole("link", { name: /^Acomodação/ }).first().click();
+    await page.getByRole("link", { name: "Adicionar acomodação" }).click();
+    await page.getByRole("radio", { name: "Casa alugada" }).check({ force: true });
+    await page.getByLabel("Nome do lugar").fill("Casa da praia");
+    await page.getByRole("combobox", { name: "Endereço" }).fill("Rua das");
+    await page.getByRole("option", { name: /Rua das Flores/ }).click();
+    await page.getByLabel("Link (opcional)").fill("https://www.airbnb.com.br/rooms/1");
+    await page.getByLabel("Valor total do aluguel (R$)").fill("300000");
+    await page.getByRole("radio", { name: "Parcelado" }).check({ force: true });
+    await page.getByLabel("Em quantas parcelas").fill("3");
+    await page.getByRole("button", { name: "Salvar" }).click();
+
+    await expect(page.getByRole("heading", { name: "Casa da praia" })).toBeVisible();
+    await expect(page.getByText("Aluguel de R$ 3.000,00 em 3 parcelas")).toBeVisible();
+    await page.getByRole("button", { name: "Minha: parcela 1 não paga" }).click();
+    await expect(page.getByRole("button", { name: "Minha: parcela 1 paga" })).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/viagens/v1/locomocao");
+    await page.getByRole("checkbox", { name: /Avião/ }).check({ force: true });
+    await page.getByRole("checkbox", { name: /Carro/ }).check({ force: true });
+    await page.getByRole("button", { name: "Salvar" }).click();
+    expect(locomocao).toEqual({ modo: "definida", meios: ["aviao", "carro"] });
+    await expect(page.getByText("Falta o dia e o horário da saída.")).toBeVisible();
+    await page.getByRole("link", { name: "Adicionar voo" }).click();
+    await page.getByLabel("Descrição (opcional)").fill("Ida");
+    await page.getByRole("group", { name: "Saída" }).getByLabel("Dia").fill("2027-04-18");
+    await page.getByRole("group", { name: "Saída" }).getByLabel("Horário").fill("08:00");
+    await page.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Ida")).toBeVisible();
+    expect(trechos[0]).toMatchObject({ tipo: "aviao", descricao: "Ida", saidaData: "2027-04-18", saidaHora: "08:00", chegadaData: null, link: null });
+    await expect(page.getByRole("link", { name: /Carros/ })).toBeVisible();
   });
 
   test("perfil: muda o nome e sai da conta", async ({ page }) => {

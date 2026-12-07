@@ -36,6 +36,8 @@ import { Route as AdminViagensIndexRouteImport } from './routes/admin/viagens/in
 import { Route as AdminViagensIdRouteImport } from './routes/admin/viagens/$id'
 import { Route as ViagensIdIndexRouteImport } from './routes/viagens/$id/index'
 import { Route as ViagensIdAcertoRouteImport } from './routes/viagens/$id/acerto'
+import { Route as ViagensIdAcomodacaoRouteImport } from './routes/viagens/$id/acomodacao'
+import { Route as ViagensIdAcomodacaoEditarRouteImport } from './routes/viagens/$id/acomodacao-editar'
 import { Route as ViagensIdCarroRouteImport } from './routes/viagens/$id/carro'
 import { Route as ViagensIdCarrosRouteImport } from './routes/viagens/$id/carros'
 import { Route as ViagensIdComprasRouteImport } from './routes/viagens/$id/compras'
@@ -54,6 +56,7 @@ import { Route as ViagensIdGruposRouteImport } from './routes/viagens/$id/grupos
 import { Route as ViagensIdInfoRouteImport } from './routes/viagens/$id/info'
 import { Route as ViagensIdItemRouteImport } from './routes/viagens/$id/item'
 import { Route as ViagensIdLerNotaRouteImport } from './routes/viagens/$id/ler-nota'
+import { Route as ViagensIdLocomocaoRouteImport } from './routes/viagens/$id/locomocao'
 import { Route as ViagensIdNotaRouteImport } from './routes/viagens/$id/nota'
 import { Route as ViagensIdNotificacoesRouteImport } from './routes/viagens/$id/notificacoes'
 import { Route as ViagensIdPlanoRouteImport } from './routes/viagens/$id/plano'
@@ -61,6 +64,7 @@ import { Route as ViagensIdPremiacaoRouteImport } from './routes/viagens/$id/pre
 import { Route as ViagensIdProgramaRouteImport } from './routes/viagens/$id/programa'
 import { Route as ViagensIdRoteiroRouteImport } from './routes/viagens/$id/roteiro'
 import { Route as ViagensIdTransporteRouteImport } from './routes/viagens/$id/transporte'
+import { Route as ViagensIdTrechoRouteImport } from './routes/viagens/$id/trecho'
 import { Route as ViagensIdDesafiosIndexRouteImport } from './routes/viagens/$id/desafios/index'
 import { Route as ViagensIdDesafiosDesafioIdRouteImport } from './routes/viagens/$id/desafios/$desafioId'
 import { Route as ViagensIdPessoaUsuarioIdRouteImport } from './routes/viagens/$id/pessoa/$usuarioId'
@@ -200,6 +204,17 @@ const ViagensIdAcertoRoute = ViagensIdAcertoRouteImport.update({
   path: '/viagens/$id/acerto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdAcomodacaoRoute = ViagensIdAcomodacaoRouteImport.update({
+  id: '/viagens/$id/acomodacao',
+  path: '/viagens/$id/acomodacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdAcomodacaoEditarRoute =
+  ViagensIdAcomodacaoEditarRouteImport.update({
+    id: '/viagens/$id/acomodacao-editar',
+    path: '/viagens/$id/acomodacao-editar',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ViagensIdCarroRoute = ViagensIdCarroRouteImport.update({
   id: '/viagens/$id/carro',
   path: '/viagens/$id/carro',
@@ -290,6 +305,11 @@ const ViagensIdLerNotaRoute = ViagensIdLerNotaRouteImport.update({
   path: '/viagens/$id/ler-nota',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdLocomocaoRoute = ViagensIdLocomocaoRouteImport.update({
+  id: '/viagens/$id/locomocao',
+  path: '/viagens/$id/locomocao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ViagensIdNotaRoute = ViagensIdNotaRouteImport.update({
   id: '/viagens/$id/nota',
   path: '/viagens/$id/nota',
@@ -323,6 +343,11 @@ const ViagensIdRoteiroRoute = ViagensIdRoteiroRouteImport.update({
 const ViagensIdTransporteRoute = ViagensIdTransporteRouteImport.update({
   id: '/viagens/$id/transporte',
   path: '/viagens/$id/transporte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdTrechoRoute = ViagensIdTrechoRouteImport.update({
+  id: '/viagens/$id/trecho',
+  path: '/viagens/$id/trecho',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ViagensIdDesafiosIndexRoute = ViagensIdDesafiosIndexRouteImport.update({
@@ -369,6 +394,8 @@ export interface FileRoutesByFullPath {
   '/viagens/': typeof ViagensIndexRoute
   '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
+  '/viagens/$id/acomodacao': typeof ViagensIdAcomodacaoRoute
+  '/viagens/$id/acomodacao-editar': typeof ViagensIdAcomodacaoEditarRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
   '/viagens/$id/compras': typeof ViagensIdComprasRoute
@@ -387,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/info': typeof ViagensIdInfoRoute
   '/viagens/$id/item': typeof ViagensIdItemRoute
   '/viagens/$id/ler-nota': typeof ViagensIdLerNotaRoute
+  '/viagens/$id/locomocao': typeof ViagensIdLocomocaoRoute
   '/viagens/$id/nota': typeof ViagensIdNotaRoute
   '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
   '/viagens/$id/plano': typeof ViagensIdPlanoRoute
@@ -394,6 +422,7 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
+  '/viagens/$id/trecho': typeof ViagensIdTrechoRoute
   '/admin/viagens/': typeof AdminViagensIndexRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
   '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
@@ -425,6 +454,8 @@ export interface FileRoutesByTo {
   '/viagens': typeof ViagensIndexRoute
   '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
+  '/viagens/$id/acomodacao': typeof ViagensIdAcomodacaoRoute
+  '/viagens/$id/acomodacao-editar': typeof ViagensIdAcomodacaoEditarRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
   '/viagens/$id/compras': typeof ViagensIdComprasRoute
@@ -443,6 +474,7 @@ export interface FileRoutesByTo {
   '/viagens/$id/info': typeof ViagensIdInfoRoute
   '/viagens/$id/item': typeof ViagensIdItemRoute
   '/viagens/$id/ler-nota': typeof ViagensIdLerNotaRoute
+  '/viagens/$id/locomocao': typeof ViagensIdLocomocaoRoute
   '/viagens/$id/nota': typeof ViagensIdNotaRoute
   '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
   '/viagens/$id/plano': typeof ViagensIdPlanoRoute
@@ -450,6 +482,7 @@ export interface FileRoutesByTo {
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
+  '/viagens/$id/trecho': typeof ViagensIdTrechoRoute
   '/admin/viagens': typeof AdminViagensIndexRoute
   '/viagens/$id': typeof ViagensIdIndexRoute
   '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
@@ -483,6 +516,8 @@ export interface FileRoutesById {
   '/viagens/': typeof ViagensIndexRoute
   '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
+  '/viagens/$id/acomodacao': typeof ViagensIdAcomodacaoRoute
+  '/viagens/$id/acomodacao-editar': typeof ViagensIdAcomodacaoEditarRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
   '/viagens/$id/compras': typeof ViagensIdComprasRoute
@@ -501,6 +536,7 @@ export interface FileRoutesById {
   '/viagens/$id/info': typeof ViagensIdInfoRoute
   '/viagens/$id/item': typeof ViagensIdItemRoute
   '/viagens/$id/ler-nota': typeof ViagensIdLerNotaRoute
+  '/viagens/$id/locomocao': typeof ViagensIdLocomocaoRoute
   '/viagens/$id/nota': typeof ViagensIdNotaRoute
   '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
   '/viagens/$id/plano': typeof ViagensIdPlanoRoute
@@ -508,6 +544,7 @@ export interface FileRoutesById {
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
+  '/viagens/$id/trecho': typeof ViagensIdTrechoRoute
   '/admin/viagens/': typeof AdminViagensIndexRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
   '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
@@ -542,6 +579,8 @@ export interface FileRouteTypes {
     | '/viagens/'
     | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
+    | '/viagens/$id/acomodacao'
+    | '/viagens/$id/acomodacao-editar'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
     | '/viagens/$id/compras'
@@ -560,6 +599,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/info'
     | '/viagens/$id/item'
     | '/viagens/$id/ler-nota'
+    | '/viagens/$id/locomocao'
     | '/viagens/$id/nota'
     | '/viagens/$id/notificacoes'
     | '/viagens/$id/plano'
@@ -567,6 +607,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
+    | '/viagens/$id/trecho'
     | '/admin/viagens/'
     | '/viagens/$id/'
     | '/viagens/$id/desafios/$desafioId'
@@ -598,6 +639,8 @@ export interface FileRouteTypes {
     | '/viagens'
     | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
+    | '/viagens/$id/acomodacao'
+    | '/viagens/$id/acomodacao-editar'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
     | '/viagens/$id/compras'
@@ -616,6 +659,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/info'
     | '/viagens/$id/item'
     | '/viagens/$id/ler-nota'
+    | '/viagens/$id/locomocao'
     | '/viagens/$id/nota'
     | '/viagens/$id/notificacoes'
     | '/viagens/$id/plano'
@@ -623,6 +667,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
+    | '/viagens/$id/trecho'
     | '/admin/viagens'
     | '/viagens/$id'
     | '/viagens/$id/desafios/$desafioId'
@@ -655,6 +700,8 @@ export interface FileRouteTypes {
     | '/viagens/'
     | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
+    | '/viagens/$id/acomodacao'
+    | '/viagens/$id/acomodacao-editar'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
     | '/viagens/$id/compras'
@@ -673,6 +720,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/info'
     | '/viagens/$id/item'
     | '/viagens/$id/ler-nota'
+    | '/viagens/$id/locomocao'
     | '/viagens/$id/nota'
     | '/viagens/$id/notificacoes'
     | '/viagens/$id/plano'
@@ -680,6 +728,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
+    | '/viagens/$id/trecho'
     | '/admin/viagens/'
     | '/viagens/$id/'
     | '/viagens/$id/desafios/$desafioId'
@@ -709,6 +758,8 @@ export interface RootRouteChildren {
   ViagensNovaRoute: typeof ViagensNovaRoute
   ViagensIndexRoute: typeof ViagensIndexRoute
   ViagensIdAcertoRoute: typeof ViagensIdAcertoRoute
+  ViagensIdAcomodacaoRoute: typeof ViagensIdAcomodacaoRoute
+  ViagensIdAcomodacaoEditarRoute: typeof ViagensIdAcomodacaoEditarRoute
   ViagensIdCarroRoute: typeof ViagensIdCarroRoute
   ViagensIdCarrosRoute: typeof ViagensIdCarrosRoute
   ViagensIdComprasRoute: typeof ViagensIdComprasRoute
@@ -727,6 +778,7 @@ export interface RootRouteChildren {
   ViagensIdInfoRoute: typeof ViagensIdInfoRoute
   ViagensIdItemRoute: typeof ViagensIdItemRoute
   ViagensIdLerNotaRoute: typeof ViagensIdLerNotaRoute
+  ViagensIdLocomocaoRoute: typeof ViagensIdLocomocaoRoute
   ViagensIdNotaRoute: typeof ViagensIdNotaRoute
   ViagensIdNotificacoesRoute: typeof ViagensIdNotificacoesRoute
   ViagensIdPlanoRoute: typeof ViagensIdPlanoRoute
@@ -734,6 +786,7 @@ export interface RootRouteChildren {
   ViagensIdProgramaRoute: typeof ViagensIdProgramaRoute
   ViagensIdRoteiroRoute: typeof ViagensIdRoteiroRoute
   ViagensIdTransporteRoute: typeof ViagensIdTransporteRoute
+  ViagensIdTrechoRoute: typeof ViagensIdTrechoRoute
   ViagensIdIndexRoute: typeof ViagensIdIndexRoute
   ViagensIdDesafiosDesafioIdRoute: typeof ViagensIdDesafiosDesafioIdRoute
   ViagensIdPessoaUsuarioIdRoute: typeof ViagensIdPessoaUsuarioIdRoute
@@ -931,6 +984,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdAcertoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/acomodacao': {
+      id: '/viagens/$id/acomodacao'
+      path: '/viagens/$id/acomodacao'
+      fullPath: '/viagens/$id/acomodacao'
+      preLoaderRoute: typeof ViagensIdAcomodacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/acomodacao-editar': {
+      id: '/viagens/$id/acomodacao-editar'
+      path: '/viagens/$id/acomodacao-editar'
+      fullPath: '/viagens/$id/acomodacao-editar'
+      preLoaderRoute: typeof ViagensIdAcomodacaoEditarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/carro': {
       id: '/viagens/$id/carro'
       path: '/viagens/$id/carro'
@@ -1057,6 +1124,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdLerNotaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/locomocao': {
+      id: '/viagens/$id/locomocao'
+      path: '/viagens/$id/locomocao'
+      fullPath: '/viagens/$id/locomocao'
+      preLoaderRoute: typeof ViagensIdLocomocaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/nota': {
       id: '/viagens/$id/nota'
       path: '/viagens/$id/nota'
@@ -1104,6 +1178,13 @@ declare module '@tanstack/react-router' {
       path: '/viagens/$id/transporte'
       fullPath: '/viagens/$id/transporte'
       preLoaderRoute: typeof ViagensIdTransporteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/trecho': {
+      id: '/viagens/$id/trecho'
+      path: '/viagens/$id/trecho'
+      fullPath: '/viagens/$id/trecho'
+      preLoaderRoute: typeof ViagensIdTrechoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/viagens/$id/desafios/': {
@@ -1170,6 +1251,8 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensNovaRoute: ViagensNovaRoute,
   ViagensIndexRoute: ViagensIndexRoute,
   ViagensIdAcertoRoute: ViagensIdAcertoRoute,
+  ViagensIdAcomodacaoRoute: ViagensIdAcomodacaoRoute,
+  ViagensIdAcomodacaoEditarRoute: ViagensIdAcomodacaoEditarRoute,
   ViagensIdCarroRoute: ViagensIdCarroRoute,
   ViagensIdCarrosRoute: ViagensIdCarrosRoute,
   ViagensIdComprasRoute: ViagensIdComprasRoute,
@@ -1188,6 +1271,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdInfoRoute: ViagensIdInfoRoute,
   ViagensIdItemRoute: ViagensIdItemRoute,
   ViagensIdLerNotaRoute: ViagensIdLerNotaRoute,
+  ViagensIdLocomocaoRoute: ViagensIdLocomocaoRoute,
   ViagensIdNotaRoute: ViagensIdNotaRoute,
   ViagensIdNotificacoesRoute: ViagensIdNotificacoesRoute,
   ViagensIdPlanoRoute: ViagensIdPlanoRoute,
@@ -1195,6 +1279,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdProgramaRoute: ViagensIdProgramaRoute,
   ViagensIdRoteiroRoute: ViagensIdRoteiroRoute,
   ViagensIdTransporteRoute: ViagensIdTransporteRoute,
+  ViagensIdTrechoRoute: ViagensIdTrechoRoute,
   ViagensIdIndexRoute: ViagensIdIndexRoute,
   ViagensIdDesafiosDesafioIdRoute: ViagensIdDesafiosDesafioIdRoute,
   ViagensIdPessoaUsuarioIdRoute: ViagensIdPessoaUsuarioIdRoute,

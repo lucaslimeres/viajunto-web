@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, NovaViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -96,7 +96,7 @@ export const api = {
   viagens: () => request<ViagemResumo[]>("/viagens"),
   viagem: (id: string) => request<Viagem>(`/viagens/${encodeURIComponent(id)}`),
   criarViagem: (dados: NovaViagem) => request<Viagem>("/viagens", { method: "POST", body: dados }),
-  editarViagem: (id: string, dados: Partial<DadosViagem>) => request<Viagem>(`/viagens/${encodeURIComponent(id)}`, { method: "PATCH", body: dados }),
+  editarViagem: (id: string, dados: EdicaoViagem) => request<Viagem>(`/viagens/${encodeURIComponent(id)}`, { method: "PATCH", body: dados }),
   excluirViagem: (id: string) => request<null>(`/viagens/${encodeURIComponent(id)}`, { method: "DELETE" }),
   removerMembro: (viagemId: string, usuarioId: string) =>
     request<null>(`/viagens/${encodeURIComponent(viagemId)}/membros/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
@@ -201,6 +201,31 @@ export const api = {
   planoDaViagem: (viagemId: string) => request<PlanoViagem>(`${v(viagemId)}/plano`),
   comprarPasse: (viagemId: string, dados: { passe: Passe; metodo: "pix" | "cartao"; cartaoId?: string }) => request<CompraPasse>(`${v(viagemId)}/passes`, { method: "POST", body: dados }),
   compraPasse: (viagemId: string, compraId: string) => request<CompraPasse>(`${v(viagemId)}/passes/${encodeURIComponent(compraId)}`),
+
+  // 2.1: destinos (busca de lugares), acomodação e locomoção.
+  paises: () => request<Pais[]>("/lugares/paises"),
+  sugestoesDeLugar: (p: { tipo: TipoBuscaLugar; q: string; pais?: string; estado?: string; sessao?: string }) => {
+    const q = new URLSearchParams({ tipo: p.tipo, q: p.q });
+    if (p.pais) q.set("pais", p.pais);
+    if (p.estado) q.set("estado", p.estado);
+    if (p.sessao) q.set("sessao", p.sessao);
+    return request<SugestaoLugar[]>(`/lugares/sugestoes?${q}`);
+  },
+  acomodacoes: (viagemId: string) => request<Acomodacoes>(`${v(viagemId)}/acomodacoes`),
+  criarAcomodacao: (viagemId: string, dados: DadosAcomodacao) => request<Acomodacoes>(`${v(viagemId)}/acomodacoes`, { method: "POST", body: dados }),
+  editarAcomodacao: (viagemId: string, acomodacaoId: string, dados: Partial<DadosAcomodacao>) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}`, { method: "PATCH", body: dados }),
+  excluirAcomodacao: (viagemId: string, acomodacaoId: string) => request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}`, { method: "DELETE" }),
+  semAcomodacao: (viagemId: string, semAcomodacao: boolean) => request<Acomodacoes>(`${v(viagemId)}/acomodacoes/necessidade`, { method: "PUT", body: { semAcomodacao } }),
+  marcarReserva: (viagemId: string, acomodacaoId: string, reservou: boolean) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/reserva`, { method: "POST", body: { reservou } }),
+  marcarParcela: (viagemId: string, acomodacaoId: string, dados: { usuarioId: string; parcela: number; paga: boolean }) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/pagamentos`, { method: "POST", body: dados }),
+  locomocao: (viagemId: string) => request<Locomocao>(`${v(viagemId)}/locomocao`),
+  definirLocomocao: (viagemId: string, dados: { modo: ModoLocomocao; meios: MeioLocomocao[] }) => request<Locomocao>(`${v(viagemId)}/locomocao`, { method: "PUT", body: dados }),
+  criarTrecho: (viagemId: string, dados: DadosTrecho) => request<Locomocao>(`${v(viagemId)}/trechos`, { method: "POST", body: dados }),
+  editarTrecho: (viagemId: string, trechoId: string, dados: DadosTrecho) => request<Locomocao>(`${v(viagemId)}/trechos/${encodeURIComponent(trechoId)}`, { method: "PATCH", body: dados }),
+  excluirTrecho: (viagemId: string, trechoId: string) => request<Locomocao>(`${v(viagemId)}/trechos/${encodeURIComponent(trechoId)}`, { method: "DELETE" }),
 
   // Painel administrativo (/admin): só para administradores.
   adminPainel: () => request<PainelAdmin>("/admin/painel"),

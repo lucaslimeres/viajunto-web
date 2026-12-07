@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -26,6 +26,10 @@ export const chaves = {
   cobranca: ["cobranca"] as const,
   plano: (id: string) => ["viagens", id, "plano"] as const,
   compra: (id: string, compraId: string) => ["viagens", id, "passes", compraId] as const,
+  paises: ["paises"] as const,
+  lugares: (p: object) => ["lugares", p] as const,
+  acomodacoes: (id: string) => ["viagens", id, "acomodacoes"] as const,
+  locomocao: (id: string) => ["viagens", id, "locomocao"] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -58,7 +62,7 @@ export function useEditarViagem(id: string) {
   const invalidar = useInvalidarViagens();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (dados: Partial<DadosViagem>) => api.editarViagem(id, dados),
+    mutationFn: (dados: EdicaoViagem) => api.editarViagem(id, dados),
     onSuccess: (v) => {
       qc.setQueryData(chaves.viagem(id), v);
       void invalidar();
@@ -495,3 +499,61 @@ function useMudarAdministradores<T, R>(fn: (dado: T) => Promise<R>) {
 }
 export const useAdicionarAdministrador = () => useMudarAdministradores((email: string) => api.adicionarAdministrador(email));
 export const useTirarAdministrador = () => useMudarAdministradores((usuarioId: string) => api.tirarAdministrador(usuarioId));
+
+// --- 2.1: destinos, acomodação e locomoção ---
+
+/** A lista de países não muda: busca uma vez por sessão. */
+export const usePaises = () => useQuery({ queryKey: chaves.paises, queryFn: api.paises, staleTime: Infinity });
+
+/** Sugestões do campo inteligente. Quem chama espera a pessoa parar de digitar. */
+export const useSugestoesDeLugar = (p: { tipo: TipoBuscaLugar; q: string; pais?: string; estado?: string; sessao?: string }) =>
+  useQuery({
+    queryKey: chaves.lugares({ tipo: p.tipo, q: p.q, pais: p.pais, estado: p.estado }),
+    queryFn: () => api.sugestoesDeLugar(p),
+    enabled: p.q.trim().length >= 2 && (p.tipo === "endereco" || !!p.pais),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+
+export const useAcomodacoes = (viagemId: string) => useQuery({ queryKey: chaves.acomodacoes(viagemId), queryFn: () => api.acomodacoes(viagemId) });
+
+/** Toda mudança na acomodação devolve a lista nova, e a viagem (pendências) é buscada de novo. */
+function useMudarAcomodacoes<T>(viagemId: string, fn: (dados: T) => Promise<Acomodacoes>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (a) => {
+      qc.setQueryData(chaves.acomodacoes(viagemId), a);
+      void qc.invalidateQueries({ queryKey: chaves.viagem(viagemId), exact: true });
+    },
+  });
+}
+
+export const useSalvarAcomodacao = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, dados }: { acomodacaoId?: string; dados: DadosAcomodacao }) =>
+    acomodacaoId ? api.editarAcomodacao(viagemId, acomodacaoId, dados) : api.criarAcomodacao(viagemId, dados),
+  );
+export const useExcluirAcomodacao = (viagemId: string) => useMudarAcomodacoes(viagemId, (acomodacaoId: string) => api.excluirAcomodacao(viagemId, acomodacaoId));
+export const useSemAcomodacao = (viagemId: string) => useMudarAcomodacoes(viagemId, (sem: boolean) => api.semAcomodacao(viagemId, sem));
+export const useMarcarReserva = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, reservou }: { acomodacaoId: string; reservou: boolean }) => api.marcarReserva(viagemId, acomodacaoId, reservou));
+export const useMarcarParcela = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, ...dados }: { acomodacaoId: string; usuarioId: string; parcela: number; paga: boolean }) => api.marcarParcela(viagemId, acomodacaoId, dados));
+
+export const useLocomocao = (viagemId: string) => useQuery({ queryKey: chaves.locomocao(viagemId), queryFn: () => api.locomocao(viagemId) });
+
+function useMudarLocomocao<T>(viagemId: string, fn: (dados: T) => Promise<Locomocao>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (l) => {
+      qc.setQueryData(chaves.locomocao(viagemId), l);
+      void qc.invalidateQueries({ queryKey: chaves.viagem(viagemId), exact: true });
+    },
+  });
+}
+
+export const useDefinirLocomocao = (viagemId: string) => useMudarLocomocao(viagemId, (dados: { modo: ModoLocomocao; meios: MeioLocomocao[] }) => api.definirLocomocao(viagemId, dados));
+export const useSalvarTrecho = (viagemId: string) =>
+  useMudarLocomocao(viagemId, ({ trechoId, dados }: { trechoId?: string; dados: DadosTrecho }) => (trechoId ? api.editarTrecho(viagemId, trechoId, dados) : api.criarTrecho(viagemId, dados)));
+export const useExcluirTrecho = (viagemId: string) => useMudarLocomocao(viagemId, (trechoId: string) => api.excluirTrecho(viagemId, trechoId));
