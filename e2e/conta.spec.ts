@@ -1034,7 +1034,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("group", { name: "Saída" }).getByLabel("Dia").fill("2027-04-18");
     await page.getByRole("group", { name: "Saída" }).getByLabel("Horário").fill("08:00");
     await page.getByRole("button", { name: "Salvar" }).click();
-    await expect(page.getByText("Ida")).toBeVisible();
+    await expect(page.getByText("Ida", { exact: true })).toBeVisible();
     expect(trechos[0]).toMatchObject({ tipo: "aviao", descricao: "Ida", saidaData: "2027-04-18", saidaHora: "08:00", chegadaData: null, link: null });
     await expect(page.getByRole("link", { name: /Carros/ })).toBeVisible();
   });

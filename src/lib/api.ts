@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -242,6 +242,9 @@ export const api = {
   adminCortesia: (id: string, dados: { passe: Passe; motivo: string }) => request<DetalheViagemAdmin>(`/admin/viagens/${encodeURIComponent(id)}/cortesia`, { method: "POST", body: dados }),
   administradores: () => request<{ administradores: Administrador[] }>("/admin/administradores"),
   adicionarAdministrador: (email: string) => request<{ id: string; nome: string | null; email: string }>("/admin/administradores", { method: "POST", body: { email } }),
+  integracoes: () => request<{ integracoes: Integracao[] }>("/admin/integracoes"),
+  salvarIntegracao: (servico: ServicoIntegracao, opcoes: { id: string; ativa: boolean }[]) =>
+    request<Integracao>(`/admin/integracoes/${encodeURIComponent(servico)}`, { method: "PUT", body: { opcoes } }),
   tirarAdministrador: (usuarioId: string) => request<null>(`/admin/administradores/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
 };
 
