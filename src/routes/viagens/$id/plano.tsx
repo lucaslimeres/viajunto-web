@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Copy, CreditCard, PartyPopper, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,8 @@ import type { Catalogo, CompraPasse, Passe, PlanoViagem } from "@/lib/tipos";
 
 /** O plano da viagem (2.0): o uso, os Passes e a compra no Pix ou no cartão. Qualquer membro compra. Igual ao app. */
 export const Route = createFileRoute("/viagens/$id/plano")({
+  // Vindo de "Planos e pagamento", já chega com o Passe escolhido.
+  validateSearch: z.object({ passe: z.enum(["viagem", "galera"]).optional().catch(undefined) }),
   component: () => (
     <AreaLogada>
       <TelaPlano />
@@ -30,18 +33,19 @@ const METODOS = [
 
 function TelaPlano() {
   const { id } = Route.useParams();
+  const { passe } = Route.useSearch();
   const plano = usePlanoDaViagem(id);
   const catalogo = usePlanos();
   const erro = plano.error ?? catalogo.error;
   return (
     <Pagina>
       <Voltar to="/viagens/$id" params={{ id }} rotulo="Viagem" />
-      {erro ? <Aviso>{mensagemErro(erro)}</Aviso> : !plano.data || !catalogo.data ? <Carregando /> : <Conteudo viagemId={id} plano={plano.data} catalogo={catalogo.data} />}
+      {erro ? <Aviso>{mensagemErro(erro)}</Aviso> : !plano.data || !catalogo.data ? <Carregando /> : <Conteudo viagemId={id} plano={plano.data} catalogo={catalogo.data} passe={passe} />}
     </Pagina>
   );
 }
 
-function Conteudo({ viagemId, plano, catalogo }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo }) {
+function Conteudo({ viagemId, plano, catalogo, passe }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo; passe?: Passe }) {
   const [compraId, setCompraId] = useState<string | null>(plano.compraAguardando?.id ?? null);
   const compra = useCompraPasse(viagemId, compraId, CONFERIR_PIX_MS);
   const atual = compra.data ?? (plano.compraAguardando?.id === compraId ? plano.compraAguardando : null);
@@ -66,16 +70,16 @@ function Conteudo({ viagemId, plano, catalogo }: { viagemId: string; plano: Plan
       ) : !catalogo.chavePublica ? (
         <p className="text-texto-2">A compra dos Passes abre em breve. Por enquanto, tudo segue no plano de agora.</p>
       ) : (
-        <Comprar viagemId={viagemId} plano={plano} catalogo={catalogo} aoComprar={(c) => setCompraId(c.id)} />
+        <Comprar viagemId={viagemId} plano={plano} catalogo={catalogo} inicial={passe} aoComprar={(c) => setCompraId(c.id)} />
       )}
     </div>
   );
 }
 
-function Comprar({ viagemId, plano, catalogo, aoComprar }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo; aoComprar: (c: CompraPasse) => void }) {
+function Comprar({ viagemId, plano, catalogo, inicial, aoComprar }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo; inicial?: Passe; aoComprar: (c: CompraPasse) => void }) {
   const cobranca = useCobranca();
   const comprar = useComprarPasse(viagemId);
-  const [passe, setPasse] = useState<Passe>(plano.opcoes[plano.opcoes.length - 1]!.passe);
+  const [passe, setPasse] = useState<Passe>(plano.opcoes.find((o) => o.passe === inicial)?.passe ?? plano.opcoes[plano.opcoes.length - 1]!.passe);
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
   const cartoes = cobranca.data?.cartoes ?? [];
   const [cartaoId, setCartaoId] = useState<string | null>(null);
