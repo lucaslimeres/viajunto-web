@@ -68,7 +68,7 @@ test("páginas das lojas: privacidade, termos, exclusão de conta e suporte", as
   ]) {
     await page.goto(caminho);
     await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
-    await expect(page.getByRole("link", { name: "contato@viajunto.com.br" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "contato@viajuntoapp.com.br" }).first()).toBeVisible();
     const larguras = await page.evaluate(() => ({ pagina: document.documentElement.scrollWidth, tela: window.innerWidth }));
     expect(larguras.pagina).toBeLessThanOrEqual(larguras.tela);
   }

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createServer } from "vite";
 
 const DIST = "dist";
-const SITE = (process.env.VITE_SITE_URL || "https://www.viajunto.com.br").replace(/\/$/, "");
+const SITE = (process.env.VITE_SITE_URL || "https://www.viajuntoapp.com.br").replace(/\/$/, "");
 const escapar = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const casca = await readFile(join(DIST, "index.html"), "utf8");

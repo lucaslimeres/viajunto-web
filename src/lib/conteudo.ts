@@ -37,7 +37,7 @@ export const PASSOS = [
 ];
 
 /** Contato público (suporte, privacidade e pedidos de exclusão). Também vai nas fichas das lojas. */
-export const EMAIL_CONTATO = "contato@viajunto.com.br";
+export const EMAIL_CONTATO = "contato@viajuntoapp.com.br";
 
 /** Data em que a política de privacidade e os termos passaram a valer. */
 export const VIGENCIA_DOCUMENTOS = "6 de dezembro de 2026";

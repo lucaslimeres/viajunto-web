@@ -12,7 +12,7 @@ import { periodo } from "@/lib/datas";
 import { useSessao } from "@/lib/sessao-contexto";
 
 /**
- * Link de convite (viajunto.com.br/c/CODIGO). É o mesmo link que o app abre: com o app
+ * Link de convite (viajuntoapp.com.br/c/CODIGO). É o mesmo link que o app abre: com o app
  * instalado no celular, abre lá; sem o app, a pessoa entra por aqui mesmo.
  */
 export const Route = createFileRoute("/c/$codigo")({
