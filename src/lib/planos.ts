@@ -1,3 +1,6 @@
+import { ApiError } from "./api";
+import type { LimitesPlano, PlanoViagem, SituacaoAssinatura } from "./tipos";
+
 // Plans and prices from the discovery (viajunto-contexto, docs/discovery.md → Monetização).
 // Static on purpose: when the API exists, prices may come from it.
 
@@ -52,3 +55,70 @@ export const PLANOS: Plano[] = [
     destaque: "noite",
   },
 ];
+
+// --- Regras de tela dos planos (2.0). Igual ao viajunto-mobile (src/lib/planos.ts). Mudou lá, mude aqui. ---
+// Preço, limite e plano de cada viagem vêm da API (`GET /planos` e `/viagens/:id/plano`).
+/** O erro de quem passou do limite do Gratuito: a tela oferece os planos. */
+export const passouDoLimite = (erro: unknown) => erro instanceof ApiError && erro.codigo === "limite_do_plano";
+
+/** Sem a Pagar.me configurada na API: a compra "abre em breve". */
+export const compraFechada = (erro: unknown) => erro instanceof ApiError && erro.codigo === "pagamento_indisponivel";
+
+export function mascararCpf(valor: string): string {
+  const d = valor.replace(/\D/g, "").slice(0, 11);
+  return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+}
+
+/** Dígitos verificadores do CPF (a API confere de novo). */
+export function cpfValido(valor: string): boolean {
+  const cpf = valor.replace(/\D/g, "");
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+  const dv = (n: number) => {
+    let soma = 0;
+    for (let i = 0; i < n; i++) soma += Number(cpf[i]) * (n + 1 - i);
+    const r = (soma * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return dv(9) === Number(cpf[9]) && dv(10) === Number(cpf[10]);
+}
+
+export function mascararCelular(valor: string): string {
+  const d = valor.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+export const celularValido = (valor: string) => /^\d{10,11}$/.test(valor.replace(/\D/g, ""));
+
+/** As vantagens de um plano, na ordem das telas. */
+export function vantagens(l: LimitesPlano): string[] {
+  return [
+    `Até ${l.membros} pessoas na viagem`,
+    l.desafios === null ? "Desafios e votações sem limite" : `${l.desafios} desafios e votações`,
+    `${l.fotos.toLocaleString("pt-BR")} fotos na galeria`,
+    l.notas === null ? "Notas fiscais sem limite" : `${l.notas} notas fiscais`,
+    l.porItem ? "Grupos de consumo e nota dividida item a item" : "Nota dividida igual entre as mesmas pessoas",
+    l.marcaDagua ? "Figurinhas com \"feito com Viajunto\"" : "Figurinhas sem marca d'água",
+  ];
+}
+
+/** "3 de 8", ou "12" quando não tem limite. */
+export const uso = (usado: number, limite: number | null) => (limite === null ? `${usado}` : `${usado} de ${limite}`);
+
+/** Como a viagem ficou liberada, para o selo da tela. */
+export function origemDoPlano(p: Pick<PlanoViagem, "origem" | "nome">): string {
+  if (p.origem === "assinatura") return "Liberada pela Assinatura de quem organiza";
+  if (p.origem === "passe") return `${p.nome} liberado`;
+  return "Plano Gratuito";
+}
+
+const SITUACOES: Record<SituacaoAssinatura, string> = { ativa: "Ativa", atrasada: "Pagamento atrasado", cancelada: "Cancelada" };
+export const situacaoDaAssinatura = (s: SituacaoAssinatura) => SITUACOES[s];
+
+/** Enquanto espera o Pix, a tela pergunta à API a cada tantos milissegundos. */
+export const CONFERIR_PIX_MS = 5_000;
+
+/** Mensal ou anual: quanto sai por mês, para comparar. */
+export const porMes = (valor: number, plano: "mensal" | "anual") => (plano === "anual" ? Math.round(valor / 12) : valor);

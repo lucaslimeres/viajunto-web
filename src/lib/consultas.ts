@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, DadosViagem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -22,6 +22,10 @@ export const chaves = {
   premiacao: (id: string) => ["viagens", id, "premiacao"] as const,
   fotos: (id: string) => ["viagens", id, "fotos"] as const,
   foto: (id: string, fotoId: string) => ["viagens", id, "fotos", fotoId] as const,
+  planos: ["planos"] as const,
+  cobranca: ["cobranca"] as const,
+  plano: (id: string) => ["viagens", id, "plano"] as const,
+  compra: (id: string, compraId: string) => ["viagens", id, "passes", compraId] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -410,3 +414,55 @@ export const usePremiacao = (viagemId: string) => useQuery({ queryKey: chaves.pr
 
 /** O PNG do card para os stories (a imagem precisa do token, então vem por fetch). */
 export const useCard = (caminho: string | null) => useQuery({ queryKey: ["card", caminho], queryFn: () => baixar(caminho!), enabled: !!caminho, staleTime: 5 * 60_000, retry: false });
+
+// --- Planos e pagamento (2.0) ---
+
+export const usePlanos = () => useQuery({ queryKey: chaves.planos, queryFn: api.planos, staleTime: 5 * 60_000 });
+export const useCobranca = () => useQuery({ queryKey: chaves.cobranca, queryFn: api.cobranca });
+export const usePlanoDaViagem = (viagemId: string) => useQuery({ queryKey: chaves.plano(viagemId), queryFn: () => api.planoDaViagem(viagemId) });
+
+/** Mexeu em cartão, cobrança ou Assinatura: busca a cobrança de novo (e as viagens, que a Assinatura libera). */
+function useMudarCobranca<T, R>(fn: (dados: T) => Promise<R>, viagens = false) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: chaves.cobranca }), viagens ? qc.invalidateQueries({ queryKey: chaves.viagens }) : null]),
+  });
+}
+
+export const useSalvarCobranca = () => useMudarCobranca((dados: { cpf: string; telefone: string }) => api.salvarCobranca(dados));
+export const useSalvarCartao = () => useMudarCobranca(({ token, principal }: { token: string; principal?: boolean }) => api.salvarCartao(token, principal));
+export const useCartaoPrincipal = () => useMudarCobranca((cartaoId: string) => api.cartaoPrincipal(cartaoId));
+export const useExcluirCartao = () => useMudarCobranca((cartaoId: string) => api.excluirCartao(cartaoId));
+export const useAssinar = () => useMudarCobranca(({ plano, cartaoId }: { plano: PlanoAssinatura; cartaoId?: string }) => api.assinar(plano, cartaoId), true);
+export const useTrocarCartaoDaAssinatura = () => useMudarCobranca((cartaoId: string) => api.trocarCartaoDaAssinatura(cartaoId));
+export const useCancelarAssinatura = () => useMudarCobranca(() => api.cancelarAssinatura(), true);
+
+/** Pagou: o plano, a viagem e os avisos mudam. */
+function usePassePago(viagemId: string) {
+  const qc = useQueryClient();
+  return (c: CompraPasse) => {
+    if (c.situacao !== "paga") return qc.invalidateQueries({ queryKey: chaves.plano(viagemId) });
+    return Promise.all([qc.invalidateQueries({ queryKey: chaves.plano(viagemId) }), qc.invalidateQueries({ queryKey: chaves.viagem(viagemId), exact: true }), qc.invalidateQueries({ queryKey: chaves.notificacoes() })]);
+  };
+}
+
+export function useComprarPasse(viagemId: string) {
+  const pago = usePassePago(viagemId);
+  return useMutation({ mutationFn: (dados: { passe: Passe; metodo: "pix" | "cartao"; cartaoId?: string }) => api.comprarPasse(viagemId, dados), onSuccess: pago });
+}
+
+/** Enquanto o Pix não cai, pergunta à API a cada `intervalo` (a API confere na Pagar.me). */
+export function useCompraPasse(viagemId: string, compraId: string | null, intervalo: number) {
+  const pago = usePassePago(viagemId);
+  return useQuery({
+    queryKey: chaves.compra(viagemId, compraId ?? ""),
+    enabled: !!compraId,
+    queryFn: async () => {
+      const c = await api.compraPasse(viagemId, compraId!);
+      if (c.situacao !== "aguardando") await pago(c);
+      return c;
+    },
+    refetchInterval: (q) => (q.state.data && q.state.data.situacao !== "aguardando" ? false : intervalo),
+  });
+}

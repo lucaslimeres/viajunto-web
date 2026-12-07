@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { BellOff, Car, Sticker, Trophy, Users, Wallet } from "lucide-react";
+import { BellOff, Car, Sparkles, Sticker, Trophy, Users, Wallet } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -114,10 +114,10 @@ function TelaNotificacoes() {
                         aria-hidden
                         className={cn(
                           "inline-flex size-11 shrink-0 items-center justify-center rounded-2xl",
-                          dinheiro(n.tipo) ? "bg-piscina-claro text-tinta-piscina" : n.tipo === "figurinha_ganha" ? "bg-sol text-grafite" : desafio(n.tipo) ? "bg-sol-claro text-grafite" : "bg-lavanda text-grafite",
+                          dinheiro(n.tipo) || n.tipo === "passe_liberado" ? "bg-piscina-claro text-tinta-piscina" : n.tipo === "figurinha_ganha" ? "bg-sol text-grafite" : desafio(n.tipo) ? "bg-sol-claro text-grafite" : "bg-lavanda text-grafite",
                         )}
                       >
-                        {dinheiro(n.tipo) ? <Wallet className="size-5" /> : n.tipo === "figurinha_ganha" ? <Sticker className="size-5" /> : desafio(n.tipo) ? <Trophy className="size-5" /> : n.tipo.startsWith("carro_") ? <Car className="size-5" /> : <Users className="size-5" />}
+                        {dinheiro(n.tipo) ? <Wallet className="size-5" /> : n.tipo === "passe_liberado" ? <Sparkles className="size-5" /> : n.tipo === "figurinha_ganha" ? <Sticker className="size-5" /> : desafio(n.tipo) ? <Trophy className="size-5" /> : n.tipo.startsWith("carro_") ? <Car className="size-5" /> : <Users className="size-5" />}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         {n.lida ? null : (

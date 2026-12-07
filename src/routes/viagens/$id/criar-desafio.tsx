@@ -3,11 +3,11 @@ import { Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Campo } from "@/components/ui/app";
+import { ErroOuPlano } from "@/features/viagens/planos";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Escolha, Marcar } from "@/features/viagens/escolha";
 import { Voltar } from "@/features/viagens/voltar";
-import { mensagemErro } from "@/lib/api";
 import { useCriarDesafio } from "@/lib/consultas";
 import { encerraEm, IDEIAS, MOMENTOS, OPCOES, PRAZOS, PROVAS } from "@/lib/desafios";
 import { errosDe, esquemaDesafio } from "@/lib/esquemas";
@@ -142,7 +142,7 @@ function TelaCriarDesafio() {
           {votacao ? <Marcar rotulo="Votos anônimos" ajuda="Ninguém vê em quem cada um votou" valor={anonimo} aoMudar={setAnonimo} /> : null}
         </div>
 
-        <Aviso>{criar.isError ? mensagemErro(criar.error) : null}</Aviso>
+        <ErroOuPlano erro={criar.isError ? criar.error : null} viagemId={id} />
         <Button type="submit" variant="grafite" tamanho="grande" disabled={criar.isPending}>
           {votacao ? "Abrir votação" : "Lançar desafio"}
         </Button>

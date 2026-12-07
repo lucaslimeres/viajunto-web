@@ -10,12 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssinaturaRouteImport } from './routes/assinatura'
 import { Route as BloqueadosRouteImport } from './routes/bloqueados'
+import { Route as CartaoRouteImport } from './routes/cartao'
+import { Route as CobrancaRouteImport } from './routes/cobranca'
 import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as DenunciarRouteImport } from './routes/denunciar'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as ExcluirContaRouteImport } from './routes/excluir-conta'
 import { Route as NomeRouteImport } from './routes/nome'
+import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PixRouteImport } from './routes/pix'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
@@ -46,6 +50,7 @@ import { Route as ViagensIdItemRouteImport } from './routes/viagens/$id/item'
 import { Route as ViagensIdLerNotaRouteImport } from './routes/viagens/$id/ler-nota'
 import { Route as ViagensIdNotaRouteImport } from './routes/viagens/$id/nota'
 import { Route as ViagensIdNotificacoesRouteImport } from './routes/viagens/$id/notificacoes'
+import { Route as ViagensIdPlanoRouteImport } from './routes/viagens/$id/plano'
 import { Route as ViagensIdPremiacaoRouteImport } from './routes/viagens/$id/premiacao'
 import { Route as ViagensIdProgramaRouteImport } from './routes/viagens/$id/programa'
 import { Route as ViagensIdRoteiroRouteImport } from './routes/viagens/$id/roteiro'
@@ -59,9 +64,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssinaturaRoute = AssinaturaRouteImport.update({
+  id: '/assinatura',
+  path: '/assinatura',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BloqueadosRoute = BloqueadosRouteImport.update({
   id: '/bloqueados',
   path: '/bloqueados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartaoRoute = CartaoRouteImport.update({
+  id: '/cartao',
+  path: '/cartao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancaRoute = CobrancaRouteImport.update({
+  id: '/cobranca',
+  path: '/cobranca',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConviteRoute = ConviteRouteImport.update({
@@ -87,6 +107,11 @@ const ExcluirContaRoute = ExcluirContaRouteImport.update({
 const NomeRoute = NomeRouteImport.update({
   id: '/nome',
   path: '/nome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagamentoRoute = PagamentoRouteImport.update({
+  id: '/pagamento',
+  path: '/pagamento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -239,6 +264,11 @@ const ViagensIdNotificacoesRoute = ViagensIdNotificacoesRouteImport.update({
   path: '/viagens/$id/notificacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdPlanoRoute = ViagensIdPlanoRouteImport.update({
+  id: '/viagens/$id/plano',
+  path: '/viagens/$id/plano',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ViagensIdPremiacaoRoute = ViagensIdPremiacaoRouteImport.update({
   id: '/viagens/$id/premiacao',
   path: '/viagens/$id/premiacao',
@@ -279,12 +309,16 @@ const ViagensIdPessoaUsuarioIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assinatura': typeof AssinaturaRoute
   '/bloqueados': typeof BloqueadosRoute
+  '/cartao': typeof CartaoRoute
+  '/cobranca': typeof CobrancaRoute
   '/convite': typeof ConviteRoute
   '/denunciar': typeof DenunciarRoute
   '/entrar': typeof EntrarRoute
   '/excluir-conta': typeof ExcluirContaRoute
   '/nome': typeof NomeRoute
+  '/pagamento': typeof PagamentoRoute
   '/perfil': typeof PerfilRoute
   '/pix': typeof PixRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -314,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/ler-nota': typeof ViagensIdLerNotaRoute
   '/viagens/$id/nota': typeof ViagensIdNotaRoute
   '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
+  '/viagens/$id/plano': typeof ViagensIdPlanoRoute
   '/viagens/$id/premiacao': typeof ViagensIdPremiacaoRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
@@ -325,12 +360,16 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assinatura': typeof AssinaturaRoute
   '/bloqueados': typeof BloqueadosRoute
+  '/cartao': typeof CartaoRoute
+  '/cobranca': typeof CobrancaRoute
   '/convite': typeof ConviteRoute
   '/denunciar': typeof DenunciarRoute
   '/entrar': typeof EntrarRoute
   '/excluir-conta': typeof ExcluirContaRoute
   '/nome': typeof NomeRoute
+  '/pagamento': typeof PagamentoRoute
   '/perfil': typeof PerfilRoute
   '/pix': typeof PixRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -360,6 +399,7 @@ export interface FileRoutesByTo {
   '/viagens/$id/ler-nota': typeof ViagensIdLerNotaRoute
   '/viagens/$id/nota': typeof ViagensIdNotaRoute
   '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
+  '/viagens/$id/plano': typeof ViagensIdPlanoRoute
   '/viagens/$id/premiacao': typeof ViagensIdPremiacaoRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
@@ -372,12 +412,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assinatura': typeof AssinaturaRoute
   '/bloqueados': typeof BloqueadosRoute
+  '/cartao': typeof CartaoRoute
+  '/cobranca': typeof CobrancaRoute
   '/convite': typeof ConviteRoute
   '/denunciar': typeof DenunciarRoute
   '/entrar': typeof EntrarRoute
   '/excluir-conta': typeof ExcluirContaRoute
   '/nome': typeof NomeRoute
+  '/pagamento': typeof PagamentoRoute
   '/perfil': typeof PerfilRoute
   '/pix': typeof PixRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -407,6 +451,7 @@ export interface FileRoutesById {
   '/viagens/$id/ler-nota': typeof ViagensIdLerNotaRoute
   '/viagens/$id/nota': typeof ViagensIdNotaRoute
   '/viagens/$id/notificacoes': typeof ViagensIdNotificacoesRoute
+  '/viagens/$id/plano': typeof ViagensIdPlanoRoute
   '/viagens/$id/premiacao': typeof ViagensIdPremiacaoRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
@@ -420,12 +465,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/assinatura'
     | '/bloqueados'
+    | '/cartao'
+    | '/cobranca'
     | '/convite'
     | '/denunciar'
     | '/entrar'
     | '/excluir-conta'
     | '/nome'
+    | '/pagamento'
     | '/perfil'
     | '/pix'
     | '/privacidade'
@@ -455,6 +504,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/ler-nota'
     | '/viagens/$id/nota'
     | '/viagens/$id/notificacoes'
+    | '/viagens/$id/plano'
     | '/viagens/$id/premiacao'
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
@@ -466,12 +516,16 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/assinatura'
     | '/bloqueados'
+    | '/cartao'
+    | '/cobranca'
     | '/convite'
     | '/denunciar'
     | '/entrar'
     | '/excluir-conta'
     | '/nome'
+    | '/pagamento'
     | '/perfil'
     | '/pix'
     | '/privacidade'
@@ -501,6 +555,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/ler-nota'
     | '/viagens/$id/nota'
     | '/viagens/$id/notificacoes'
+    | '/viagens/$id/plano'
     | '/viagens/$id/premiacao'
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
@@ -512,12 +567,16 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/assinatura'
     | '/bloqueados'
+    | '/cartao'
+    | '/cobranca'
     | '/convite'
     | '/denunciar'
     | '/entrar'
     | '/excluir-conta'
     | '/nome'
+    | '/pagamento'
     | '/perfil'
     | '/pix'
     | '/privacidade'
@@ -547,6 +606,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/ler-nota'
     | '/viagens/$id/nota'
     | '/viagens/$id/notificacoes'
+    | '/viagens/$id/plano'
     | '/viagens/$id/premiacao'
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
@@ -559,12 +619,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssinaturaRoute: typeof AssinaturaRoute
   BloqueadosRoute: typeof BloqueadosRoute
+  CartaoRoute: typeof CartaoRoute
+  CobrancaRoute: typeof CobrancaRoute
   ConviteRoute: typeof ConviteRoute
   DenunciarRoute: typeof DenunciarRoute
   EntrarRoute: typeof EntrarRoute
   ExcluirContaRoute: typeof ExcluirContaRoute
   NomeRoute: typeof NomeRoute
+  PagamentoRoute: typeof PagamentoRoute
   PerfilRoute: typeof PerfilRoute
   PixRoute: typeof PixRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -594,6 +658,7 @@ export interface RootRouteChildren {
   ViagensIdLerNotaRoute: typeof ViagensIdLerNotaRoute
   ViagensIdNotaRoute: typeof ViagensIdNotaRoute
   ViagensIdNotificacoesRoute: typeof ViagensIdNotificacoesRoute
+  ViagensIdPlanoRoute: typeof ViagensIdPlanoRoute
   ViagensIdPremiacaoRoute: typeof ViagensIdPremiacaoRoute
   ViagensIdProgramaRoute: typeof ViagensIdProgramaRoute
   ViagensIdRoteiroRoute: typeof ViagensIdRoteiroRoute
@@ -613,11 +678,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assinatura': {
+      id: '/assinatura'
+      path: '/assinatura'
+      fullPath: '/assinatura'
+      preLoaderRoute: typeof AssinaturaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bloqueados': {
       id: '/bloqueados'
       path: '/bloqueados'
       fullPath: '/bloqueados'
       preLoaderRoute: typeof BloqueadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cartao': {
+      id: '/cartao'
+      path: '/cartao'
+      fullPath: '/cartao'
+      preLoaderRoute: typeof CartaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobranca': {
+      id: '/cobranca'
+      path: '/cobranca'
+      fullPath: '/cobranca'
+      preLoaderRoute: typeof CobrancaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/convite': {
@@ -653,6 +739,13 @@ declare module '@tanstack/react-router' {
       path: '/nome'
       fullPath: '/nome'
       preLoaderRoute: typeof NomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pagamento': {
+      id: '/pagamento'
+      path: '/pagamento'
+      fullPath: '/pagamento'
+      preLoaderRoute: typeof PagamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -865,6 +958,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdNotificacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/plano': {
+      id: '/viagens/$id/plano'
+      path: '/viagens/$id/plano'
+      fullPath: '/viagens/$id/plano'
+      preLoaderRoute: typeof ViagensIdPlanoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/premiacao': {
       id: '/viagens/$id/premiacao'
       path: '/viagens/$id/premiacao'
@@ -919,12 +1019,16 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssinaturaRoute: AssinaturaRoute,
   BloqueadosRoute: BloqueadosRoute,
+  CartaoRoute: CartaoRoute,
+  CobrancaRoute: CobrancaRoute,
   ConviteRoute: ConviteRoute,
   DenunciarRoute: DenunciarRoute,
   EntrarRoute: EntrarRoute,
   ExcluirContaRoute: ExcluirContaRoute,
   NomeRoute: NomeRoute,
+  PagamentoRoute: PagamentoRoute,
   PerfilRoute: PerfilRoute,
   PixRoute: PixRoute,
   PrivacidadeRoute: PrivacidadeRoute,
@@ -954,6 +1058,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdLerNotaRoute: ViagensIdLerNotaRoute,
   ViagensIdNotaRoute: ViagensIdNotaRoute,
   ViagensIdNotificacoesRoute: ViagensIdNotificacoesRoute,
+  ViagensIdPlanoRoute: ViagensIdPlanoRoute,
   ViagensIdPremiacaoRoute: ViagensIdPremiacaoRoute,
   ViagensIdProgramaRoute: ViagensIdProgramaRoute,
   ViagensIdRoteiroRoute: ViagensIdRoteiroRoute,

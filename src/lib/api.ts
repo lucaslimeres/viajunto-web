@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosInfo, DadosItem, DadosViagem, DiaRoteiro, EntradaConvite, InfoViagem, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -187,6 +187,20 @@ export const api = {
   fotoPronta: (viagemId: string, fotoId: string) => request<Foto>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}/pronta`, { method: "POST" }),
   excluirFoto: (viagemId: string, fotoId: string) => request<null>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}`, { method: "DELETE" }),
   curtir: (viagemId: string, fotoId: string, curtir: boolean) => request<Foto>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}/curtida`, { method: curtir ? "PUT" : "DELETE" }),
+
+  planos: () => request<Catalogo>("/planos", { token: null }),
+  cobranca: () => request<Cobranca>("/eu/cobranca"),
+  salvarCobranca: (dados: { cpf: string; telefone: string }) => request<null>("/eu/cobranca", { method: "PUT", body: dados }),
+  /** `token`: o cartão já tokenizado na Pagar.me (lib/pagarme.ts). Número e CVV nunca vêm para a API. */
+  salvarCartao: (token: string, principal?: boolean) => request<CartaoSalvo>("/eu/cartoes", { method: "POST", body: principal ? { token, principal } : { token } }),
+  cartaoPrincipal: (cartaoId: string) => request<CartaoSalvo>(`/eu/cartoes/${encodeURIComponent(cartaoId)}`, { method: "PATCH", body: { principal: true } }),
+  excluirCartao: (cartaoId: string) => request<null>(`/eu/cartoes/${encodeURIComponent(cartaoId)}`, { method: "DELETE" }),
+  assinar: (plano: PlanoAssinatura, cartaoId?: string) => request<Assinatura>("/eu/assinatura", { method: "POST", body: { plano, cartaoId } }),
+  trocarCartaoDaAssinatura: (cartaoId: string) => request<Assinatura>("/eu/assinatura/cartao", { method: "PUT", body: { cartaoId } }),
+  cancelarAssinatura: () => request<Assinatura>("/eu/assinatura", { method: "DELETE" }),
+  planoDaViagem: (viagemId: string) => request<PlanoViagem>(`${v(viagemId)}/plano`),
+  comprarPasse: (viagemId: string, dados: { passe: Passe; metodo: "pix" | "cartao"; cartaoId?: string }) => request<CompraPasse>(`${v(viagemId)}/passes`, { method: "POST", body: dados }),
+  compraPasse: (viagemId: string, compraId: string) => request<CompraPasse>(`${v(viagemId)}/passes/${encodeURIComponent(compraId)}`),
 };
 
 /**
