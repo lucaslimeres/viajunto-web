@@ -123,9 +123,8 @@ function Assinar({ cobranca, catalogo, cancelada }: { cobranca: Cobranca; catalo
 }
 
 function Gerenciar({ assinatura: a, cobranca }: { assinatura: Assinatura; cobranca: Cobranca }) {
-  const trocar = useTrocarCartaoDaAssinatura();
-  const cancelar = useCancelarAssinatura();
-  const [cartaoId, setCartaoId] = useState<string | null>(a.cartaoId);
+  // Assinada pelo app: quem cobra e cancela é a loja.
+  const daLoja = a.origem === "apple" ? "App Store" : a.origem === "google" ? "Google Play" : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -135,8 +134,27 @@ function Gerenciar({ assinatura: a, cobranca }: { assinatura: Assinatura; cobran
         <p className="text-texto-2">
           {reais(a.valor)} · próxima cobrança em {data(a.valeAte)}
         </p>
-        {a.situacao === "atrasada" ? <p className="font-semibold text-link">O último pagamento não passou. Troque o cartão para continuar.</p> : null}
+        {a.situacao === "atrasada" && !daLoja ? <p className="font-semibold text-link">O último pagamento não passou. Troque o cartão para continuar.</p> : null}
       </div>
+      {daLoja ? (
+        <p className="rounded-3xl border border-borda bg-white p-5 text-texto-2">
+          Sua Assinatura é pelo {daLoja}. Para cancelar ou trocar a forma de pagamento, use as assinaturas da loja no celular.
+        </p>
+      ) : (
+        <PeloCartao assinatura={a} cobranca={cobranca} />
+      )}
+    </div>
+  );
+}
+
+/** Assinatura paga no cartão (Pagar.me): trocar o cartão e cancelar. */
+function PeloCartao({ assinatura: a, cobranca }: { assinatura: Assinatura; cobranca: Cobranca }) {
+  const trocar = useTrocarCartaoDaAssinatura();
+  const cancelar = useCancelarAssinatura();
+  const [cartaoId, setCartaoId] = useState<string | null>(a.cartaoId);
+
+  return (
+    <>
       <section className="flex flex-col gap-3">
         <h2 className="font-bold">Cartão da Assinatura</h2>
         <EscolherCartao cartoes={cobranca.cartoes} valor={cartaoId} aoMudar={setCartaoId} />
@@ -161,6 +179,6 @@ function Gerenciar({ assinatura: a, cobranca }: { assinatura: Assinatura; cobran
           gatilho={<Button variant="texto">Cancelar Assinatura</Button>}
         />
       </div>
-    </div>
+    </>
   );
 }

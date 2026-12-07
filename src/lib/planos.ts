@@ -136,3 +136,10 @@ export function viagensParaPasse<T extends { dataVolta: string; dataIda: string 
   const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
   return viagens.filter((v) => v.dataVolta >= dia).sort((a, b) => a.dataIda.localeCompare(b.dataIda));
 }
+
+/** Ainda dá para comprar este Passe na viagem? Sem o plano (API antiga), sim. */
+export function podeComprarPasse(plano: { plano: string; origem: string } | undefined, passe: "viagem" | "galera") {
+  if (!plano) return true;
+  if (plano.origem === "assinatura" || plano.plano === "galera") return false;
+  return !(passe === "viagem" && plano.plano === "viagem");
+}

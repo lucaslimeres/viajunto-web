@@ -61,7 +61,11 @@
   - Na 1.9, o card da figurinha precisa do token, então vem por `baixar()` de `lib/api.ts` (não
     dá para pôr o link da API direto num `<img>`). O site compartilha com `navigator.share`
     quando o navegador aceita arquivo (no celular) e, se não, oferece baixar o PNG.
-  - Na 2.0, o site sempre vende (o `compraNoApp` da API só vale para o app). Número e CVV do
+  - Na 2.0, o site sempre vende (o `compraNoApp` da API só vale para o app), e só no Pix ou no
+    cartão: a compra pela App Store e pelo Google Play é do app. Assinatura feita pela loja
+    (`origem` apple ou google) se cancela na loja, então o site esconde a troca do cartão e o
+    cancelar. Viagem que já tem um Passe só oferece o que falta (`podeComprarPasse`), e quem
+    organiza vê "Ou assine" no plano da viagem (`podeAssinar`). Número e CVV do
     cartão vão do navegador direto para a Pagar.me (`tokenizarCartao`); a API recebe só o token.
   - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.
