@@ -1,11 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Check, CreditCard, Sparkles } from "lucide-react";
+import { Check, ChevronRight, CreditCard, Sparkles } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Aviso } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { mensagemErro } from "@/lib/api";
 import { descreverCartao } from "@/lib/cartao";
-import { passouDoLimite } from "@/lib/planos";
-import type { CartaoSalvo } from "@/lib/tipos";
+import { useViagens } from "@/lib/consultas";
+import { reais } from "@/lib/dinheiro";
+import { passouDoLimite, SOBRE_O_PLANO, vantagens, viagensParaPasse } from "@/lib/planos";
+import { cn } from "@/lib/utils";
+import type { Assinatura, CartaoSalvo, Catalogo, Passe } from "@/lib/tipos";
 
 /**
  * O erro de uma ação. Se for o limite do Gratuito (`limite_do_plano`), mostra a mensagem da API
@@ -73,5 +77,109 @@ export function Uso({ rotulo, usado, limite }: { rotulo: string; usado: number; 
         </div>
       ) : null}
     </div>
+  );
+}
+
+type Tom = { caixa: string; apoio: string };
+const TONS: Record<"gratuito" | Passe | "assinatura", Tom> = {
+  gratuito: { caixa: "border-borda bg-areia text-grafite", apoio: "text-texto-3" },
+  viagem: { caixa: "border-borda bg-white text-grafite", apoio: "text-texto-3" },
+  galera: { caixa: "border-coral bg-coral text-tinta-coral", apoio: "text-tinta-coral" },
+  assinatura: { caixa: "border-noite bg-noite text-areia", apoio: "text-lavanda" },
+};
+
+/**
+ * Os quatro planos, como na landing: Gratuito, os dois Passes (uma viagem, pagamento único no
+ * Pix ou no cartão) e a Assinatura (mensal ou anual, para todas as viagens). O Passe pede a viagem. Igual ao app.
+ */
+export function VitrineDePlanos({ catalogo, assinatura }: { catalogo: Catalogo; assinatura: Assinatura | null }) {
+  const [escolhendo, setEscolhendo] = useState<Passe | null>(null);
+  const anual = catalogo.assinaturas.find((a) => a.plano === "anual");
+  const mensal = catalogo.assinaturas.find((a) => a.plano === "mensal");
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2">
+      <CartaoPlano tom={TONS.gratuito} rotulo="Para começar" nome={catalogo.gratuito.nome} preco="R$ 0" sobre={SOBRE_O_PLANO.gratuito} itens={vantagens(catalogo.gratuito.limites).slice(0, 4)} />
+      {catalogo.passes.map((p) => (
+        <CartaoPlano key={p.passe} tom={TONS[p.passe]} rotulo={p.passe === "galera" ? "Mais escolhido" : "Por viagem"} nome={p.nome} preco={reais(p.valor)} periodo="por viagem" sobre={SOBRE_O_PLANO[p.passe]} itens={vantagens(p.limites).slice(0, 4)}>
+          {escolhendo === p.passe ? (
+            <EscolherViagem passe={p.passe} tom={TONS[p.passe]} />
+          ) : (
+            <Button variant="grafite" onClick={() => setEscolhendo(p.passe)}>
+              Comprar o {p.nome}
+            </Button>
+          )}
+        </CartaoPlano>
+      ))}
+      <CartaoPlano
+        tom={TONS.assinatura}
+        rotulo="Quem viaja muito"
+        nome="Assinatura"
+        preco={anual ? reais(anual.valor) : ""}
+        periodo="por ano"
+        sobre={`${mensal ? `Ou ${reais(mensal.valor)} por mês. ` : ""}${SOBRE_O_PLANO.assinatura}`}
+        itens={["Passe Galera em todas as suas viagens", "Quantas viagens quiser ao mesmo tempo"]}
+      >
+        <Button asChild>
+          <Link to="/assinatura">{assinatura ? "Ver minha Assinatura" : "Assinar"}</Link>
+        </Button>
+      </CartaoPlano>
+    </ul>
+  );
+}
+
+function CartaoPlano({ tom, rotulo, nome, preco, periodo, sobre, itens, children }: { tom: Tom; rotulo: string; nome: string; preco: string; periodo?: string; sobre: string; itens: string[]; children?: ReactNode }) {
+  return (
+    <li aria-label={`${nome}, ${preco}${periodo ? ` ${periodo}` : ""}`} className={cn("flex flex-col gap-3 rounded-[28px] border p-6", tom.caixa)}>
+      <p className="text-xs font-bold tracking-wider uppercase">{rotulo}</p>
+      <h3 className="font-display text-2xl">{nome}</h3>
+      <p>
+        <span className="font-display text-4xl">{preco}</span>
+        {periodo ? ` ${periodo}` : null}
+      </p>
+      <p className={cn("text-sm", tom.apoio)}>{sobre}</p>
+      <ul className="flex flex-col gap-2 text-[15px]">
+        {itens.map((i) => (
+          <li key={i} className="flex gap-2">
+            <Check aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2.6} />
+            {i}
+          </li>
+        ))}
+      </ul>
+      {children ? <div className="mt-auto flex flex-col gap-2 pt-2">{children}</div> : null}
+    </li>
+  );
+}
+
+/** Para qual viagem é o Passe: abre o plano dela com o Passe já escolhido. */
+function EscolherViagem({ passe, tom }: { passe: Passe; tom: Tom }) {
+  const viagens = useViagens();
+  const lista = viagensParaPasse(viagens.data ?? []);
+  if (!viagens.data) return <p>Carregando suas viagens…</p>;
+  if (!lista.length)
+    return (
+      <>
+        <p>O Passe é para uma viagem. Crie a viagem primeiro e libere por lá.</p>
+        <Button asChild variant="grafite">
+          <Link to="/viagens/nova">Criar viagem</Link>
+        </Button>
+      </>
+    );
+  return (
+    <>
+      <p className={cn("font-bold", tom.apoio)}>Para qual viagem?</p>
+      {lista.map((v) => (
+        <Link
+          key={v.id}
+          to="/viagens/$id/plano"
+          params={{ id: v.id }}
+          search={{ passe }}
+          aria-label={`Passe para ${v.nome}`}
+          className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-4 py-2 font-semibold text-grafite hover:bg-areia"
+        >
+          <span className="flex-1 truncate">{v.nome}</span>
+          <ChevronRight aria-hidden className="size-5 text-texto-3" />
+        </Link>
+      ))}
+    </>
   );
 }

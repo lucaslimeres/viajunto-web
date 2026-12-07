@@ -26,7 +26,7 @@
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
   `/entrar`, sem nome → `/nome`).
-- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), as peças dos planos (`planos.tsx`: o erro com "Ver planos", a escolha do cartão e a barra de uso), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
+- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), as peças dos planos (`planos.tsx`: o erro com "Ver planos", a escolha do cartão, a barra de uso e a vitrine dos quatro planos de "Planos e pagamento"), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
 - `src/components/ui/`: botão, input e `app.tsx` (avatar, selo, campo, aviso, confirmação). `logo.tsx` e `layout.tsx` têm o cabeçalho e o
   rodapé.
 - `src/lib/`:

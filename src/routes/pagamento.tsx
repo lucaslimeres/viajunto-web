@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, CreditCard, Star, Trash2, UserRound } from "lucide-react";
+import { ChevronRight, CreditCard, Trash2, UserRound } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
+import { VitrineDePlanos } from "@/features/viagens/planos";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { descreverCartao } from "@/lib/cartao";
 import { useCartaoPrincipal, useCobranca, useExcluirCartao, usePlanos } from "@/lib/consultas";
-import { reais } from "@/lib/dinheiro";
-import { situacaoDaAssinatura } from "@/lib/planos";
 
-/** Planos e pagamento (2.0): a Assinatura, os cartões salvos e os dados de cobrança. Igual ao app. */
+/** Planos e pagamento (2.0): os quatro planos (os Passes pedem a viagem), os cartões salvos e os dados de cobrança. Igual ao app. */
 export const Route = createFileRoute("/pagamento")({
   component: () => (
     <AreaLogada>
@@ -36,18 +35,10 @@ function TelaPagamento() {
         <Carregando />
       ) : (
         <div className="flex flex-col gap-8">
-          <Link to="/assinatura" className="flex min-h-11 items-center gap-4 rounded-3xl bg-sol p-5 text-grafite hover:brightness-95">
-            <Star aria-hidden className="size-6 shrink-0" />
-            <span className="flex-1">
-              <span className="block font-bold">{cobranca.data.assinatura ? cobranca.data.assinatura.nome : "Assinatura"}</span>
-              <span className="block text-sm">
-                {cobranca.data.assinatura
-                  ? `${situacaoDaAssinatura(cobranca.data.assinatura.situacao)} · ${reais(cobranca.data.assinatura.valor)}`
-                  : "Passe Galera em todas as viagens que você organizar, quantas quiser."}
-              </span>
-            </span>
-            <ChevronRight aria-hidden className="size-5" />
-          </Link>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold">Planos</h2>
+            {catalogo.data ? <VitrineDePlanos catalogo={catalogo.data} assinatura={cobranca.data.assinatura} /> : <Carregando />}
+          </section>
 
           <section className="flex flex-col gap-3">
             <h2 className="text-xl font-bold">Cartões</h2>
@@ -100,7 +91,6 @@ function TelaPagamento() {
             </span>
             <ChevronRight aria-hidden className="size-5 text-texto-3" />
           </Link>
-          <p className="text-sm text-texto-3">Os Passes são comprados dentro de cada viagem, em “Plano da viagem”.</p>
         </div>
       )}
     </Pagina>
