@@ -40,7 +40,7 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     locomocao: { modo: null, meios: [] },
     semAcomodacao: false,
     carros: true,
-    convite: { codigo: v.codigo, link: `https://www.viajunto.com.br/c/${v.codigo}` },
+    convite: { codigo: v.codigo, link: `https://www.viajuntoapp.com.br/c/${v.codigo}` },
     membros: v.membros.map((m) => {
       const bloqueado = bloqueados.has(m.id);
       return { ...m, nome: bloqueado ? "Pessoa bloqueada" : m.nome, bloqueado };
@@ -766,7 +766,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
           gratuito: { nome: "Gratuito", limites: gratuito, viagensAtivas: 1 }, chavePublica: "pk_test_x", compraNoApp: true,
         });
       if (chave === "GET /viagens")
-        return json(200, [{ id: "v-carnaval", nome: "Carnaval 2027", destino: "Ilhabela, SP", dataIda: "2027-02-06", dataVolta: "2027-02-10", papel: "organizador", convite: { codigo: "VJ7K2MPQ", link: "https://www.viajunto.com.br/c/VJ7K2MPQ" }, membros: [], totalMembros: 2 }]);
+        return json(200, [{ id: "v-carnaval", nome: "Carnaval 2027", destino: "Ilhabela, SP", dataIda: "2027-02-06", dataVolta: "2027-02-10", papel: "organizador", convite: { codigo: "VJ7K2MPQ", link: "https://www.viajuntoapp.com.br/c/VJ7K2MPQ" }, membros: [], totalMembros: 2 }]);
       if (chave === "GET /eu/cobranca") return json(200, { cadastro, cartoes: [...cartoes], assinatura: null });
       if (chave === "PUT /eu/cobranca") {
         expect(corpo).toEqual({ cpf: "52998224725", telefone: "11987654321" });
@@ -841,7 +841,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     const gratuito = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
     const pago = (membros: number) => ({ membros, desafios: null, fotos: 3000, notas: null, porItem: true, marcaDagua: false });
     let criada: unknown = null;
-    const nova = { id: "v-nova", nome: "Réveillon", destino: "Paraty, RJ", dataIda: "2027-12-29", dataVolta: "2028-01-02", papel: "organizador", convite: { codigo: "VJ9X4TRS", link: "https://www.viajunto.com.br/c/VJ9X4TRS" }, membros: [], totalMembros: 1, esperandoPasse: true };
+    const nova = { id: "v-nova", nome: "Réveillon", destino: "Paraty, RJ", dataIda: "2027-12-29", dataVolta: "2028-01-02", papel: "organizador", convite: { codigo: "VJ9X4TRS", link: "https://www.viajuntoapp.com.br/c/VJ9X4TRS" }, membros: [], totalMembros: 1, esperandoPasse: true };
     await page.route(`${API}/**`, async (rota) => {
       const req = rota.request();
       const chave = `${req.method()} ${new URL(req.url()).pathname}`;

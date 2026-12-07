@@ -42,7 +42,7 @@ function TenhoConvite() {
       >
         <Campo
           rotulo="Link ou código"
-          placeholder="viajunto.com.br/c/… ou VJ7K-2MPQ"
+          placeholder="viajuntoapp.com.br/c/… ou VJ7K-2MPQ"
           autoCapitalize="characters"
           autoComplete="off"
           autoFocus
