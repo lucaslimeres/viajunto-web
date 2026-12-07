@@ -59,7 +59,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         setUsuario(s.usuario);
         setEstado("pronto");
       },
-      atualizarUsuario: setUsuario,
+      // O PATCH de /eu não traz o `admin`: mantém o que já se sabia.
+      atualizarUsuario: (u) => setUsuario((antes) => (antes && antes.id === u.id ? { ...antes, ...u } : u)),
       sair: async () => {
         await api.sair().catch(() => null);
         esquecer();

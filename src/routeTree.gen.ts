@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AssinaturaRouteImport } from './routes/assinatura'
 import { Route as BloqueadosRouteImport } from './routes/bloqueados'
 import { Route as CartaoRouteImport } from './routes/cartao'
@@ -25,9 +26,14 @@ import { Route as PixRouteImport } from './routes/pix'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SuporteRouteImport } from './routes/suporte'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAdministradoresRouteImport } from './routes/admin/administradores'
+import { Route as AdminFinanceiroRouteImport } from './routes/admin/financeiro'
 import { Route as CCodigoRouteImport } from './routes/c/$codigo'
 import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
 import { Route as ViagensNovaRouteImport } from './routes/viagens/nova'
+import { Route as AdminViagensIndexRouteImport } from './routes/admin/viagens/index'
+import { Route as AdminViagensIdRouteImport } from './routes/admin/viagens/$id'
 import { Route as ViagensIdIndexRouteImport } from './routes/viagens/$id/index'
 import { Route as ViagensIdAcertoRouteImport } from './routes/viagens/$id/acerto'
 import { Route as ViagensIdCarroRouteImport } from './routes/viagens/$id/carro'
@@ -62,6 +68,11 @@ import { Route as ViagensIdPessoaUsuarioIdRouteImport } from './routes/viagens/$
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssinaturaRoute = AssinaturaRouteImport.update({
@@ -139,6 +150,21 @@ const TermosRoute = TermosRouteImport.update({
   path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdministradoresRoute = AdminAdministradoresRouteImport.update({
+  id: '/administradores',
+  path: '/administradores',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFinanceiroRoute = AdminFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AdminRoute,
+} as any)
 const CCodigoRoute = CCodigoRouteImport.update({
   id: '/c/$codigo',
   path: '/c/$codigo',
@@ -153,6 +179,16 @@ const ViagensNovaRoute = ViagensNovaRouteImport.update({
   id: '/viagens/nova',
   path: '/viagens/nova',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminViagensIndexRoute = AdminViagensIndexRouteImport.update({
+  id: '/viagens/',
+  path: '/viagens/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminViagensIdRoute = AdminViagensIdRouteImport.update({
+  id: '/viagens/$id',
+  path: '/viagens/$id',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ViagensIdIndexRoute = ViagensIdIndexRouteImport.update({
   id: '/viagens/$id/',
@@ -309,6 +345,7 @@ const ViagensIdPessoaUsuarioIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/assinatura': typeof AssinaturaRoute
   '/bloqueados': typeof BloqueadosRoute
   '/cartao': typeof CartaoRoute
@@ -324,9 +361,13 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
+  '/admin/administradores': typeof AdminAdministradoresRoute
+  '/admin/financeiro': typeof AdminFinanceiroRoute
   '/c/$codigo': typeof CCodigoRoute
   '/viagens/nova': typeof ViagensNovaRoute
+  '/admin/': typeof AdminIndexRoute
   '/viagens/': typeof ViagensIndexRoute
+  '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
@@ -353,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
+  '/admin/viagens/': typeof AdminViagensIndexRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
   '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
@@ -375,9 +417,13 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
+  '/admin/administradores': typeof AdminAdministradoresRoute
+  '/admin/financeiro': typeof AdminFinanceiroRoute
   '/c/$codigo': typeof CCodigoRoute
   '/viagens/nova': typeof ViagensNovaRoute
+  '/admin': typeof AdminIndexRoute
   '/viagens': typeof ViagensIndexRoute
+  '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
@@ -404,6 +450,7 @@ export interface FileRoutesByTo {
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
+  '/admin/viagens': typeof AdminViagensIndexRoute
   '/viagens/$id': typeof ViagensIdIndexRoute
   '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
@@ -412,6 +459,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/assinatura': typeof AssinaturaRoute
   '/bloqueados': typeof BloqueadosRoute
   '/cartao': typeof CartaoRoute
@@ -427,9 +475,13 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
+  '/admin/administradores': typeof AdminAdministradoresRoute
+  '/admin/financeiro': typeof AdminFinanceiroRoute
   '/c/$codigo': typeof CCodigoRoute
   '/viagens/nova': typeof ViagensNovaRoute
+  '/admin/': typeof AdminIndexRoute
   '/viagens/': typeof ViagensIndexRoute
+  '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
@@ -456,6 +508,7 @@ export interface FileRoutesById {
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
+  '/admin/viagens/': typeof AdminViagensIndexRoute
   '/viagens/$id/': typeof ViagensIdIndexRoute
   '/viagens/$id/desafios/$desafioId': typeof ViagensIdDesafiosDesafioIdRoute
   '/viagens/$id/pessoa/$usuarioId': typeof ViagensIdPessoaUsuarioIdRoute
@@ -465,6 +518,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/assinatura'
     | '/bloqueados'
     | '/cartao'
@@ -480,9 +534,13 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/suporte'
     | '/termos'
+    | '/admin/administradores'
+    | '/admin/financeiro'
     | '/c/$codigo'
     | '/viagens/nova'
+    | '/admin/'
     | '/viagens/'
+    | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
@@ -509,6 +567,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
+    | '/admin/viagens/'
     | '/viagens/$id/'
     | '/viagens/$id/desafios/$desafioId'
     | '/viagens/$id/pessoa/$usuarioId'
@@ -531,9 +590,13 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/suporte'
     | '/termos'
+    | '/admin/administradores'
+    | '/admin/financeiro'
     | '/c/$codigo'
     | '/viagens/nova'
+    | '/admin'
     | '/viagens'
+    | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
@@ -560,6 +623,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
+    | '/admin/viagens'
     | '/viagens/$id'
     | '/viagens/$id/desafios/$desafioId'
     | '/viagens/$id/pessoa/$usuarioId'
@@ -567,6 +631,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/assinatura'
     | '/bloqueados'
     | '/cartao'
@@ -582,9 +647,13 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/suporte'
     | '/termos'
+    | '/admin/administradores'
+    | '/admin/financeiro'
     | '/c/$codigo'
     | '/viagens/nova'
+    | '/admin/'
     | '/viagens/'
+    | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
@@ -611,6 +680,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/programa'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
+    | '/admin/viagens/'
     | '/viagens/$id/'
     | '/viagens/$id/desafios/$desafioId'
     | '/viagens/$id/pessoa/$usuarioId'
@@ -619,6 +689,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AssinaturaRoute: typeof AssinaturaRoute
   BloqueadosRoute: typeof BloqueadosRoute
   CartaoRoute: typeof CartaoRoute
@@ -676,6 +747,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assinatura': {
@@ -783,6 +861,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/administradores': {
+      id: '/admin/administradores'
+      path: '/administradores'
+      fullPath: '/admin/administradores'
+      preLoaderRoute: typeof AdminAdministradoresRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/financeiro': {
+      id: '/admin/financeiro'
+      path: '/financeiro'
+      fullPath: '/admin/financeiro'
+      preLoaderRoute: typeof AdminFinanceiroRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/c/$codigo': {
       id: '/c/$codigo'
       path: '/c/$codigo'
@@ -803,6 +902,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/viagens/nova'
       preLoaderRoute: typeof ViagensNovaRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/viagens/': {
+      id: '/admin/viagens/'
+      path: '/viagens'
+      fullPath: '/admin/viagens/'
+      preLoaderRoute: typeof AdminViagensIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/viagens/$id': {
+      id: '/admin/viagens/$id'
+      path: '/viagens/$id'
+      fullPath: '/admin/viagens/$id'
+      preLoaderRoute: typeof AdminViagensIdRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/viagens/$id/': {
       id: '/viagens/$id/'
@@ -1017,8 +1130,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminAdministradoresRoute: typeof AdminAdministradoresRoute
+  AdminFinanceiroRoute: typeof AdminFinanceiroRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminViagensIdRoute: typeof AdminViagensIdRoute
+  AdminViagensIndexRoute: typeof AdminViagensIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdministradoresRoute: AdminAdministradoresRoute,
+  AdminFinanceiroRoute: AdminFinanceiroRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminViagensIdRoute: AdminViagensIdRoute,
+  AdminViagensIndexRoute: AdminViagensIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   AssinaturaRoute: AssinaturaRoute,
   BloqueadosRoute: BloqueadosRoute,
   CartaoRoute: CartaoRoute,
