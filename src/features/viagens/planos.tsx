@@ -7,7 +7,7 @@ import { mensagemErro } from "@/lib/api";
 import { descreverCartao } from "@/lib/cartao";
 import { useViagens } from "@/lib/consultas";
 import { reais } from "@/lib/dinheiro";
-import { passouDoLimite, SOBRE_O_PLANO, vantagens, viagensParaPasse } from "@/lib/planos";
+import { passouDoLimite, podeComprarPasse, SOBRE_O_PLANO, vantagens, viagensParaPasse } from "@/lib/planos";
 import { cn } from "@/lib/utils";
 import type { Assinatura, CartaoSalvo, Catalogo, Passe } from "@/lib/tipos";
 
@@ -153,7 +153,7 @@ function CartaoPlano({ tom, rotulo, nome, preco, periodo, sobre, itens, children
 /** Para qual viagem é o Passe: abre o plano dela com o Passe já escolhido. */
 function EscolherViagem({ passe, tom }: { passe: Passe; tom: Tom }) {
   const viagens = useViagens();
-  const lista = viagensParaPasse(viagens.data ?? []);
+  const lista = viagensParaPasse(viagens.data ?? []).filter((v) => podeComprarPasse(v.plano, passe));
   if (!viagens.data) return <p>Carregando suas viagens…</p>;
   if (!lista.length)
     return (
@@ -176,7 +176,12 @@ function EscolherViagem({ passe, tom }: { passe: Passe; tom: Tom }) {
           aria-label={`Passe para ${v.nome}`}
           className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-4 py-2 font-semibold text-grafite hover:bg-areia"
         >
-          <span className="flex-1 truncate">{v.nome}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate">{v.nome}</span>
+            {v.plano?.plano === "viagem" ? (
+              <span className="text-sm font-normal text-texto-3">Já tem o Passe Viagem: paga só a diferença</span>
+            ) : null}
+          </span>
           <ChevronRight aria-hidden className="size-5 text-texto-3" />
         </Link>
       ))}

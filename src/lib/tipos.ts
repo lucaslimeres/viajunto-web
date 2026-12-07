@@ -31,7 +31,8 @@ export type Papel = "organizador" | "membro";
 export type DadosViagem = { nome: string; destino: string; dataIda: string; dataVolta: string };
 
 /** GET /viagens */
-export type ViagemResumo = DadosViagem & { id: string; papel: Papel; totalMembros: number };
+/** `plano` vem da API a partir da 2.0. */
+export type ViagemResumo = DadosViagem & { id: string; papel: Papel; totalMembros: number; plano?: ResumoPlano };
 
 /** Quem você bloqueou vem com `bloqueado: true` e o nome "Pessoa bloqueada". */
 export type Membro = { id: string; nome: string; papel: Papel; entrouEm: string; voce: boolean; bloqueado: boolean };
@@ -377,23 +378,26 @@ export type Catalogo = {
   chavePublica: string | null;
   /** `false`: a compra fica só no site. */
   compraNoApp: boolean;
+  /** A compra pela loja (só no app). */
+  lojas?: { apple: boolean; google: boolean; produtos: Record<string, string> };
 };
 
 export type CartaoSalvo = { id: string; bandeira: string | null; final: string | null; validade: string | null; principal: boolean };
 
 export type SituacaoAssinatura = "ativa" | "atrasada" | "cancelada";
-export type Assinatura = { plano: PlanoAssinatura; nome: string; valor: number; situacao: SituacaoAssinatura; valeAte: string; cartaoId: string | null };
+export type Assinatura = { plano: PlanoAssinatura; nome: string; valor: number; situacao: SituacaoAssinatura; valeAte: string; cartaoId: string | null; origem?: "pagarme" | "apple" | "google" };
 
 export type Cobranca = { cadastro: boolean; cartoes: CartaoSalvo[]; assinatura: Assinatura | null };
 
-export type SituacaoCompra = "aguardando" | "paga" | "falhou" | "expirada";
+export type SituacaoCompra = "aguardando" | "paga" | "falhou" | "expirada" | "estornada";
 export type CompraPasse = {
   id: string;
   viagemId: string | null;
   passe: Passe;
   nome: string;
   valor: number;
-  metodo: "pix" | "cartao";
+  /** "loja": comprado pelo app, na App Store ou no Google Play. */
+  metodo: "pix" | "cartao" | "loja";
   situacao: SituacaoCompra;
   pix: { copiaCola: string; expiraEm: string | null } | null;
   cartaoFinal: string | null;
@@ -408,5 +412,7 @@ export type PlanoViagem = {
   limites: LimitesPlano;
   uso: { membros: number; desafios: number; fotos: number; notas: number };
   opcoes: { passe: Passe; nome: string; valor: number; membros: number }[];
+  /** Quem organiza (e ainda não assina) pode liberar a viagem com a Assinatura. */
+  podeAssinar?: boolean;
   compraAguardando: CompraPasse | null;
 };

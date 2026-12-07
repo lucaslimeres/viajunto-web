@@ -778,7 +778,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
       if (chave === "GET /viagens/v-carnaval/plano")
         return json(200, paga
           ? { plano: "galera", nome: "Passe Galera", origem: "passe", limites: pago(30), uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [], compraAguardando: null }
-          : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", limites: gratuito, uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, membros: 12 }, { passe: "galera", nome: "Passe Galera", valor: 4990, membros: 30 }], compraAguardando: null });
+          : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", limites: gratuito, uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, membros: 12 }, { passe: "galera", nome: "Passe Galera", valor: 4990, membros: 30 }], podeAssinar: true, compraAguardando: null });
       if (chave === "POST /viagens/v-carnaval/passes") {
         expect(corpo).toEqual({ passe: "galera", metodo: "pix" });
         return json(201, compra());
@@ -815,6 +815,8 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     // O Passe, no Pix, dentro da viagem, já com o Passe Galera escolhido.
     await expect(page).toHaveURL(/\/viagens\/v-carnaval\/plano\?passe=galera/);
     await expect(page.getByLabel("Desafios e votações: 3 de 3")).toBeVisible();
+    // Quem organiza também pode liberar com a Assinatura.
+    await expect(page.getByRole("link", { name: /Ou assine e libere todas as suas viagens/ })).toHaveAttribute("href", "/assinatura");
     await page.getByRole("button", { name: "Pagar R$ 49,90 no Pix" }).click();
     await expect(page.getByText("00020126pix-teste")).toBeVisible();
     paga = true;
