@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronRight, CreditCard, Sparkles } from "lucide-react";
+import { Check, ChevronRight, Clock, CreditCard, Lock, Plus, Sparkles } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Aviso } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import type { Assinatura, CartaoSalvo, Catalogo, Passe } from "@/lib/tipos";
 
 /**
  * O erro de uma ação. Se for o limite do Gratuito (`limite_do_plano`), mostra a mensagem da API
- * com "Ver planos" (o plano da viagem, ou a Assinatura quando não tem viagem). Igual ao app.
+ * com "Ver planos" (o plano da viagem, ou os planos quando não tem viagem). Igual ao app.
  */
 export function ErroOuPlano({ erro, viagemId }: { erro: unknown; viagemId?: string }) {
   if (!erro) return null;
@@ -29,7 +29,7 @@ export function ErroOuPlano({ erro, viagemId }: { erro: unknown; viagemId?: stri
             Ver planos
           </Link>
         ) : (
-          <Link to="/assinatura">Ver planos</Link>
+          <Link to="/pagamento">Ver planos</Link>
         )}
       </Button>
     </div>
@@ -91,39 +91,72 @@ const TONS: Record<"gratuito" | Passe | "assinatura", Tom> = {
 /**
  * Os quatro planos, como na landing: Gratuito, os dois Passes (uma viagem, pagamento único no
  * Pix ou no cartão) e a Assinatura (mensal ou anual, para todas as viagens). O Passe pede a viagem. Igual ao app.
+ * Sem a chave da Pagar.me (`chavePublica`), a compra ainda não abriu: nada de botão que não leva a lugar nenhum.
  */
 export function VitrineDePlanos({ catalogo, assinatura }: { catalogo: Catalogo; assinatura: Assinatura | null }) {
   const [escolhendo, setEscolhendo] = useState<Passe | null>(null);
   const anual = catalogo.assinaturas.find((a) => a.plano === "anual");
   const mensal = catalogo.assinaturas.find((a) => a.plano === "mensal");
+  const vende = !!catalogo.chavePublica;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      <CartaoPlano tom={TONS.gratuito} rotulo="Para começar" nome={catalogo.gratuito.nome} preco="R$ 0" sobre={SOBRE_O_PLANO.gratuito} itens={vantagens(catalogo.gratuito.limites).slice(0, 4)} />
-      {catalogo.passes.map((p) => (
-        <CartaoPlano key={p.passe} tom={TONS[p.passe]} rotulo={p.passe === "galera" ? "Mais escolhido" : "Por viagem"} nome={p.nome} preco={reais(p.valor)} periodo="por viagem" sobre={SOBRE_O_PLANO[p.passe]} itens={vantagens(p.limites).slice(0, 4)}>
-          {escolhendo === p.passe ? (
-            <EscolherViagem passe={p.passe} tom={TONS[p.passe]} />
-          ) : (
-            <Button variant="grafite" onClick={() => setEscolhendo(p.passe)}>
-              Comprar o {p.nome}
+    <>
+      {vende ? null : <CompraFechada />}
+      <ul className="grid gap-4 sm:grid-cols-2">
+        <CartaoPlano tom={TONS.gratuito} rotulo="Para começar" nome={catalogo.gratuito.nome} preco="R$ 0" sobre={SOBRE_O_PLANO.gratuito} itens={vantagens(catalogo.gratuito.limites).slice(0, 4)} />
+        {catalogo.passes.map((p) => (
+          <CartaoPlano key={p.passe} tom={TONS[p.passe]} rotulo={p.passe === "galera" ? "Mais escolhido" : "Por viagem"} nome={p.nome} preco={reais(p.valor)} periodo="por viagem" sobre={SOBRE_O_PLANO[p.passe]} itens={vantagens(p.limites).slice(0, 4)}>
+            {!vende ? null : escolhendo === p.passe ? (
+              <EscolherViagem passe={p.passe} tom={TONS[p.passe]} />
+            ) : (
+              <Button variant="grafite" onClick={() => setEscolhendo(p.passe)}>
+                Comprar o {p.nome}
+              </Button>
+            )}
+          </CartaoPlano>
+        ))}
+        <CartaoPlano
+          tom={TONS.assinatura}
+          rotulo="Quem viaja muito"
+          nome="Assinatura"
+          preco={anual ? reais(anual.valor) : ""}
+          periodo="por ano"
+          sobre={`${mensal ? `Ou ${reais(mensal.valor)} por mês. ` : ""}${SOBRE_O_PLANO.assinatura}`}
+          itens={["Passe Galera em todas as suas viagens", "Quantas viagens quiser ao mesmo tempo"]}
+        >
+          {vende || assinatura ? (
+            <Button asChild>
+              <Link to="/assinatura">{assinatura ? "Ver minha Assinatura" : "Assinar"}</Link>
             </Button>
-          )}
+          ) : null}
         </CartaoPlano>
-      ))}
-      <CartaoPlano
-        tom={TONS.assinatura}
-        rotulo="Quem viaja muito"
-        nome="Assinatura"
-        preco={anual ? reais(anual.valor) : ""}
-        periodo="por ano"
-        sobre={`${mensal ? `Ou ${reais(mensal.valor)} por mês. ` : ""}${SOBRE_O_PLANO.assinatura}`}
-        itens={["Passe Galera em todas as suas viagens", "Quantas viagens quiser ao mesmo tempo"]}
-      >
-        <Button asChild>
-          <Link to="/assinatura">{assinatura ? "Ver minha Assinatura" : "Assinar"}</Link>
-        </Button>
-      </CartaoPlano>
-    </ul>
+      </ul>
+    </>
+  );
+}
+
+/** Criada para o Passe: o convite fica fechado até ele ser pago. Igual ao app. */
+export function EsperandoPasse() {
+  return (
+    <p role="status" className="flex items-start gap-3 rounded-3xl bg-sol-claro p-5 text-grafite">
+      <Lock aria-hidden className="mt-0.5 size-5 shrink-0" />
+      <span>
+        <span className="block font-bold">Essa viagem está esperando o Passe</span>
+        O convite abre assim que ele for pago. Ou assine para criar quantas viagens quiser.
+      </span>
+    </p>
+  );
+}
+
+/** A compra ainda não abriu (sem a chave da Pagar.me na API). Igual ao app. */
+export function CompraFechada() {
+  return (
+    <div role="status" className="flex items-start gap-3 rounded-3xl border border-borda bg-white p-5">
+      <Clock aria-hidden className="mt-0.5 size-5 shrink-0 text-texto-3" />
+      <p>
+        <span className="block font-bold">A compra dos planos abre em breve</span>
+        <span className="text-texto-2">Ainda não dá para pagar por aqui. Enquanto isso, tudo segue no Gratuito, sem cobrar nada.</span>
+      </p>
+    </div>
   );
 }
 
@@ -150,18 +183,23 @@ function CartaoPlano({ tom, rotulo, nome, preco, periodo, sobre, itens, children
   );
 }
 
-/** Para qual viagem é o Passe: abre o plano dela com o Passe já escolhido. */
+/** Para qual viagem é o Passe: abre o plano dela com o Passe já escolhido, ou cria uma nova para ele. */
 function EscolherViagem({ passe, tom }: { passe: Passe; tom: Tom }) {
   const viagens = useViagens();
   const lista = viagensParaPasse(viagens.data ?? []).filter((v) => podeComprarPasse(v.plano, passe));
   if (!viagens.data) return <p>Carregando suas viagens…</p>;
+  const criar = (
+    <Button asChild variant={lista.length ? "contorno" : "grafite"}>
+      <Link to="/viagens/nova" search={{ passe }}>
+        <Plus aria-hidden /> Criar nova viagem
+      </Link>
+    </Button>
+  );
   if (!lista.length)
     return (
       <>
-        <p>O Passe é para uma viagem. Crie a viagem primeiro e libere por lá.</p>
-        <Button asChild variant="grafite">
-          <Link to="/viagens/nova">Criar viagem</Link>
-        </Button>
+        <p>O Passe é para uma viagem. Crie a viagem e já libere ela.</p>
+        {criar}
       </>
     );
   return (
@@ -185,6 +223,7 @@ function EscolherViagem({ passe, tom }: { passe: Passe; tom: Tom }) {
           <ChevronRight aria-hidden className="size-5 text-texto-3" />
         </Link>
       ))}
+      {criar}
     </>
   );
 }

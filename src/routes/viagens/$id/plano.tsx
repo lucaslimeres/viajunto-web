@@ -7,7 +7,7 @@ import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Pilulas } from "@/features/viagens/contas";
-import { EscolherCartao, Uso } from "@/features/viagens/planos";
+import { CompraFechada, EscolherCartao, EsperandoPasse, Uso } from "@/features/viagens/planos";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { useCobranca, useComprarPasse, useCompraPasse, usePlanoDaViagem, usePlanos } from "@/lib/consultas";
@@ -57,6 +57,7 @@ function Conteudo({ viagemId, plano, catalogo, passe }: { viagemId: string; plan
         <Selo tom={plano.origem === "gratuito" ? "areia" : "piscina"}>{origemDoPlano(plano)}</Selo>
         <h1 className="font-display text-4xl leading-tight">{plano.nome}</h1>
       </div>
+      {plano.esperandoPasse ? <EsperandoPasse /> : null}
       <section className="flex flex-col gap-4 rounded-3xl border border-borda bg-white p-5">
         <Uso rotulo="Pessoas" usado={plano.uso.membros} limite={l.membros} />
         <Uso rotulo="Desafios e votações" usado={plano.uso.desafios} limite={l.desafios} />
@@ -68,11 +69,12 @@ function Conteudo({ viagemId, plano, catalogo, passe }: { viagemId: string; plan
       ) : plano.opcoes.length === 0 ? (
         <p className="text-texto-2">Tudo liberado nessa viagem. Agora é só curtir!</p>
       ) : !catalogo.chavePublica ? (
-        <p className="text-texto-2">A compra dos Passes abre em breve. Por enquanto, tudo segue no plano de agora.</p>
+        <CompraFechada />
       ) : (
         <Comprar viagemId={viagemId} plano={plano} catalogo={catalogo} inicial={passe} aoComprar={(c) => setCompraId(c.id)} />
       )}
-      {plano.podeAssinar && plano.opcoes.length > 0 && !atual ? <OuAssine catalogo={catalogo} /> : null}
+      {/* Sem a compra aberta, a Assinatura também não fecha: nada de levar para uma tela sem saída. */}
+      {plano.podeAssinar && catalogo.chavePublica && plano.opcoes.length > 0 && !atual ? <OuAssine catalogo={catalogo} /> : null}
     </div>
   );
 }
