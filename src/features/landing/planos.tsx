@@ -34,8 +34,8 @@ export function Planos() {
         ))}
       </ul>
       <p className="text-sm text-texto-3">
-        Os planos pagos chegam em breve. Por enquanto, tudo o que já está no app é grátis. O Passe pode ser lançado como despesa da viagem e dividido
-        automaticamente entre o grupo.
+        O Passe se compra dentro da viagem, no Pix ou no cartão, e qualquer pessoa do grupo pode pagar. Dá para lançar como despesa da viagem e dividir
+        automaticamente entre a galera. A Assinatura é no cartão e dá para cancelar quando quiser.
       </p>
     </Secao>
   );

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { Pagina } from "@/components/layout";
 import { Aviso, Campo, Carregando } from "@/components/ui/app";
+import { ErroOuPlano } from "@/features/viagens/planos";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Pilulas } from "@/features/viagens/contas";
@@ -183,10 +184,10 @@ function Itens({ viagemId, nota, membros, grupos }: { viagemId: string; nota: No
           <span className="flex-1 font-semibold">Sua parte nesta nota</span>
           <span className="text-xl font-bold">{simulacao.data ? reais(simulacao.data.minhaParte) : "…"}</span>
         </div>
-        <Aviso>{simulacao.isError ? mensagemErro(simulacao.error) : null}</Aviso>
+        <ErroOuPlano erro={simulacao.isError ? simulacao.error : null} viagemId={viagemId} />
       </div>
 
-      <Aviso>{lancar.isError ? mensagemErro(lancar.error) : null}</Aviso>
+      <ErroOuPlano erro={lancar.isError ? lancar.error : null} viagemId={viagemId} />
       <Button type="submit" tamanho="grande" disabled={lancar.isPending || esperando}>
         Lançar nas contas
       </Button>

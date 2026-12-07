@@ -39,7 +39,8 @@ export type Membro = { id: string; nome: string; papel: Papel; entrouEm: string;
 export type Convite = { codigo: string; link: string };
 
 /** GET /viagens/:id */
-export type Viagem = DadosViagem & { id: string; papel: Papel; convite: Convite; membros: Membro[] };
+/** `plano` vem da API a partir da 2.0. */
+export type Viagem = DadosViagem & { id: string; papel: Papel; convite: Convite; membros: Membro[]; plano?: ResumoPlano };
 
 /** GET /convites/:codigo (público) */
 export type PreviaConvite = { codigo: string; viagem: DadosViagem; organizador: string | null; totalMembros: number };
@@ -86,7 +87,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -355,3 +356,57 @@ export type Figurinha = {
 };
 
 export type Premiacao = { viagem: { id: string; nome: string }; figurinhas: Figurinha[]; faltam: number };
+
+// --- 2.0: planos e pagamento ---
+
+export type Passe = "viagem" | "galera";
+export type NomePlano = "gratuito" | Passe;
+export type PlanoAssinatura = "mensal" | "anual";
+export type OrigemPlano = "gratuito" | "passe" | "assinatura";
+
+/** `null`: sem limite. */
+export type LimitesPlano = { membros: number; desafios: number | null; fotos: number; notas: number | null; porItem: boolean; marcaDagua: boolean };
+
+export type ResumoPlano = { plano: NomePlano; nome: string; origem: OrigemPlano; membros: number };
+
+export type Catalogo = {
+  passes: { passe: Passe; nome: string; valor: number; limites: LimitesPlano }[];
+  assinaturas: { plano: PlanoAssinatura; nome: string; valor: number }[];
+  gratuito: { nome: string; limites: LimitesPlano; viagensAtivas: number };
+  /** Para tokenizar o cartão direto na Pagar.me. `null`: a compra ainda não abriu. */
+  chavePublica: string | null;
+  /** `false`: a compra fica só no site. */
+  compraNoApp: boolean;
+};
+
+export type CartaoSalvo = { id: string; bandeira: string | null; final: string | null; validade: string | null; principal: boolean };
+
+export type SituacaoAssinatura = "ativa" | "atrasada" | "cancelada";
+export type Assinatura = { plano: PlanoAssinatura; nome: string; valor: number; situacao: SituacaoAssinatura; valeAte: string; cartaoId: string | null };
+
+export type Cobranca = { cadastro: boolean; cartoes: CartaoSalvo[]; assinatura: Assinatura | null };
+
+export type SituacaoCompra = "aguardando" | "paga" | "falhou" | "expirada";
+export type CompraPasse = {
+  id: string;
+  viagemId: string | null;
+  passe: Passe;
+  nome: string;
+  valor: number;
+  metodo: "pix" | "cartao";
+  situacao: SituacaoCompra;
+  pix: { copiaCola: string; expiraEm: string | null } | null;
+  cartaoFinal: string | null;
+  pagaEm: string | null;
+  criadoEm: string;
+};
+
+export type PlanoViagem = {
+  plano: NomePlano;
+  nome: string;
+  origem: OrigemPlano;
+  limites: LimitesPlano;
+  uso: { membros: number; desafios: number; fotos: number; notas: number };
+  opcoes: { passe: Passe; nome: string; valor: number; membros: number }[];
+  compraAguardando: CompraPasse | null;
+};

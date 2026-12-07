@@ -75,6 +75,24 @@ function Termos() {
         </ul>
       </Secao>
 
+      <Secao titulo="Planos e pagamento">
+        <ul>
+          <li>
+            O plano <strong>Gratuito</strong> tem limites (pessoas, desafios, fotos e notas por viagem). Os <strong>Passes</strong> liberam mais em uma viagem,
+            para todo mundo dela, e são pagos uma vez só, no Pix ou no cartão. A <strong>Assinatura</strong>, mensal ou anual, é no cartão e libera o Passe
+            Galera em todas as viagens que você organiza.
+          </li>
+          <li>
+            A Assinatura renova sozinha no fim de cada período. Dá para cancelar a qualquer hora em "Planos e pagamento"; ela não renova mais e o que já foi
+            pago vale até o fim do período.
+          </li>
+          <li>
+            Os pagamentos são processados pela Pagar.me. Pelo Código de Defesa do Consumidor, você pode desistir da compra em até 7 dias: escreva para{" "}
+            <LinkEmail assunto="Reembolso" /> e devolvemos o valor.
+          </li>
+        </ul>
+      </Secao>
+
       <Secao titulo="O que o Viajunto não faz">
         <p>
           O Viajunto organiza a viagem, mas não vende passagens, hospedagem nem passeios, e não responde pelo que é combinado entre as pessoas do grupo ou

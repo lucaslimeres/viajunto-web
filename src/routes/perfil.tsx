@@ -63,6 +63,14 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
         </Button>
       </form>
 
+      <Link to="/pagamento" className="mb-4 flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white px-5 py-4 hover:border-borda-forte">
+        <span className="flex-1">
+          <span className="block font-bold">Planos e pagamento</span>
+          <span className="block text-sm text-texto-3">Assinatura, cartões e dados de cobrança</span>
+        </span>
+        <ChevronRight aria-hidden className="size-5 text-texto-3" />
+      </Link>
+
       <Link to="/pix" className="mb-10 flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white px-5 py-4 hover:border-borda-forte">
         <span className="flex-1">
           <span className="block font-bold">Chave Pix</span>

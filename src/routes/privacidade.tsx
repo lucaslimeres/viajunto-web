@@ -90,7 +90,12 @@ function Privacidade() {
           e-mail, só para responder, e não ficam guardados no Viajunto.
         </p>
         <p>
-          <strong>O que não coletamos:</strong> localização, contatos, fotos que você não escolheu enviar, dados de cartão ou de conta bancária, identificador de publicidade. Não usamos ferramentas
+          <strong>Pagamento (Passes e Assinatura):</strong> guardamos o que foi comprado, o valor, a forma (Pix ou cartão), a situação e, do cartão, só a
+          bandeira, os 4 últimos números e a validade. O número completo e o código de segurança vão do seu aparelho direto para a Pagar.me e nunca chegam
+          no Viajunto. Seu CPF e celular, pedidos para pagar, também vão só para a Pagar.me: guardamos apenas o código do seu cadastro lá.
+        </p>
+        <p>
+          <strong>O que não coletamos:</strong> localização, contatos, fotos que você não escolheu enviar, número de cartão ou dados de conta bancária, identificador de publicidade. Não usamos ferramentas
           de anúncio nem de rastreamento.
         </p>
       </Secao>
@@ -148,6 +153,10 @@ function Privacidade() {
             <strong>Secretaria da Fazenda do estado (Sefaz) e Infosimples</strong>: para buscar os itens da nota fiscal. No app, o celular abre primeiro a
             página pública da nota na Sefaz e manda essa página para o Viajunto ler. Se não der, e no site, a busca é feita pela Infosimples, que recebe só a
             chave de acesso ou o link do QR Code da nota.
+          </li>
+          <li>
+            <strong>Pagar.me</strong>: processa os pagamentos dos Passes e da Assinatura (Pix e cartão de crédito). Recebe seu nome, e-mail, CPF, celular e os
+            dados do cartão, que ficam guardados lá com segurança, seguindo as regras do setor de cartões (PCI DSS).
           </li>
           <li>
             <strong>Vercel</strong>: hospedagem do site.
