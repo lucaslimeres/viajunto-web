@@ -7,10 +7,10 @@ export const esquemaNome = z.object({
   nome: z.string().trim().min(1, { error: "Diga como a galera te chama." }).max(40, { error: "Use até 40 letras." }),
 });
 
+/** Nome e datas. Desde a 2.1 os destinos vêm da lista (campo inteligente) e podem ficar para depois. */
 export const esquemaViagem = z
   .object({
     nome: z.string().trim().min(1, { error: "Dê um nome para a viagem." }).max(60, { error: "Use até 60 letras no nome." }),
-    destino: z.string().trim().min(1, { error: "Diga para onde vocês vão." }).max(80, { error: "Use até 80 letras no destino." }),
     dataIda: z.string({ error: "Escolha a data de ida." }).min(1, { error: "Escolha a data de ida." }),
     dataVolta: z.string({ error: "Escolha a data de volta." }).min(1, { error: "Escolha a data de volta." }),
   })

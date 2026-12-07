@@ -37,7 +37,9 @@ function EditarViagem() {
       <Voltar to="/viagens/$id" params={{ id }} rotulo={v.nome} />
       <h1 className="font-display mb-8 text-4xl leading-tight">Editar viagem</h1>
       <FormularioViagem
-        inicial={{ nome: v.nome, destino: v.destino, dataIda: v.dataIda, dataVolta: v.dataVolta }}
+        inicial={{ nome: v.nome, dataIda: v.dataIda, dataVolta: v.dataVolta }}
+        destinosIniciais={(v.destinos ?? []).map((d) => ({ lugarId: d.lugarId, nome: d.nome }))}
+        destinoAntigo={v.destinos?.length || v.destino === "A definir" ? undefined : v.destino}
         tituloBotao="Salvar"
         enviando={editar.isPending}
         erro={editar.isError ? mensagemErro(editar.error) : excluir.isError ? mensagemErro(excluir.error) : null}

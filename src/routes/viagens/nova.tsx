@@ -26,7 +26,7 @@ function NovaViagem() {
     <Pagina>
       <Voltar to={passe ? "/pagamento" : "/viagens"} rotulo={passe ? "Planos e pagamento" : "Suas viagens"} />
       <h1 className="font-display mb-3 text-4xl leading-tight">Nova viagem</h1>
-      <p className="mb-8 text-lg text-texto-2">O básico para chamar a galera. Dá para mudar depois.</p>
+      <p className="mb-8 text-lg text-texto-2">O básico para chamar a galera. Acomodação e locomoção vocês definem depois, juntos.</p>
       {passe ? (
         <p className="mb-8 flex items-start gap-3 rounded-3xl bg-piscina-claro p-5 text-tinta-piscina">
           <Sparkles aria-hidden className="mt-0.5 size-5 shrink-0" />
