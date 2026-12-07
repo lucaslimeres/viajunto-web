@@ -7,6 +7,7 @@ import { Simbolo } from "@/components/logo";
 import { Aviso, Carregando, Confirmar } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
+import { EsperandoPasse } from "@/features/viagens/planos";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { useRenovarConvite, useViagem } from "@/lib/consultas";
@@ -57,6 +58,12 @@ function Convidar() {
       <p className="mb-8 text-lg text-texto-2">
         {nova ? "Agora falta o mais importante: chamar a galera. " : ""}Mande o link no grupo do WhatsApp. Quem abrir entra pelo app ou aqui pelo site.
       </p>
+
+      {v.esperandoPasse ? (
+        <Link to="/viagens/$id/plano" params={{ id }} className="mb-6 block hover:opacity-90">
+          <EsperandoPasse />
+        </Link>
+      ) : null}
 
       <div className="mb-6 rounded-3xl border border-borda bg-white p-6 text-center">
         <p className="rotulo mb-2 text-texto-3">Código do convite</p>
