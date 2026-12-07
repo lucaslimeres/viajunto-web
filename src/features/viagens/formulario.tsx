@@ -20,7 +20,8 @@ export function FormularioViagem({
   inicial?: FormViagem;
   tituloBotao: string;
   enviando: boolean;
-  erro: string | null;
+  /** Texto do erro, ou um elemento pronto (como o aviso do limite do plano). */
+  erro: ReactNode;
   aoEnviar: (dados: DadosViagem) => void;
   extras?: ReactNode;
 }) {
@@ -34,7 +35,7 @@ export function FormularioViagem({
         <Campo rotulo="Ida" type="date" erro={e.dataIda?.message} {...form.register("dataIda")} />
         <Campo rotulo="Volta" type="date" erro={e.dataVolta?.message} {...form.register("dataVolta")} />
       </div>
-      <Aviso>{erro}</Aviso>
+      {typeof erro === "string" ? <Aviso>{erro}</Aviso> : erro}
       <Button type="submit" tamanho="grande" disabled={enviando} className="mt-2">
         {enviando ? "Salvando…" : tituloBotao}
       </Button>

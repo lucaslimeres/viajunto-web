@@ -1,9 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ErroOuPlano } from "@/features/viagens/planos";
 import { Pagina } from "@/components/layout";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { FormularioViagem } from "@/features/viagens/formulario";
 import { Voltar } from "@/features/viagens/voltar";
-import { mensagemErro } from "@/lib/api";
 import { useCriarViagem } from "@/lib/consultas";
 
 export const Route = createFileRoute("/viagens/nova")({
@@ -25,7 +25,7 @@ function NovaViagem() {
       <FormularioViagem
         tituloBotao="Criar viagem"
         enviando={criar.isPending}
-        erro={criar.isError ? mensagemErro(criar.error) : null}
+        erro={criar.isError ? <ErroOuPlano erro={criar.error} /> : null}
         aoEnviar={(dados) =>
           criar.mutate(dados, { onSuccess: (v) => void navigate({ to: "/viagens/$id/convidar", params: { id: v.id }, search: { nova: true }, replace: true }) })
         }

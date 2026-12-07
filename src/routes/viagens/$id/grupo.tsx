@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Pagina } from "@/components/layout";
 import { Aviso, Campo, Carregando, Confirmar } from "@/components/ui/app";
+import { ErroOuPlano } from "@/features/viagens/planos";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Marcar } from "@/features/viagens/contas";
@@ -79,7 +80,7 @@ function Formulario({ viagemId, membros, grupo }: { viagemId: string; membros: M
           ))}
         </fieldset>
         {enviou && erroMembros ? <Aviso>{erroMembros}</Aviso> : null}
-        <Aviso>{salvar.isError ? mensagemErro(salvar.error) : null}</Aviso>
+        <ErroOuPlano erro={salvar.isError ? salvar.error : null} viagemId={viagemId} />
         <Button type="submit" tamanho="grande" disabled={salvar.isPending}>
           Salvar grupo
         </Button>

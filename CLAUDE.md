@@ -20,23 +20,23 @@
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
-    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; da 1.5, `ler-nota` e `nota`; da 1.6, `desafios`, `desafios/$desafioId` e `criar-desafio`; da 1.7, `galeria` e `foto`; e, da 1.9, `premiacao` (o álbum da galera) e `figurinha` (o card dos stories: compartilhar pelo navegador ou baixar o PNG)), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), `denunciar` e `bloqueados`.
+    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; da 1.5, `ler-nota` e `nota`; da 1.6, `desafios`, `desafios/$desafioId` e `criar-desafio`; da 1.7, `galeria` e `foto`; e, da 1.9, `premiacao` (o álbum da galera) e `figurinha` (o card dos stories: compartilhar pelo navegador ou baixar o PNG); e, da 2.0, `plano` (o plano da viagem e a compra do Passe no Pix ou no cartão)), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), da 2.0 `pagamento`, `assinatura`, `cartao` e `cobranca`, `denunciar` e `bloqueados`.
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e contato).
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
   `/entrar`, sem nome → `/nome`).
-- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
+- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), as peças dos planos (`planos.tsx`: o erro com "Ver planos", a escolha do cartão e a barra de uso), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
 - `src/components/ui/`: botão, input e `app.tsx` (avatar, selo, campo, aviso, confirmação). `logo.tsx` e `layout.tsx` têm o cabeçalho e o
   rodapé.
 - `src/lib/`:
   - `api.ts`: cliente HTTP;
   - `tipos.ts`: contratos com a API;
   - `config.ts`: variáveis de ambiente;
-  - `planos.ts` e `conteudo.ts`: textos e preços da landing;
+  - `planos.ts` e `conteudo.ts`: textos e preços da landing. O fim do `planos.ts` (regras de tela dos planos, 2.0) é igual ao do mobile;
   - `sessao.tsx` + `sessao-contexto.ts`: token no `localStorage`, usuário logado e para onde
     ir depois do login;
-  - `consultas.ts`, `convite.ts`, `datas.ts`, `desafios.ts`, `dinheiro.ts`, `esquemas.ts`, `figurinhas.ts`, `fotos.ts`, `links.ts`, `nota.ts`: iguais aos do `viajunto-mobile`.
+  - `consultas.ts`, `convite.ts`, `datas.ts`, `desafios.ts`, `dinheiro.ts`, `esquemas.ts`, `figurinhas.ts`, `fotos.ts`, `links.ts`, `nota.ts`, e da 2.0 `cartao.ts` e `pagarme.ts` (a tokenização do cartão direto na Pagar.me): iguais aos do `viajunto-mobile`.
 - `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
@@ -61,6 +61,8 @@
   - Na 1.9, o card da figurinha precisa do token, então vem por `baixar()` de `lib/api.ts` (não
     dá para pôr o link da API direto num `<img>`). O site compartilha com `navigator.share`
     quando o navegador aceita arquivo (no celular) e, se não, oferece baixar o PNG.
+  - Na 2.0, o site sempre vende (o `compraNoApp` da API só vale para o app). Número e CVV do
+    cartão vão do navegador direto para a Pagar.me (`tokenizarCartao`); a API recebe só o token.
   - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.
   - Sem `VITE_API_URL`, `request` lança `ApiError` com o código `api_indisponivel`, e a

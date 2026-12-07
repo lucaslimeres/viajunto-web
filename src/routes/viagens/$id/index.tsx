@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Bell, CalendarDays, Car, ChevronRight, House, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, UserPlus } from "lucide-react";
+import { Bell, CalendarDays, Car, ChevronRight, House, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -73,6 +73,24 @@ function TelaViagem() {
           <CalendarDays aria-hidden className="size-5" /> {periodo(v.dataIda, v.dataVolta)}
         </p>
       </section>
+
+      {v.plano ? (
+        <Link
+          to="/viagens/$id/plano"
+          params={{ id }}
+          aria-label={`Plano da viagem: ${v.plano.nome}`}
+          className={`mb-6 flex min-h-11 items-center gap-3 rounded-3xl border p-4 ${v.plano.origem === "gratuito" ? "border-borda bg-white hover:border-borda-forte" : "border-piscina bg-piscina-claro text-tinta-piscina"}`}
+        >
+          <Sparkles aria-hidden className="size-5 shrink-0" />
+          <span className="flex-1">
+            <span className="block font-bold">{v.plano.nome}</span>
+            <span className={v.plano.origem === "gratuito" ? "block text-sm text-texto-3" : "block text-sm"}>
+              {v.plano.origem === "gratuito" ? `Até ${v.plano.membros} pessoas. Com um Passe, a galera libera mais.` : `Até ${v.plano.membros} pessoas e o resto liberado.`}
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-5" />
+        </Link>
+      ) : null}
 
       <nav aria-label="Da viagem" className="mb-8 grid grid-cols-2 gap-3">
         <Link to="/viagens/$id/info" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">

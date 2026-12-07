@@ -730,6 +730,88 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     expect((await download).suggestedFilename()).toBe("figurinha-1.png");
   });
 
+  test("2.0: cadastra o cartão na Pagar.me e compra o Passe Galera no Pix", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    const gratuito = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    const pago = (membros: number) => ({ membros, desafios: null, fotos: 3000, notas: null, porItem: true, marcaDagua: false });
+    const cartoes: unknown[] = [];
+    let cadastro = false;
+    let paga = false;
+    let tokenNaApi: unknown = null;
+    const compra = () => ({
+      id: "c1", viagemId: "v-carnaval", passe: "galera", nome: "Passe Galera", valor: 4990, metodo: "pix", situacao: paga ? "paga" : "aguardando",
+      pix: paga ? null : { copiaCola: "00020126pix-teste", expiraEm: "2027-01-01T12:00:00Z" }, cartaoFinal: null, pagaEm: paga ? "2026-12-07T12:00:00Z" : null, criadoEm: "2026-12-07T11:00:00Z",
+    });
+    // O cartão vai só para a Pagar.me, que devolve o token.
+    await page.route("https://api.pagar.me/**", (rota) => {
+      const card = JSON.parse(rota.request().postData() ?? "{}").card;
+      expect(card).toEqual({ number: "4111111111111111", holder_name: "ANA PAULA", exp_month: 12, exp_year: 30, cvv: "123" });
+      return rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "token_abc" }), headers: { "access-control-allow-origin": "*" } });
+    });
+    await page.route(`${API}/**`, async (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      const json = (status: number, dados?: unknown) => rota.fulfill({ status, contentType: "application/json", body: dados === undefined ? "" : JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fallback();
+      if (chave === "GET /planos")
+        return json(200, {
+          passes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, limites: pago(12) }, { passe: "galera", nome: "Passe Galera", valor: 4990, limites: pago(30) }],
+          assinaturas: [{ plano: "mensal", nome: "Assinatura mensal", valor: 2490 }, { plano: "anual", nome: "Assinatura anual", valor: 11990 }],
+          gratuito: { nome: "Gratuito", limites: gratuito, viagensAtivas: 1 }, chavePublica: "pk_test_x", compraNoApp: true,
+        });
+      if (chave === "GET /eu/cobranca") return json(200, { cadastro, cartoes: [...cartoes], assinatura: null });
+      if (chave === "PUT /eu/cobranca") {
+        expect(corpo).toEqual({ cpf: "52998224725", telefone: "11987654321" });
+        cadastro = true;
+        return json(204);
+      }
+      if (chave === "POST /eu/cartoes") {
+        tokenNaApi = corpo;
+        const c = { id: "k1", bandeira: "visa", final: "1111", validade: "12/30", principal: true };
+        cartoes.push(c);
+        return json(201, c);
+      }
+      if (chave === "GET /viagens/v-carnaval/plano")
+        return json(200, paga
+          ? { plano: "galera", nome: "Passe Galera", origem: "passe", limites: pago(30), uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [], compraAguardando: null }
+          : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", limites: gratuito, uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, membros: 12 }, { passe: "galera", nome: "Passe Galera", valor: 4990, membros: 30 }], compraAguardando: null });
+      if (chave === "POST /viagens/v-carnaval/passes") {
+        expect(corpo).toEqual({ passe: "galera", metodo: "pix" });
+        return json(201, compra());
+      }
+      if (chave === "GET /viagens/v-carnaval/passes/c1") return json(200, compra());
+      return rota.fallback();
+    });
+
+    // Dados de cobrança e cartão, pelo perfil.
+    await page.goto("/pagamento");
+    await page.getByRole("link", { name: /Dados de cobrança/ }).click();
+    await page.getByLabel("CPF").fill("52998224725");
+    await expect(page.getByLabel("CPF")).toHaveValue("529.982.247-25");
+    await page.getByLabel("Celular com DDD").fill("11987654321");
+    await page.getByRole("button", { name: "Salvar dados" }).click();
+    await expect(page.getByRole("heading", { name: "Planos e pagamento" })).toBeVisible();
+    await page.getByRole("link", { name: "Adicionar cartão" }).click();
+    await page.getByLabel("Número do cartão").fill("4111111111111111");
+    await page.getByLabel("Nome impresso no cartão").fill("Ana Paula");
+    await page.getByLabel("Mês").fill("12");
+    await page.getByLabel("Ano").fill("30");
+    await page.getByLabel("CVV").fill("123");
+    await page.getByRole("button", { name: "Salvar cartão" }).click();
+    await expect(page.getByText("Visa •••• 1111")).toBeVisible();
+    expect(tokenNaApi).toEqual({ token: "token_abc" });
+
+    // O Passe, no Pix, dentro da viagem.
+    await page.goto("/viagens/v-carnaval/plano");
+    await expect(page.getByLabel("Desafios e votações: 3 de 3")).toBeVisible();
+    await page.getByRole("button", { name: "Pagar R$ 49,90 no Pix" }).click();
+    await expect(page.getByText("00020126pix-teste")).toBeVisible();
+    paga = true;
+    await expect(page.getByRole("heading", { name: "Passe Galera liberado!" })).toBeVisible({ timeout: 10_000 });
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {
