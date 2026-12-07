@@ -112,6 +112,10 @@ function Assinar({ cobranca, catalogo, cancelada }: { cobranca: Cobranca; catalo
             </Link>
           </Button>
           <p className="text-sm text-texto-3">A cobrança se renova sozinha. Dá para cancelar aqui a qualquer hora, e o que já foi pago vale até o fim do período.</p>
+          <p className="flex flex-wrap justify-center gap-x-6 text-sm">
+            <Link to="/termos" className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-2 hover:text-link-hover">Termos de uso</Link>
+            <Link to="/privacidade" className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-2 hover:text-link-hover">Política de privacidade</Link>
+          </p>
           <Aviso>{assinar.isError ? mensagemErro(assinar.error) : null}</Aviso>
           <Button type="submit" variant="piscina" tamanho="grande" disabled={assinar.isPending || !escolhido}>
             Assinar por {reais(valor)}
