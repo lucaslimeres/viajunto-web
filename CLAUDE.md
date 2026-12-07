@@ -20,14 +20,14 @@
 - `src/routes/`: páginas.
   - `index` (landing) e as institucionais (`privacidade`, `termos`, `excluir-conta`, `suporte`).
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
-    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; da 1.5, `ler-nota` e `nota`; da 1.6, `desafios`, `desafios/$desafioId` e `criar-desafio`; da 1.7, `galeria` e `foto`; e, da 1.9, `premiacao` (o álbum da galera) e `figurinha` (o card dos stories: compartilhar pelo navegador ou baixar o PNG); e, da 2.0, `plano` (o plano da viagem e a compra do Passe no Pix ou no cartão)), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), da 2.0 `pagamento`, `assinatura`, `cartao` e `cobranca`, `denunciar` e `bloqueados`, e o painel administrativo `admin/` (`index` dashboard, `financeiro`, `viagens/` com o detalhe e o Passe de cortesia, e `administradores`), só para quem tem `admin` em `GET /eu` e só no site (o app não tem).
+    denunciar, bloquear e tirar; da 1.1, `info`, `editar-info`, `roteiro`, `programa` e `dia`; da 1.2, `notificacoes`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; da 1.5, `ler-nota` e `nota`; da 1.6, `desafios`, `desafios/$desafioId` e `criar-desafio`; da 1.7, `galeria` e `foto`; e, da 1.9, `premiacao` (o álbum da galera) e `figurinha` (o card dos stories: compartilhar pelo navegador ou baixar o PNG); e, da 2.0, `plano` (o plano da viagem e a compra do Passe no Pix ou no cartão); e, da 2.1, `acomodacao`, `acomodacao-editar`, `locomocao` e `trecho`), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), da 2.0 `pagamento`, `assinatura`, `cartao` e `cobranca`, `denunciar` e `bloqueados`, e o painel administrativo `admin/` (`index` dashboard, `financeiro`, `viagens/` com o detalhe e o Passe de cortesia, e `administradores`), só para quem tem `admin` em `GET /eu` e só no site (o app não tem).
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
 - `src/features/landing/`: seções da landing (hero, seções, planos e contato).
 - `src/features/admin/`: as peças do painel administrativo (números, barras por dia e a tabela de compras).
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
   `/entrar`, sem nome → `/nome`).
-- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), as peças dos planos (`planos.tsx`: o erro com "Ver planos", a escolha do cartão, a barra de uso e a vitrine dos quatro planos de "Planos e pagamento"), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
+- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), as peças dos planos (`planos.tsx`: o erro com "Ver planos", a escolha do cartão, a barra de uso e a vitrine dos quatro planos de "Planos e pagamento"), o campo inteligente de lugares (`lugares.tsx`, 2.1: país, estado e cidade dos destinos, e o endereço da acomodação, com as sugestões do Google pela API), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
 - `src/components/ui/`: botão, input e `app.tsx` (avatar, selo, campo, aviso, confirmação). `logo.tsx` e `layout.tsx` têm o cabeçalho e o
   rodapé.
 - `src/lib/`:
@@ -37,7 +37,7 @@
   - `planos.ts` e `conteudo.ts`: textos e preços da landing. O fim do `planos.ts` (regras de tela dos planos, 2.0) é igual ao do mobile;
   - `sessao.tsx` + `sessao-contexto.ts`: token no `localStorage`, usuário logado e para onde
     ir depois do login;
-  - `consultas.ts`, `convite.ts`, `datas.ts`, `desafios.ts`, `dinheiro.ts`, `esquemas.ts`, `figurinhas.ts`, `fotos.ts`, `links.ts`, `nota.ts`, e da 2.0 `cartao.ts` e `pagarme.ts` (a tokenização do cartão direto na Pagar.me): iguais aos do `viajunto-mobile`.
+  - `consultas.ts`, `convite.ts`, `datas.ts`, `desafios.ts`, `dinheiro.ts`, `esquemas.ts`, `figurinhas.ts`, `fotos.ts`, `links.ts`, `nota.ts`, `configuracao.ts` (2.1: tipos de acomodação, meios de locomoção, pendências e validações), e da 2.0 `cartao.ts` e `pagarme.ts` (a tokenização do cartão direto na Pagar.me): iguais aos do `viajunto-mobile`.
 - `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
@@ -50,7 +50,7 @@
 
 - **Web e app fazem o mesmo.** Cada versão do `docs/planejamento.md` entra no app e no site.
   - Mesmas regras, textos e validações do app. `consultas.ts`, `convite.ts`, `datas.ts`,
-    `desafios.ts`, `dinheiro.ts`, `esquemas.ts`, `figurinhas.ts`, `fotos.ts`, `links.ts` e `nota.ts` são cópias dos do mobile: mudou lá, mude aqui.
+    `desafios.ts`, `dinheiro.ts`, `esquemas.ts`, `figurinhas.ts`, `fotos.ts`, `links.ts`, `nota.ts` e `configuracao.ts` são cópias dos do mobile: mudou lá, mude aqui.
   - Exceção da 1.5: o site não tem câmera nem a leitura gratuita pela página da Sefaz (o
     navegador não deixa ler outra página). Lá a pessoa cola o link do QR Code ou digita a
     chave, e a API vai direto pela consulta paga.
