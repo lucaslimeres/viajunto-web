@@ -1,4 +1,4 @@
-import type { InfoViagem, TipoRoteiro } from "@/lib/tipos";
+import type { InfoHospedagem, TipoRoteiro } from "@/lib/tipos";
 import { diaEHora } from "@/lib/datas";
 
 /** Cor do ponto de cada tipo de programa na linha do tempo (igual ao app). */
@@ -11,10 +11,9 @@ export const COR_TIPO: Record<TipoRoteiro, string> = {
   outro: "bg-borda-forte",
 };
 
-export function estaVazia(i: InfoViagem) {
+/** A acomodação ainda sem nenhuma das informações opcionais. */
+export function estaVazia(i: InfoHospedagem) {
   return (
-    !i.endereco &&
-    !i.enderecoDetalhe &&
     !diaEHora(i.checkIn.data, i.checkIn.hora) &&
     !i.checkIn.nota &&
     !diaEHora(i.checkOut.data, i.checkOut.hora) &&

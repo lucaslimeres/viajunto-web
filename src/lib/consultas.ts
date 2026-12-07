@@ -1,14 +1,13 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosInfo, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
   viagem: (id: string) => ["viagens", id] as const,
   convite: (codigo: string) => ["convite", codigo] as const,
   bloqueados: ["bloqueados"] as const,
-  info: (id: string) => ["viagens", id, "info"] as const,
   roteiro: (id: string) => ["viagens", id, "roteiro"] as const,
   contas: (id: string) => ["viagens", id, "contas"] as const,
   acerto: (id: string) => ["viagens", id, "acerto"] as const,
@@ -117,14 +116,7 @@ export function useDesbloquear() {
   return useMutation({ mutationFn: (usuarioId: string) => api.desbloquear(usuarioId), onSuccess: () => void invalidar() });
 }
 
-// --- 1.1: informações e roteiro ---
-
-export const useInfo = (viagemId: string) => useQuery({ queryKey: chaves.info(viagemId), queryFn: () => api.info(viagemId) });
-
-export function useSalvarInfo(viagemId: string) {
-  const qc = useQueryClient();
-  return useMutation({ mutationFn: (dados: DadosInfo) => api.salvarInfo(viagemId, dados), onSuccess: (i) => qc.setQueryData(chaves.info(viagemId), i) });
-}
+// --- 1.1: roteiro ---
 
 export const useRoteiro = (viagemId: string) => useQuery({ queryKey: chaves.roteiro(viagemId), queryFn: () => api.roteiro(viagemId) });
 
