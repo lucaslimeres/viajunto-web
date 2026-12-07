@@ -35,7 +35,7 @@ funciona e as telas que precisam da API dizem que "abre em breve".
 | Variável | Uso |
 |---|---|
 | `VITE_API_URL` | URL da API (ex.: `https://viajunto-api-production.up.railway.app`). Vazio = sem backend, e as telas mostram "abre em breve" |
-| `VITE_SITE_URL` | URL pública do site, usada no sitemap, no robots.txt e no link canônico. O padrão é `https://www.viajunto.com.br`, que ainda precisa ser registrado |
+| `VITE_SITE_URL` | URL pública do site, usada no sitemap, no robots.txt e no link canônico. O padrão é `https://www.viajuntoapp.com.br`, o domínio oficial |
 
 ## Páginas
 

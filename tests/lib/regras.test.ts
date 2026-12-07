@@ -8,7 +8,7 @@ describe("convite", () => {
   it("aceita o código solto, com hífen, minúsculo ou dentro do link", () => {
     expect(extrairCodigo("vj7k-2mpq")).toBe("VJ7K2MPQ");
     expect(extrairCodigo(" VJ7K 2MPQ ")).toBe("VJ7K2MPQ");
-    expect(extrairCodigo("https://www.viajunto.com.br/c/VJ7K2MPQ")).toBe("VJ7K2MPQ");
+    expect(extrairCodigo("https://www.viajuntoapp.com.br/c/VJ7K2MPQ")).toBe("VJ7K2MPQ");
     expect(extrairCodigo("VJ7K")).toBeNull();
   });
 
