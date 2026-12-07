@@ -794,7 +794,15 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByLabel("CPF")).toHaveValue("529.982.247-25");
     await page.getByLabel("Celular com DDD").fill("11987654321");
     await page.getByRole("button", { name: "Salvar dados" }).click();
+    // Confirma que salvou: o CPF não volta para a tela, então ela diz que está na Pagar.me.
+    await expect(page.getByRole("heading", { name: "Dados salvos!" })).toBeVisible();
+    await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByRole("heading", { name: "Planos e pagamento" })).toBeVisible();
+    await expect(page.getByText("CPF e celular na Pagar.me", { exact: false })).toBeVisible();
+    await page.getByRole("link", { name: /Dados de cobrança/ }).click();
+    await expect(page.getByText("Seus dados já estão salvos na Pagar.me")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Atualizar dados" })).toBeVisible();
+    await page.getByRole("link", { name: "Planos e pagamento" }).click();
     await page.getByRole("link", { name: "Adicionar cartão" }).click();
     await page.getByLabel("Número do cartão").fill("4111111111111111");
     await page.getByLabel("Nome impresso no cartão").fill("Ana Paula");
@@ -892,6 +900,9 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("A compra dos planos abre em breve")).toBeVisible();
     await expect(page.getByRole("button", { name: /Comprar o/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Assinar" })).toHaveCount(0);
+    await page.goto("/cobranca");
+    await expect(page.getByText("A compra dos planos abre em breve")).toBeVisible();
+    await expect(page.getByLabel("CPF")).toHaveCount(0);
     await page.goto("/viagens/v-carnaval/plano");
     await expect(page.getByText("A compra dos planos abre em breve")).toBeVisible();
     await expect(page.getByRole("link", { name: /Ou assine/ })).toHaveCount(0);
