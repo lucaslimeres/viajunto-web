@@ -761,6 +761,8 @@ test.describe("conta, viagens e convite (API simulada)", () => {
           assinaturas: [{ plano: "mensal", nome: "Assinatura mensal", valor: 2490 }, { plano: "anual", nome: "Assinatura anual", valor: 11990 }],
           gratuito: { nome: "Gratuito", limites: gratuito, viagensAtivas: 1 }, chavePublica: "pk_test_x", compraNoApp: true,
         });
+      if (chave === "GET /viagens")
+        return json(200, [{ id: "v-carnaval", nome: "Carnaval 2027", destino: "Ilhabela, SP", dataIda: "2027-02-06", dataVolta: "2027-02-10", papel: "organizador", convite: { codigo: "VJ7K2MPQ", link: "https://www.viajunto.com.br/c/VJ7K2MPQ" }, membros: [], totalMembros: 2 }]);
       if (chave === "GET /eu/cobranca") return json(200, { cadastro, cartoes: [...cartoes], assinatura: null });
       if (chave === "PUT /eu/cobranca") {
         expect(corpo).toEqual({ cpf: "52998224725", telefone: "11987654321" });
@@ -776,7 +778,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
       if (chave === "GET /viagens/v-carnaval/plano")
         return json(200, paga
           ? { plano: "galera", nome: "Passe Galera", origem: "passe", limites: pago(30), uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [], compraAguardando: null }
-          : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", limites: gratuito, uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, membros: 12 }, { passe: "galera", nome: "Passe Galera", valor: 4990, membros: 30 }], compraAguardando: null });
+          : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", limites: gratuito, uso: { membros: 2, desafios: 3, fotos: 0, notas: 0 }, opcoes: [{ passe: "viagem", nome: "Passe Viagem", valor: 2990, membros: 12 }, { passe: "galera", nome: "Passe Galera", valor: 4990, membros: 30 }], podeAssinar: true, compraAguardando: null });
       if (chave === "POST /viagens/v-carnaval/passes") {
         expect(corpo).toEqual({ passe: "galera", metodo: "pix" });
         return json(201, compra());
@@ -803,9 +805,18 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Visa •••• 1111")).toBeVisible();
     expect(tokenNaApi).toEqual({ token: "token_abc" });
 
-    // O Passe, no Pix, dentro da viagem.
-    await page.goto("/viagens/v-carnaval/plano");
+    // Os quatro planos, e o Passe pede a viagem.
+    for (const plano of ["Gratuito, R$ 0", "Passe Viagem, R$ 29,90 por viagem", "Passe Galera, R$ 49,90 por viagem", "Assinatura, R$ 119,90 por ano"])
+      await expect(page.getByRole("listitem", { name: plano })).toBeVisible();
+    await expect(page.getByText("Ou R$ 24,90 por mês.", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Comprar o Passe Galera" }).click();
+    await page.getByRole("link", { name: "Passe para Carnaval 2027" }).click();
+
+    // O Passe, no Pix, dentro da viagem, já com o Passe Galera escolhido.
+    await expect(page).toHaveURL(/\/viagens\/v-carnaval\/plano\?passe=galera/);
     await expect(page.getByLabel("Desafios e votações: 3 de 3")).toBeVisible();
+    // Quem organiza também pode liberar com a Assinatura.
+    await expect(page.getByRole("link", { name: /Ou assine e libere todas as suas viagens/ })).toHaveAttribute("href", "/assinatura");
     await page.getByRole("button", { name: "Pagar R$ 49,90 no Pix" }).click();
     await expect(page.getByText("00020126pix-teste")).toBeVisible();
     paga = true;

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Copy, CreditCard, PartyPopper, QrCode } from "lucide-react";
+import { Check, ChevronRight, Copy, CreditCard, PartyPopper, QrCode, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -11,11 +12,13 @@ import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { useCobranca, useComprarPasse, useCompraPasse, usePlanoDaViagem, usePlanos } from "@/lib/consultas";
 import { reais } from "@/lib/dinheiro";
-import { CONFERIR_PIX_MS, origemDoPlano, vantagens } from "@/lib/planos";
+import { CONFERIR_PIX_MS, origemDoPlano, porMes, vantagens } from "@/lib/planos";
 import type { Catalogo, CompraPasse, Passe, PlanoViagem } from "@/lib/tipos";
 
 /** O plano da viagem (2.0): o uso, os Passes e a compra no Pix ou no cartão. Qualquer membro compra. Igual ao app. */
 export const Route = createFileRoute("/viagens/$id/plano")({
+  // Vindo de "Planos e pagamento", já chega com o Passe escolhido.
+  validateSearch: z.object({ passe: z.enum(["viagem", "galera"]).optional().catch(undefined) }),
   component: () => (
     <AreaLogada>
       <TelaPlano />
@@ -30,18 +33,19 @@ const METODOS = [
 
 function TelaPlano() {
   const { id } = Route.useParams();
+  const { passe } = Route.useSearch();
   const plano = usePlanoDaViagem(id);
   const catalogo = usePlanos();
   const erro = plano.error ?? catalogo.error;
   return (
     <Pagina>
       <Voltar to="/viagens/$id" params={{ id }} rotulo="Viagem" />
-      {erro ? <Aviso>{mensagemErro(erro)}</Aviso> : !plano.data || !catalogo.data ? <Carregando /> : <Conteudo viagemId={id} plano={plano.data} catalogo={catalogo.data} />}
+      {erro ? <Aviso>{mensagemErro(erro)}</Aviso> : !plano.data || !catalogo.data ? <Carregando /> : <Conteudo viagemId={id} plano={plano.data} catalogo={catalogo.data} passe={passe} />}
     </Pagina>
   );
 }
 
-function Conteudo({ viagemId, plano, catalogo }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo }) {
+function Conteudo({ viagemId, plano, catalogo, passe }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo; passe?: Passe }) {
   const [compraId, setCompraId] = useState<string | null>(plano.compraAguardando?.id ?? null);
   const compra = useCompraPasse(viagemId, compraId, CONFERIR_PIX_MS);
   const atual = compra.data ?? (plano.compraAguardando?.id === compraId ? plano.compraAguardando : null);
@@ -66,16 +70,36 @@ function Conteudo({ viagemId, plano, catalogo }: { viagemId: string; plano: Plan
       ) : !catalogo.chavePublica ? (
         <p className="text-texto-2">A compra dos Passes abre em breve. Por enquanto, tudo segue no plano de agora.</p>
       ) : (
-        <Comprar viagemId={viagemId} plano={plano} catalogo={catalogo} aoComprar={(c) => setCompraId(c.id)} />
+        <Comprar viagemId={viagemId} plano={plano} catalogo={catalogo} inicial={passe} aoComprar={(c) => setCompraId(c.id)} />
       )}
+      {plano.podeAssinar && plano.opcoes.length > 0 && !atual ? <OuAssine catalogo={catalogo} /> : null}
     </div>
   );
 }
 
-function Comprar({ viagemId, plano, catalogo, aoComprar }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo; aoComprar: (c: CompraPasse) => void }) {
+/** Quem organiza e ainda não assina pode liberar esta e as próximas viagens com a Assinatura. Igual ao app. */
+function OuAssine({ catalogo }: { catalogo: Catalogo }) {
+  const mensal = catalogo.assinaturas.find((a) => a.plano === "mensal");
+  const anual = catalogo.assinaturas.find((a) => a.plano === "anual");
+  const desde = Math.min(...[mensal?.valor, anual ? porMes(anual.valor, "anual") : undefined].filter((x): x is number => x !== undefined));
+  return (
+    <Link to="/assinatura" className="flex min-h-11 items-center gap-3 rounded-3xl bg-noite p-5 text-areia hover:opacity-90">
+      <Sparkles aria-hidden className="size-6 shrink-0 text-lavanda" />
+      <span className="flex flex-1 flex-col gap-0.5">
+        <span className="font-bold">Ou assine e libere todas as suas viagens</span>
+        <span className="text-sm text-lavanda">
+          Esta e as próximas que você organizar, com o Passe Galera{Number.isFinite(desde) ? `, a partir de ${reais(desde)} por mês` : ""}.
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0" />
+    </Link>
+  );
+}
+
+function Comprar({ viagemId, plano, catalogo, inicial, aoComprar }: { viagemId: string; plano: PlanoViagem; catalogo: Catalogo; inicial?: Passe; aoComprar: (c: CompraPasse) => void }) {
   const cobranca = useCobranca();
   const comprar = useComprarPasse(viagemId);
-  const [passe, setPasse] = useState<Passe>(plano.opcoes[plano.opcoes.length - 1]!.passe);
+  const [passe, setPasse] = useState<Passe>(plano.opcoes.find((o) => o.passe === inicial)?.passe ?? plano.opcoes[plano.opcoes.length - 1]!.passe);
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
   const cartoes = cobranca.data?.cartoes ?? [];
   const [cartaoId, setCartaoId] = useState<string | null>(null);

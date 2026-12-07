@@ -26,7 +26,7 @@
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
   `/entrar`, sem nome → `/nome`).
-- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), as peças dos planos (`planos.tsx`: o erro com "Ver planos", a escolha do cartão e a barra de uso), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
+- `src/features/viagens/`: formulário da viagem, o link "voltar", as abas Viagem, Contas, Desafios e Galeria (`abas.tsx`, a barra de baixo do app), as peças das contas (`contas.tsx`), das votações (`desafios.tsx`), das fotos (`fotos.tsx`) e a figurinha do álbum (`figurinhas.tsx`), as peças dos planos (`planos.tsx`: o erro com "Ver planos", a escolha do cartão, a barra de uso e a vitrine dos quatro planos de "Planos e pagamento"), e o envio das fotos pelo navegador (`envio-fotos.ts`: lê a hora do EXIF, reduz num canvas, sem a localização, e manda direto para o armazenamento pelo link assinado).
 - `src/components/ui/`: botão, input e `app.tsx` (avatar, selo, campo, aviso, confirmação). `logo.tsx` e `layout.tsx` têm o cabeçalho e o
   rodapé.
 - `src/lib/`:
@@ -61,7 +61,11 @@
   - Na 1.9, o card da figurinha precisa do token, então vem por `baixar()` de `lib/api.ts` (não
     dá para pôr o link da API direto num `<img>`). O site compartilha com `navigator.share`
     quando o navegador aceita arquivo (no celular) e, se não, oferece baixar o PNG.
-  - Na 2.0, o site sempre vende (o `compraNoApp` da API só vale para o app). Número e CVV do
+  - Na 2.0, o site sempre vende (o `compraNoApp` da API só vale para o app), e só no Pix ou no
+    cartão: a compra pela App Store e pelo Google Play é do app. Assinatura feita pela loja
+    (`origem` apple ou google) se cancela na loja, então o site esconde a troca do cartão e o
+    cancelar. Viagem que já tem um Passe só oferece o que falta (`podeComprarPasse`), e quem
+    organiza vê "Ou assine" no plano da viagem (`podeAssinar`). Número e CVV do
     cartão vão do navegador direto para a Pagar.me (`tokenizarCartao`); a API recebe só o token.
   - Toda chamada passa por `lib/api.ts`, e todo contrato fica em `lib/tipos.ts`.
   - Nada de dado de servidor inventado no front.

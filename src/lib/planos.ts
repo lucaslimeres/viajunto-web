@@ -122,3 +122,24 @@ export const CONFERIR_PIX_MS = 5_000;
 
 /** Mensal ou anual: quanto sai por mês, para comparar. */
 export const porMes = (valor: number, plano: "mensal" | "anual") => (plano === "anual" ? Math.round(valor / 12) : valor);
+
+/** O que cada plano é, na vitrine de "Planos e pagamento" (igual à landing). */
+export const SOBRE_O_PLANO = {
+  gratuito: "Para começar. Vale em toda viagem sem Passe.",
+  viagem: "Para uma viagem só. Pagamento único, no Pix ou no cartão.",
+  galera: "Para uma viagem só, com a galera grande. Pagamento único, no Pix ou no cartão.",
+  assinatura: "Para quem viaja muito: vale em todas as viagens que você organizar. Mensal ou anual, no cartão.",
+} as const;
+
+/** Viagens que ainda podem ganhar um Passe: as que não acabaram, as mais próximas primeiro. */
+export function viagensParaPasse<T extends { dataVolta: string; dataIda: string }>(viagens: T[], hoje: Date = new Date()): T[] {
+  const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+  return viagens.filter((v) => v.dataVolta >= dia).sort((a, b) => a.dataIda.localeCompare(b.dataIda));
+}
+
+/** Ainda dá para comprar este Passe na viagem? Sem o plano (API antiga), sim. */
+export function podeComprarPasse(plano: { plano: string; origem: string } | undefined, passe: "viagem" | "galera") {
+  if (!plano) return true;
+  if (plano.origem === "assinatura" || plano.plano === "galera") return false;
+  return !(passe === "viagem" && plano.plano === "viagem");
+}
