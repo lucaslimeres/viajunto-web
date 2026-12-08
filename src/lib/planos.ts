@@ -143,3 +143,12 @@ export function podeComprarPasse(plano: { plano: string; origem: string } | unde
   if (plano.origem === "assinatura" || plano.plano === "galera") return false;
   return !(passe === "viagem" && plano.plano === "viagem");
 }
+
+/** O selo do plano no cartão de Suas viagens. Sem o plano (API antiga), nenhum. */
+export function seloDoPlano(v: { plano?: { plano: string; nome: string; origem: string }; esperandoPasse?: boolean }): { texto: string; tom: "piscina" | "sol" | "neutro" } | null {
+  if (v.esperandoPasse) return { texto: "Esperando o Passe", tom: "sol" };
+  if (!v.plano) return null;
+  if (v.plano.origem === "assinatura") return { texto: "Assinatura", tom: "piscina" };
+  if (v.plano.origem === "passe") return { texto: v.plano.nome, tom: "piscina" };
+  return { texto: "Gratuito", tom: "neutro" };
+}

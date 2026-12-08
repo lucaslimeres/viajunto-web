@@ -34,8 +34,8 @@ export function Avatar({ nome, tamanho = 40 }: { nome: string; tamanho?: number 
   );
 }
 
-export function Selo({ children, tom = "sol" }: { children: ReactNode; tom?: "sol" | "sol-forte" | "coral" | "areia" | "piscina" }) {
-  const cores = { sol: "bg-sol-claro text-[#5C4400]", "sol-forte": "bg-sol text-grafite", coral: "bg-coral-claro text-[#7A2412]", areia: "bg-areia text-tinta-coral", piscina: "bg-piscina-claro text-tinta-piscina" }[tom];
+export function Selo({ children, tom = "sol" }: { children: ReactNode; tom?: "sol" | "sol-forte" | "coral" | "areia" | "piscina" | "neutro" }) {
+  const cores = { sol: "bg-sol-claro text-[#5C4400]", "sol-forte": "bg-sol text-grafite", coral: "bg-coral-claro text-[#7A2412]", areia: "bg-areia text-tinta-coral", piscina: "bg-piscina-claro text-tinta-piscina", neutro: "bg-borda text-texto-2" }[tom];
   return <span className={cn("inline-flex rounded-full px-3 py-1 text-[13px] font-bold", cores)}>{children}</span>;
 }
 
