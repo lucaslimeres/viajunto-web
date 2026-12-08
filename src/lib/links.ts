@@ -10,5 +10,5 @@ export function linkWhatsApp(telefone: string): string | null {
   return `https://wa.me/${numeros.length <= 11 ? `55${numeros}` : numeros}`;
 }
 
-/** Link de notificação: só abre telas do próprio app que vieram da API (`/viagens/...`). */
-export const linkValido = (link: unknown): link is string => typeof link === "string" && /^\/viagens\/[\w-]+(\/[\w-]+)*$/.test(link);
+/** Link de notificação: só abre telas do próprio app que vieram da API (`/viagens/...`, e os avisos da conta: `/compras` e `/assinatura`). */
+export const linkValido = (link: unknown): link is string => typeof link === "string" && /^\/(viagens\/[\w-]+(\/[\w-]+)*|compras|assinatura)$/.test(link);

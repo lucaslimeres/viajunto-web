@@ -107,7 +107,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | "compra_concluida" | "reembolso_aprovado" | "reembolso_recusado" | "reembolso_concluido" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -115,6 +115,8 @@ export type Notificacao = {
   tipo: TipoNotificacao;
   texto: string;
   viagemId: string | null;
+  /** A viagem do aviso. `null`: aviso da conta (compra, reembolso). Sem o campo: API antiga. */
+  viagem?: { id: string; nome: string } | null;
   /** Tela que a notificação abre, igual no app e no site (ex.: `/viagens/<id>`). */
   link: string | null;
   lida: boolean;
@@ -122,6 +124,9 @@ export type Notificacao = {
 };
 
 export type ListaNotificacoes = { naoLidas: number; itens: Notificacao[] };
+
+/** GET /notificacoes/preferencias: a chave geral do celular e cada viagem (decisão 33). */
+export type PreferenciasNotificacoes = { celular: boolean; viagens: { id: string; nome: string; dataIda: string; dataVolta: string; ligadas: boolean }[] };
 
 // ---- Versão 1.3: despesas e acerto (valores sempre em centavos) ----
 

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { BedDouble, Bell, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
+import { BedDouble, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Voltar } from "@/features/viagens/voltar";
 import { EsperandoPasse } from "@/features/viagens/planos";
 import { mensagemErro } from "@/lib/api";
 import type { Viagem } from "@/lib/tipos";
-import { useNotificacoes, useRemoverMembro, useViagem } from "@/lib/consultas";
+import { useRemoverMembro, useViagem } from "@/lib/consultas";
 import { contagem, periodo } from "@/lib/datas";
 import { emLista, faltando } from "@/lib/configuracao";
 
@@ -55,7 +55,6 @@ function TelaViagem() {
         <div className="flex items-start justify-between gap-4">
           <Selo tom="areia">{contagem(v.dataIda, v.dataVolta)}</Selo>
           <div className="flex gap-2">
-            <Sino viagemId={id} />
             {organizo ? (
               <Link
                 to="/viagens/$id/editar"
@@ -203,26 +202,6 @@ function TelaViagem() {
         </div>
       ) : null}
     </Pagina>
-  );
-}
-
-/** Sino com quantas notificações da viagem faltam ler. */
-function Sino({ viagemId }: { viagemId: string }) {
-  const n = useNotificacoes(viagemId).data?.naoLidas ?? 0;
-  return (
-    <Link
-      to="/viagens/$id/notificacoes"
-      params={{ id: viagemId }}
-      aria-label={n ? `Notificações: ${n} não lidas` : "Notificações"}
-      className="relative inline-flex size-11 items-center justify-center rounded-full bg-areia text-grafite hover:bg-white"
-    >
-      <Bell aria-hidden className="size-5" />
-      {n ? (
-        <span aria-hidden className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-coral bg-grafite px-1 text-[11px] font-bold text-areia">
-          {n > 9 ? "9+" : n}
-        </span>
-      ) : null}
-    </Link>
   );
 }
 
