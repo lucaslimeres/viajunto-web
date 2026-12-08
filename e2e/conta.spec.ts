@@ -12,9 +12,13 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
   const denuncias: unknown[] = [];
   const itens: { id: string; viagemId: string; data: string; hora: string | null; titulo: string; detalhe: string | null; tipo: string; opcional: boolean; vou: boolean; totalVao: number }[] = [];
   const bloqueados = new Map<string, string>();
-  const notificacoes = [
-    { id: "n1", tipo: "membro_entrou", texto: "Carla entrou na viagem. Agora são 3 no grupo.", viagemId: "v-carnaval", link: "/viagens/v-carnaval", lida: false, criadoEm: new Date().toISOString() },
+  const notificacoes: { id: string; tipo: string; texto: string; viagemId: string | null; viagem: { id: string; nome: string } | null; link: string; lida: boolean; criadoEm: string }[] = [
+    { id: "n1", tipo: "membro_entrou", texto: "Carla entrou na viagem. Agora são 3 no grupo.", viagemId: "v-carnaval", viagem: { id: "v-carnaval", nome: "Carnaval 2027" }, link: "/viagens/v-carnaval", lida: false, criadoEm: new Date().toISOString() },
+    // Aviso da conta: aparece na lista geral, fora de qualquer viagem.
+    { id: "n0", tipo: "compra_concluida", texto: "Pagamento confirmado! O Passe Viagem de Réveillon está liberado.", viagemId: null, viagem: null, link: "/compras", lida: true, criadoEm: new Date(Date.now() - 3 * 86_400_000).toISOString() },
   ];
+  const silenciadas = new Set<string>();
+  let celular = true;
   const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[]; destinos?: { lugarId: string }[] }[] = [];
   /** As cidades que o "Google" conhece (2.1). */
   const cidades: Record<string, { nome: string; estado: string }> = { trancoso: { nome: "Trancoso, BA", estado: "Bahia" }, ilhabela: { nome: "Ilhabela, SP", estado: "São Paulo" } };
@@ -81,6 +85,10 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
         return json(200, Object.entries(cidades).filter(([id, c]) => id.startsWith(termo.split(",")[0]!) && c.estado === q.get("estado")).map(([id, c]) => ({ id, texto: c.nome.split(",")[0], secundario: `${c.nome.split(", ")[1]}, Brasil` })));
       return json(200, [{ id: "casa", texto: "Rua das Flores, 20", secundario: "Itaguá, Ubatuba - SP, Brasil" }]);
     }
+    if (chave === "PATCH /eu" && typeof corpo.notificacoes === "boolean") {
+      celular = corpo.notificacoes;
+      return json(200, { ...usuario, notificacoes: celular });
+    }
     if (chave === "PATCH /eu") return json(200, (usuario = { ...usuario, nome: corpo.nome }));
     if (chave === "POST /auth/sair") return json(204);
     if (chave === "GET /viagens")
@@ -112,8 +120,15 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     }
     if (chave === "GET /notificacoes") {
       const viagemId = new URL(req.url()).searchParams.get("viagemId");
-      const minhas = notificacoes.filter((n) => viagens.some((x) => x.id === n.viagemId) && (!viagemId || n.viagemId === viagemId));
+      const minhas = notificacoes.filter((n) => (n.viagemId === null || viagens.some((x) => x.id === n.viagemId)) && (!viagemId || n.viagemId === viagemId));
       return json(200, { naoLidas: minhas.filter((n) => !n.lida).length, itens: minhas });
+    }
+    if (chave === "GET /notificacoes/preferencias") return json(200, { celular, viagens: viagens.map((x) => ({ id: x.id, nome: x.nome, dataIda: x.dataIda, dataVolta: x.dataVolta, ligadas: !silenciadas.has(x.id) })) });
+    if (req.method() === "PUT" && caminho.startsWith("/notificacoes/preferencias/viagens/")) {
+      const id = caminho.split("/").pop()!;
+      if (corpo.ligadas) silenciadas.delete(id);
+      else silenciadas.add(id);
+      return json(204);
     }
     if (chave === "POST /notificacoes/lidas") {
       notificacoes.forEach((n) => (n.lida = n.lida || !corpo.viagemId || n.viagemId === corpo.viagemId));
@@ -279,18 +294,41 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Opcional · 1 vai")).toBeVisible();
   });
 
-  test("1.2: o sino mostra a notificação, a lista abre e o clique volta para a viagem", async ({ page }) => {
+  test("notificações gerais: o sino do topo abre a lista com a viagem de cada aviso, e dá para silenciar uma viagem", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
     await page.goto("/c/VJ7K2MPQ");
     await page.getByRole("button", { name: "Entrar na viagem" }).click();
-
-    await page.getByRole("link", { name: "Notificações: 1 não lidas" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Notificações" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Hoje" })).toBeVisible();
-    await page.getByRole("button", { name: "Não lida: Carla entrou na viagem. Agora são 3 no grupo." }).click();
     await expect(page).toHaveURL(/\/viagens\/v-carnaval$/);
-    await expect(page.getByRole("link", { name: "Notificações", exact: true })).toBeVisible();
+
+    // O sino fica no topo, fora da viagem.
+    await page.getByRole("banner").getByRole("link", { name: "Notificações: 1 não lidas" }).click();
+    await expect(page).toHaveURL(/\/notificacoes$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Notificações" })).toBeVisible();
+    const hoje = page.getByRole("region", { name: "Hoje" });
+    await expect(hoje.getByText("Carnaval 2027")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Antes" }).getByText("Sua conta")).toBeVisible();
+
+    // O link antigo, de dentro da viagem, abre a lista filtrada.
+    await page.goto("/viagens/v-carnaval/notificacoes");
+    await expect(page).toHaveURL(/\/notificacoes\?viagem=v-carnaval/);
+    await expect(page.getByText("Só Carnaval 2027")).toBeVisible();
+    await expect(page.getByText("Sua conta")).toHaveCount(0);
+
+    await page.getByRole("button", { name: /Não lida: Carla entrou na viagem/ }).click();
+    await expect(page).toHaveURL(/\/viagens\/v-carnaval$/);
+    await expect(page.getByRole("banner").getByRole("link", { name: "Notificações", exact: true })).toBeVisible();
+
+    // Preferências: silencia a viagem no celular.
+    await page.getByRole("banner").getByRole("link", { name: "Notificações", exact: true }).click();
+    await page.getByRole("link", { name: "Preferências de notificação" }).click();
+    const daViagem = page.getByRole("switch", { name: "Avisos de Carnaval 2027" });
+    await expect(daViagem).toHaveAttribute("aria-checked", "true");
+    await daViagem.click();
+    await expect(daViagem).toHaveAttribute("aria-checked", "false");
+    await expect(page.getByText("Em silêncio no celular")).toBeVisible();
+    await page.getByRole("switch", { name: "Avisos no celular" }).click();
+    await expect(daViagem).toBeDisabled();
   });
 
   test("1.3: lança uma despesa com a divisão da API, paga o acerto e cadastra a chave Pix", async ({ page }) => {

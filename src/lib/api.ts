@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { PreferenciasNotificacoes, CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -123,6 +123,9 @@ export const api = {
 
   notificacoes: (viagemId?: string) => request<ListaNotificacoes>(`/notificacoes${viagemId ? `?viagemId=${encodeURIComponent(viagemId)}` : ""}`),
   marcarLida: (id: string) => request<null>(`/notificacoes/${encodeURIComponent(id)}/lida`, { method: "POST" }),
+  preferenciasNotificacoes: () => request<PreferenciasNotificacoes>("/notificacoes/preferencias"),
+  notificacoesDaViagem: (viagemId: string, ligadas: boolean) => request<null>(`/notificacoes/preferencias/viagens/${encodeURIComponent(viagemId)}`, { method: "PUT", body: { ligadas } }),
+  notificacoesNoCelular: (ligadas: boolean) => request<Usuario>("/eu", { method: "PATCH", body: { notificacoes: ligadas } }),
   marcarTodasLidas: (viagemId?: string) => request<null>("/notificacoes/lidas", { method: "POST", body: viagemId ? { viagemId } : {} }),
 
   salvarPix: (pix: ChavePix | null) => request<Usuario>("/eu", { method: "PATCH", body: { pix } }),

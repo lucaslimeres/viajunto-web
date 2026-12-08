@@ -33,6 +33,8 @@ import { Route as AdminCancelamentosRouteImport } from './routes/admin/cancelame
 import { Route as AdminFinanceiroRouteImport } from './routes/admin/financeiro'
 import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
 import { Route as CCodigoRouteImport } from './routes/c/$codigo'
+import { Route as NotificacoesIndexRouteImport } from './routes/notificacoes/index'
+import { Route as NotificacoesPreferenciasRouteImport } from './routes/notificacoes/preferencias'
 import { Route as ViagensIndexRouteImport } from './routes/viagens/index'
 import { Route as ViagensNovaRouteImport } from './routes/viagens/nova'
 import { Route as AdminViagensIndexRouteImport } from './routes/admin/viagens/index'
@@ -190,6 +192,17 @@ const CCodigoRoute = CCodigoRouteImport.update({
   path: '/c/$codigo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificacoesIndexRoute = NotificacoesIndexRouteImport.update({
+  id: '/notificacoes/',
+  path: '/notificacoes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificacoesPreferenciasRoute =
+  NotificacoesPreferenciasRouteImport.update({
+    id: '/notificacoes/preferencias',
+    path: '/notificacoes/preferencias',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ViagensIndexRoute = ViagensIndexRouteImport.update({
   id: '/viagens/',
   path: '/viagens/',
@@ -398,8 +411,10 @@ export interface FileRoutesByFullPath {
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
+  '/notificacoes/preferencias': typeof NotificacoesPreferenciasRoute
   '/viagens/nova': typeof ViagensNovaRoute
   '/admin/': typeof AdminIndexRoute
+  '/notificacoes/': typeof NotificacoesIndexRoute
   '/viagens/': typeof ViagensIndexRoute
   '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
@@ -459,8 +474,10 @@ export interface FileRoutesByTo {
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
+  '/notificacoes/preferencias': typeof NotificacoesPreferenciasRoute
   '/viagens/nova': typeof ViagensNovaRoute
   '/admin': typeof AdminIndexRoute
+  '/notificacoes': typeof NotificacoesIndexRoute
   '/viagens': typeof ViagensIndexRoute
   '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
@@ -522,8 +539,10 @@ export interface FileRoutesById {
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
+  '/notificacoes/preferencias': typeof NotificacoesPreferenciasRoute
   '/viagens/nova': typeof ViagensNovaRoute
   '/admin/': typeof AdminIndexRoute
+  '/notificacoes/': typeof NotificacoesIndexRoute
   '/viagens/': typeof ViagensIndexRoute
   '/admin/viagens/$id': typeof AdminViagensIdRoute
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
@@ -586,8 +605,10 @@ export interface FileRouteTypes {
     | '/admin/financeiro'
     | '/admin/integracoes'
     | '/c/$codigo'
+    | '/notificacoes/preferencias'
     | '/viagens/nova'
     | '/admin/'
+    | '/notificacoes/'
     | '/viagens/'
     | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
@@ -647,8 +668,10 @@ export interface FileRouteTypes {
     | '/admin/financeiro'
     | '/admin/integracoes'
     | '/c/$codigo'
+    | '/notificacoes/preferencias'
     | '/viagens/nova'
     | '/admin'
+    | '/notificacoes'
     | '/viagens'
     | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
@@ -709,8 +732,10 @@ export interface FileRouteTypes {
     | '/admin/financeiro'
     | '/admin/integracoes'
     | '/c/$codigo'
+    | '/notificacoes/preferencias'
     | '/viagens/nova'
     | '/admin/'
+    | '/notificacoes/'
     | '/viagens/'
     | '/admin/viagens/$id'
     | '/viagens/$id/acerto'
@@ -768,7 +793,9 @@ export interface RootRouteChildren {
   SuporteRoute: typeof SuporteRoute
   TermosRoute: typeof TermosRoute
   CCodigoRoute: typeof CCodigoRoute
+  NotificacoesPreferenciasRoute: typeof NotificacoesPreferenciasRoute
   ViagensNovaRoute: typeof ViagensNovaRoute
+  NotificacoesIndexRoute: typeof NotificacoesIndexRoute
   ViagensIndexRoute: typeof ViagensIndexRoute
   ViagensIdAcertoRoute: typeof ViagensIdAcertoRoute
   ViagensIdAcomodacaoRoute: typeof ViagensIdAcomodacaoRoute
@@ -972,6 +999,20 @@ declare module '@tanstack/react-router' {
       path: '/c/$codigo'
       fullPath: '/c/$codigo'
       preLoaderRoute: typeof CCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notificacoes/': {
+      id: '/notificacoes/'
+      path: '/notificacoes'
+      fullPath: '/notificacoes/'
+      preLoaderRoute: typeof NotificacoesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notificacoes/preferencias': {
+      id: '/notificacoes/preferencias'
+      path: '/notificacoes/preferencias'
+      fullPath: '/notificacoes/preferencias'
+      preLoaderRoute: typeof NotificacoesPreferenciasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/viagens/': {
@@ -1271,7 +1312,9 @@ const rootRouteChildren: RootRouteChildren = {
   SuporteRoute: SuporteRoute,
   TermosRoute: TermosRoute,
   CCodigoRoute: CCodigoRoute,
+  NotificacoesPreferenciasRoute: NotificacoesPreferenciasRoute,
   ViagensNovaRoute: ViagensNovaRoute,
+  NotificacoesIndexRoute: NotificacoesIndexRoute,
   ViagensIndexRoute: ViagensIndexRoute,
   ViagensIdAcertoRoute: ViagensIdAcertoRoute,
   ViagensIdAcomodacaoRoute: ViagensIdAcomodacaoRoute,
