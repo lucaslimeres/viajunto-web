@@ -9,6 +9,7 @@ import { AreaLogada } from "@/features/conta/area-logada";
 import { mensagemErro } from "@/lib/api";
 import { useViagens } from "@/lib/consultas";
 import { contagem, periodo } from "@/lib/datas";
+import { seloDoPlano } from "@/lib/planos";
 import type { ViagemResumo } from "@/lib/tipos";
 
 export const Route = createFileRoute("/viagens/")({
@@ -73,6 +74,7 @@ function MinhasViagens() {
 
 function CartaoViagem({ viagem }: { viagem: ViagemResumo }) {
   const pessoas = viagem.totalMembros === 1 ? "Só você por enquanto" : `${viagem.totalMembros} pessoas`;
+  const plano = seloDoPlano(viagem);
   return (
     <Link
       to="/viagens/$id"
@@ -82,6 +84,7 @@ function CartaoViagem({ viagem }: { viagem: ViagemResumo }) {
       <div className="mb-1 flex flex-wrap gap-2">
         <Selo>{contagem(viagem.dataIda, viagem.dataVolta)}</Selo>
         {viagem.papel === "organizador" ? <Selo tom="coral">Você organiza</Selo> : null}
+        {plano ? <Selo tom={plano.tom}>{plano.texto}</Selo> : null}
       </div>
       <h2 className="font-display text-2xl leading-tight">{viagem.nome}</h2>
       <Linha icone={<MapPin aria-hidden className="size-4" />}>{viagem.destino}</Linha>

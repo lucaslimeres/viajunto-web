@@ -92,7 +92,7 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     if (chave === "PATCH /eu") return json(200, (usuario = { ...usuario, nome: corpo.nome }));
     if (chave === "POST /auth/sair") return json(204);
     if (chave === "GET /viagens")
-      return json(200, viagens.map((v) => ({ ...detalhe(v), totalMembros: v.membros.length })));
+      return json(200, viagens.map((v) => ({ ...detalhe(v), totalMembros: v.membros.length, plano: { plano: "gratuito", nome: "Gratuito", origem: "gratuito", membros: 6 }, esperandoPasse: false })));
     if (chave === "POST /viagens") {
       const destino = corpo.destinos?.length ? cidades[corpo.destinos[0].lugarId]!.nome : (corpo.destino ?? "A definir");
       const v = { id: `v${viagens.length + 1}`, ...corpo, destino, codigo: "NOVA2026", membros: [{ id: usuario.id, nome: usuario.nome!, papel: "organizador", entrouEm: "2026-12-03T12:00:00Z", voce: true }] };
@@ -214,6 +214,12 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     // A sessão fica salva: recarregar continua logado.
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Réveillon da turma" })).toBeVisible();
+
+    // Em Suas viagens, cada cartão mostra o plano da viagem.
+    await page.goto("/viagens");
+    const cartao = page.getByRole("link", { name: /Réveillon da turma/ });
+    await expect(cartao.getByText("Você organiza")).toBeVisible();
+    await expect(cartao.getByText("Gratuito")).toBeVisible();
   });
 
   test("convite aberto sem login: entra, informa o nome e volta para o convite", async ({ page }) => {
