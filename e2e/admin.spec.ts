@@ -34,6 +34,20 @@ async function simular(page: Page, admin: boolean) {
     { servico: "notas", nome: "Leitura da nota fiscal", atualizadoEm: null, atualizadoPor: null, opcoes: [opcao("pagina", "Página da Sefaz", "gratuita"), { ...opcao("infosimples", "Infosimples", "paga"), prioridade: 2 }] },
   ];
   const salvas: unknown[] = [];
+  const decisoes: unknown[] = [];
+  const pedidoBase = {
+    motivo: "A viagem foi cancelada",
+    pedidoEm: "2026-12-08T12:00:00Z",
+    decididoEm: null as string | null,
+    decididoPor: null as string | null,
+    resposta: null as string | null,
+    estorno: null as string | null,
+    erro: null as string | null,
+  };
+  const cancelamentos = [
+    { ...pedidoBase, id: "x1", situacao: "pedido", pessoa: { id: "u-ana", nome: "Ana", email: "ana@exemplo.com" }, compra: { id: "c1", nome: "Passe Viagem", valor: 2990, formaDePagar: "Cartão final 4242", pagaEm: "2026-12-07T12:00:00Z", situacao: "paga", viagem: { id: "v1", nome: "Carnaval 2027" } } },
+    { ...pedidoBase, id: "x2", situacao: "pedido", motivo: null, pessoa: { id: "u-bia", nome: "Bia", email: "bia@exemplo.com" }, compra: { id: "c2", nome: "Passe Galera", valor: 4990, formaDePagar: "Pix", pagaEm: "2026-12-06T12:00:00Z", situacao: "paga", viagem: null } },
+  ];
   await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
   await page.route(`${API}/**`, async (rota) => {
     const req = rota.request();
@@ -83,6 +97,18 @@ async function simular(page: Page, admin: boolean) {
       Object.assign(atual, { atualizadoEm: "2026-12-07T15:00:00Z", atualizadoPor: "Chefe" });
       return json(200, atual);
     }
+    if (chave === "GET /admin/cancelamentos") {
+      const pend = cancelamentos.filter((x) => x.situacao === "pedido");
+      return json(200, { pendentes: pend.length, cancelamentos: url.searchParams.get("situacao") === "todos" ? cancelamentos : pend });
+    }
+    const decisao = /^POST \/admin\/cancelamentos\/(x\d)\/(aprovar|recusar)$/.exec(chave);
+    if (decisao) {
+      const x = cancelamentos.find((c) => c.id === decisao[1])!;
+      const corpo = JSON.parse(req.postData() ?? "{}");
+      decisoes.push({ id: x.id, acao: decisao[2], ...corpo });
+      Object.assign(x, { decididoEm: "2026-12-08T15:00:00Z", decididoPor: "Chefe" }, decisao[2] === "aprovar" ? { situacao: "aprovado", estorno: "estornado" } : { situacao: "recusado", resposta: corpo.resposta });
+      return json(200, x);
+    }
     if (chave === "GET /admin/administradores") return json(200, { administradores: admins });
     if (chave === "POST /admin/administradores") {
       const { email } = JSON.parse(req.postData() ?? "{}");
@@ -96,7 +122,7 @@ async function simular(page: Page, admin: boolean) {
     }
     return rota.fallback();
   });
-  return { cortesia: () => cortesia, salvas };
+  return { cortesia: () => cortesia, salvas, decisoes };
 }
 
 test.describe("painel administrativo (API simulada)", () => {
@@ -176,5 +202,31 @@ test.describe("painel administrativo (API simulada)", () => {
     await expect(lugares.getByText("Salvo. Vale a partir de agora.")).toBeVisible();
     await expect(lugares.getByText(/Mudou em .*por Chefe/)).toBeVisible();
     expect(api.salvas).toEqual([[{ id: "google", ativa: true }, { id: "osm", ativa: false }]]);
+  });
+
+  test("cancelamentos: aprova com o estorno e recusa com resposta", async ({ page }) => {
+    const api = await simular(page, true);
+    await page.goto("/admin");
+    await page.getByRole("navigation", { name: "Painel administrativo" }).getByRole("link", { name: "Cancelamentos" }).click();
+    await expect(page.getByRole("heading", { name: "2 pendentes" })).toBeVisible();
+
+    const ana = page.getByRole("listitem", { name: "Passe Viagem de Ana" });
+    await expect(ana.getByText("A viagem foi cancelada")).toBeVisible();
+    await ana.getByRole("button", { name: "Aprovar" }).click();
+    await page.getByRole("button", { name: "Aprovar e estornar" }).click();
+    await expect(page.getByRole("heading", { name: "1 pendente" })).toBeVisible();
+    await expect(ana).toHaveCount(0);
+
+    const bia = page.getByRole("listitem", { name: "Passe Galera de Bia" });
+    await bia.getByRole("button", { name: "Recusar" }).click();
+    await expect(page.getByRole("button", { name: "Recusar", exact: true }).last()).toBeDisabled();
+    await page.getByLabel("Resposta para quem pediu").fill("O prazo já tinha passado.");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Recusar" }).click();
+    await expect(page.getByText("Nenhum pedido esperando. Tudo em dia!")).toBeVisible();
+
+    await page.getByRole("radio", { name: "Todos" }).click();
+    await expect(page.getByRole("listitem", { name: "Passe Viagem de Ana" }).getByText("Estornado na Pagar.me", { exact: false })).toBeVisible();
+    await expect(page.getByRole("listitem", { name: "Passe Galera de Bia" }).getByText("O prazo já tinha passado.")).toBeVisible();
+    expect(api.decisoes).toEqual([{ id: "x1", acao: "aprovar" }, { id: "x2", acao: "recusar", resposta: "O prazo já tinha passado." }]);
   });
 });

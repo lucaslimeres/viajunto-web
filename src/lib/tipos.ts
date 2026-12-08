@@ -516,6 +516,53 @@ export type DetalheViagemAdmin = DadosViagem & {
 
 export type Administrador = { id: string | null; nome: string | null; email: string; fixo: boolean; criadoEm: string | null; criadoPor: string | null };
 
+// --- Minhas compras e cancelamento com reembolso (decisão 32) ---
+
+/** O pedido de cancelamento de uma compra, do lado de quem comprou. */
+export type CancelamentoDaCompra = {
+  situacao: "pedido" | "aprovado" | "recusado";
+  motivo: string | null;
+  pedidoEm: string;
+  decididoEm: string | null;
+  resposta: string | null;
+  estorno: "estornado" | "processando" | null;
+};
+/** Uma compra de `GET /eu/compras`. `rotulo` e `detalhe` vêm prontos para a tela. */
+export type MinhaCompra = {
+  id: string;
+  passe: Passe;
+  nome: string;
+  valor: number;
+  metodo: "pix" | "cartao" | "loja";
+  formaDePagar: string;
+  situacao: "paga" | "estornada";
+  pagaEm: string;
+  viagem: { id: string; nome: string } | null;
+  rotulo: string;
+  detalhe: string | null;
+  podeCancelar: boolean;
+  cancelarAte: string | null;
+  aviso: string | null;
+  cancelamento: CancelamentoDaCompra | null;
+};
+export type MinhasCompras = { prazoDias: number; compras: MinhaCompra[] };
+
+/** Um pedido de cancelamento no painel (`GET /admin/cancelamentos`). */
+export type CancelamentoAdmin = {
+  id: string;
+  situacao: "pedido" | "estornando" | "aprovado" | "recusado";
+  motivo: string | null;
+  pedidoEm: string;
+  decididoEm: string | null;
+  decididoPor: string | null;
+  resposta: string | null;
+  estorno: "estornado" | "processando" | null;
+  erro: string | null;
+  pessoa: { id: string; nome: string | null; email: string } | null;
+  compra: { id: string; nome: string; valor: number; formaDePagar: string; pagaEm: string; situacao: "paga" | "estornada"; viagem: { id: string; nome: string } | null };
+};
+export type FiltroCancelamentos = "pendentes" | "todos";
+
 /** Os serviços de fora com uma opção gratuita e uma paga (decisão 28). */
 export type ServicoIntegracao = "lugares" | "notas";
 export type OpcaoIntegracao = { id: string; nome: string; tipo: "gratuita" | "paga"; descricao: string; ativa: boolean; prioridade: number; configurada: boolean };
