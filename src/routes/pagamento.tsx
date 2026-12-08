@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, CreditCard, Trash2, UserRound } from "lucide-react";
+import { ChevronRight, CreditCard, Receipt, Trash2, UserRound } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -88,6 +88,15 @@ function TelaPagamento() {
             <span className="flex-1">
               <span className="block font-semibold">Dados de cobrança</span>
               <span className="block text-sm text-texto-3">{cobranca.data.cadastro ? "CPF e celular na Pagar.me. Clique para atualizar." : "CPF e celular, pedidos pela Pagar.me para pagar."}</span>
+            </span>
+            <ChevronRight aria-hidden className="size-5 text-texto-3" />
+          </Link>
+
+          <Link to="/compras" className="flex min-h-11 items-center gap-3 rounded-2xl border border-borda bg-white p-4 hover:border-borda-forte">
+            <Receipt aria-hidden className="size-6 shrink-0" />
+            <span className="flex-1">
+              <span className="block font-semibold">Minhas compras</span>
+              <span className="block text-sm text-texto-3">Os Passes que você comprou e o pedido de reembolso em até 7 dias.</span>
             </span>
             <ChevronRight aria-hidden className="size-5 text-texto-3" />
           </Link>

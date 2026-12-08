@@ -1,6 +1,6 @@
 import { AlertDialog } from "radix-ui";
 import { LoaderCircle } from "lucide-react";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Input, MensagemErro } from "./input";
@@ -99,6 +99,67 @@ export function Confirmar({
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button variant="perigo" onClick={aoConfirmar}>
+                {confirmar}
+              </Button>
+            </AlertDialog.Action>
+          </div>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  );
+}
+
+/** Como o `Confirmar`, com uma caixa de texto (motivo, resposta). Com `minimo`, o botão só libera com o texto. */
+export function ConfirmarComTexto({
+  gatilho,
+  titulo,
+  texto,
+  rotulo,
+  placeholder,
+  confirmar,
+  minimo = 0,
+  tom = "perigo",
+  aoConfirmar,
+}: {
+  gatilho: ReactNode;
+  titulo: string;
+  texto: string;
+  rotulo: string;
+  placeholder?: string;
+  confirmar: string;
+  minimo?: number;
+  tom?: "perigo" | "grafite";
+  aoConfirmar: (texto: string) => void;
+}) {
+  const id = useId();
+  const [valor, setValor] = useState("");
+  const falta = valor.trim().length < minimo;
+  return (
+    <AlertDialog.Root onOpenChange={(aberto) => !aberto && setValor("")}>
+      <AlertDialog.Trigger asChild>{gatilho}</AlertDialog.Trigger>
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-noite/50" />
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-areia p-6 shadow-xl">
+          <AlertDialog.Title className="font-display mb-3 text-2xl leading-tight">{titulo}</AlertDialog.Title>
+          <AlertDialog.Description className="mb-4 text-texto-2">{texto}</AlertDialog.Description>
+          <label htmlFor={id} className="mb-2 block font-bold text-grafite">
+            {rotulo}
+          </label>
+          <textarea
+            id={id}
+            rows={3}
+            maxLength={500}
+            value={valor}
+            placeholder={placeholder}
+            onChange={(e) => setValor(e.target.value)}
+            className="mb-6 w-full rounded-2xl border-[1.5px] border-borda-forte bg-white px-4 py-3 text-base text-grafite placeholder:text-texto-3 focus:border-grafite focus:outline-none"
+          />
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <AlertDialog.Cancel asChild>
+              <Button variant="contorno">Voltar</Button>
+            </AlertDialog.Cancel>
+            <AlertDialog.Action asChild>
+              <Button variant={tom} disabled={falta} onClick={() => aoConfirmar(valor.trim())}>
                 {confirmar}
               </Button>
             </AlertDialog.Action>

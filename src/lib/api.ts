@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -225,7 +225,14 @@ export const api = {
   editarTrecho: (viagemId: string, trechoId: string, dados: DadosTrecho) => request<Locomocao>(`${v(viagemId)}/trechos/${encodeURIComponent(trechoId)}`, { method: "PATCH", body: dados }),
   excluirTrecho: (viagemId: string, trechoId: string) => request<Locomocao>(`${v(viagemId)}/trechos/${encodeURIComponent(trechoId)}`, { method: "DELETE" }),
 
+  // Minhas compras e o pedido de cancelamento com reembolso (até 7 dias).
+  minhasCompras: () => request<MinhasCompras>("/eu/compras"),
+  pedirCancelamento: (compraId: string, motivo?: string) => request<MinhaCompra>(`/eu/compras/${encodeURIComponent(compraId)}/cancelamento`, { method: "POST", body: motivo ? { motivo } : {} }),
+
   // Painel administrativo (/admin): só para administradores.
+  adminCancelamentos: (situacao: FiltroCancelamentos) => request<{ pendentes: number; cancelamentos: CancelamentoAdmin[] }>(`/admin/cancelamentos?situacao=${situacao}`),
+  aprovarCancelamento: (id: string) => request<CancelamentoAdmin>(`/admin/cancelamentos/${encodeURIComponent(id)}/aprovar`, { method: "POST", body: {} }),
+  recusarCancelamento: (id: string, resposta: string) => request<CancelamentoAdmin>(`/admin/cancelamentos/${encodeURIComponent(id)}/recusar`, { method: "POST", body: { resposta } }),
   adminPainel: () => request<PainelAdmin>("/admin/painel"),
   adminFinanceiro: (mes?: string) => request<FinanceiroAdmin>(`/admin/financeiro${mes ? `?mes=${encodeURIComponent(mes)}` : ""}`),
   adminViagens: (f: { busca?: string; filtro?: FiltroViagensAdmin; pagina?: number }) => {
