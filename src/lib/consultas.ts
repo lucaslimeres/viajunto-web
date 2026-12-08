@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { FiltroCancelamentos, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -557,3 +557,23 @@ export const useDefinirLocomocao = (viagemId: string) => useMudarLocomocao(viage
 export const useSalvarTrecho = (viagemId: string) =>
   useMudarLocomocao(viagemId, ({ trechoId, dados }: { trechoId?: string; dados: DadosTrecho }) => (trechoId ? api.editarTrecho(viagemId, trechoId, dados) : api.criarTrecho(viagemId, dados)));
 export const useExcluirTrecho = (viagemId: string) => useMudarLocomocao(viagemId, (trechoId: string) => api.excluirTrecho(viagemId, trechoId));
+
+// Minhas compras e o cancelamento com reembolso (decisão 32).
+const COMPRAS = ["minhas-compras"] as const;
+export const useMinhasCompras = () => useQuery({ queryKey: COMPRAS, queryFn: api.minhasCompras });
+export function usePedirCancelamento() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ compraId, motivo }: { compraId: string; motivo?: string }) => api.pedirCancelamento(compraId, motivo),
+    onSuccess: () => qc.invalidateQueries({ queryKey: COMPRAS }),
+  });
+}
+export const useCancelamentosAdmin = (situacao: FiltroCancelamentos) => useQuery({ queryKey: [...ADMIN, "cancelamentos", situacao], queryFn: () => api.adminCancelamentos(situacao) });
+/** Aprovar ou recusar: muda a lista do painel e, ao estornar, o financeiro e o plano das viagens. */
+export function useDecidirCancelamento() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (d: { id: string; aprovar: true } | { id: string; aprovar: false; resposta: string }) => (d.aprovar ? api.aprovarCancelamento(d.id) : api.recusarCancelamento(d.id, d.resposta)),
+    onSettled: () => qc.invalidateQueries({ queryKey: ADMIN }),
+  });
+}

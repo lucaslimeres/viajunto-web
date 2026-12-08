@@ -15,6 +15,7 @@ import { Route as AssinaturaRouteImport } from './routes/assinatura'
 import { Route as BloqueadosRouteImport } from './routes/bloqueados'
 import { Route as CartaoRouteImport } from './routes/cartao'
 import { Route as CobrancaRouteImport } from './routes/cobranca'
+import { Route as ComprasRouteImport } from './routes/compras'
 import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as DenunciarRouteImport } from './routes/denunciar'
 import { Route as EntrarRouteImport } from './routes/entrar'
@@ -28,6 +29,7 @@ import { Route as SuporteRouteImport } from './routes/suporte'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAdministradoresRouteImport } from './routes/admin/administradores'
+import { Route as AdminCancelamentosRouteImport } from './routes/admin/cancelamentos'
 import { Route as AdminFinanceiroRouteImport } from './routes/admin/financeiro'
 import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
 import { Route as CCodigoRouteImport } from './routes/c/$codigo'
@@ -98,6 +100,11 @@ const CobrancaRoute = CobrancaRouteImport.update({
   path: '/cobranca',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComprasRoute = ComprasRouteImport.update({
+  id: '/compras',
+  path: '/compras',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConviteRoute = ConviteRouteImport.update({
   id: '/convite',
   path: '/convite',
@@ -161,6 +168,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAdministradoresRoute = AdminAdministradoresRouteImport.update({
   id: '/administradores',
   path: '/administradores',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCancelamentosRoute = AdminCancelamentosRouteImport.update({
+  id: '/cancelamentos',
+  path: '/cancelamentos',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminFinanceiroRoute = AdminFinanceiroRouteImport.update({
@@ -369,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/bloqueados': typeof BloqueadosRoute
   '/cartao': typeof CartaoRoute
   '/cobranca': typeof CobrancaRoute
+  '/compras': typeof ComprasRoute
   '/convite': typeof ConviteRoute
   '/denunciar': typeof DenunciarRoute
   '/entrar': typeof EntrarRoute
@@ -381,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
   '/admin/administradores': typeof AdminAdministradoresRoute
+  '/admin/cancelamentos': typeof AdminCancelamentosRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
@@ -428,6 +442,7 @@ export interface FileRoutesByTo {
   '/bloqueados': typeof BloqueadosRoute
   '/cartao': typeof CartaoRoute
   '/cobranca': typeof CobrancaRoute
+  '/compras': typeof ComprasRoute
   '/convite': typeof ConviteRoute
   '/denunciar': typeof DenunciarRoute
   '/entrar': typeof EntrarRoute
@@ -440,6 +455,7 @@ export interface FileRoutesByTo {
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
   '/admin/administradores': typeof AdminAdministradoresRoute
+  '/admin/cancelamentos': typeof AdminCancelamentosRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
@@ -489,6 +505,7 @@ export interface FileRoutesById {
   '/bloqueados': typeof BloqueadosRoute
   '/cartao': typeof CartaoRoute
   '/cobranca': typeof CobrancaRoute
+  '/compras': typeof ComprasRoute
   '/convite': typeof ConviteRoute
   '/denunciar': typeof DenunciarRoute
   '/entrar': typeof EntrarRoute
@@ -501,6 +518,7 @@ export interface FileRoutesById {
   '/suporte': typeof SuporteRoute
   '/termos': typeof TermosRoute
   '/admin/administradores': typeof AdminAdministradoresRoute
+  '/admin/cancelamentos': typeof AdminCancelamentosRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/integracoes': typeof AdminIntegracoesRoute
   '/c/$codigo': typeof CCodigoRoute
@@ -551,6 +569,7 @@ export interface FileRouteTypes {
     | '/bloqueados'
     | '/cartao'
     | '/cobranca'
+    | '/compras'
     | '/convite'
     | '/denunciar'
     | '/entrar'
@@ -563,6 +582,7 @@ export interface FileRouteTypes {
     | '/suporte'
     | '/termos'
     | '/admin/administradores'
+    | '/admin/cancelamentos'
     | '/admin/financeiro'
     | '/admin/integracoes'
     | '/c/$codigo'
@@ -610,6 +630,7 @@ export interface FileRouteTypes {
     | '/bloqueados'
     | '/cartao'
     | '/cobranca'
+    | '/compras'
     | '/convite'
     | '/denunciar'
     | '/entrar'
@@ -622,6 +643,7 @@ export interface FileRouteTypes {
     | '/suporte'
     | '/termos'
     | '/admin/administradores'
+    | '/admin/cancelamentos'
     | '/admin/financeiro'
     | '/admin/integracoes'
     | '/c/$codigo'
@@ -670,6 +692,7 @@ export interface FileRouteTypes {
     | '/bloqueados'
     | '/cartao'
     | '/cobranca'
+    | '/compras'
     | '/convite'
     | '/denunciar'
     | '/entrar'
@@ -682,6 +705,7 @@ export interface FileRouteTypes {
     | '/suporte'
     | '/termos'
     | '/admin/administradores'
+    | '/admin/cancelamentos'
     | '/admin/financeiro'
     | '/admin/integracoes'
     | '/c/$codigo'
@@ -731,6 +755,7 @@ export interface RootRouteChildren {
   BloqueadosRoute: typeof BloqueadosRoute
   CartaoRoute: typeof CartaoRoute
   CobrancaRoute: typeof CobrancaRoute
+  ComprasRoute: typeof ComprasRoute
   ConviteRoute: typeof ConviteRoute
   DenunciarRoute: typeof DenunciarRoute
   EntrarRoute: typeof EntrarRoute
@@ -823,6 +848,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CobrancaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compras': {
+      id: '/compras'
+      path: '/compras'
+      fullPath: '/compras'
+      preLoaderRoute: typeof ComprasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/convite': {
       id: '/convite'
       path: '/convite'
@@ -912,6 +944,13 @@ declare module '@tanstack/react-router' {
       path: '/administradores'
       fullPath: '/admin/administradores'
       preLoaderRoute: typeof AdminAdministradoresRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cancelamentos': {
+      id: '/admin/cancelamentos'
+      path: '/cancelamentos'
+      fullPath: '/admin/cancelamentos'
+      preLoaderRoute: typeof AdminCancelamentosRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/financeiro': {
@@ -1192,6 +1231,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAdministradoresRoute: typeof AdminAdministradoresRoute
+  AdminCancelamentosRoute: typeof AdminCancelamentosRoute
   AdminFinanceiroRoute: typeof AdminFinanceiroRoute
   AdminIntegracoesRoute: typeof AdminIntegracoesRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -1201,6 +1241,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAdministradoresRoute: AdminAdministradoresRoute,
+  AdminCancelamentosRoute: AdminCancelamentosRoute,
   AdminFinanceiroRoute: AdminFinanceiroRoute,
   AdminIntegracoesRoute: AdminIntegracoesRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -1217,6 +1258,7 @@ const rootRouteChildren: RootRouteChildren = {
   BloqueadosRoute: BloqueadosRoute,
   CartaoRoute: CartaoRoute,
   CobrancaRoute: CobrancaRoute,
+  ComprasRoute: ComprasRoute,
   ConviteRoute: ConviteRoute,
   DenunciarRoute: DenunciarRoute,
   EntrarRoute: EntrarRoute,

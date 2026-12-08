@@ -1042,6 +1042,52 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByRole("link", { name: /Carros/ })).toBeVisible();
   });
 
+  test("minhas compras: pede o cancelamento com reembolso dentro dos 7 dias", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    const limites = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    let pedido: unknown = null;
+    const viagem = { id: "v-carnaval", nome: "Carnaval 2027" };
+    const base = { passe: "viagem", nome: "Passe Viagem", valor: 2990, situacao: "paga", detalhe: null, aviso: null, cancelamento: null, cancelarAte: null, podeCancelar: false, rotulo: "Paga" };
+    const compras = () => [
+      pedido
+        ? { ...base, id: "c1", metodo: "cartao", formaDePagar: "Cartão final 4242", pagaEm: "2026-12-07T12:00:00Z", viagem, rotulo: "Cancelamento pedido", detalhe: "A equipe do Viajunto vai analisar e responder por e-mail.", cancelamento: { situacao: "pedido", motivo: "A viagem foi cancelada", pedidoEm: "2026-12-08T12:00:00Z", decididoEm: null, resposta: null, estorno: null } }
+        : { ...base, id: "c1", metodo: "cartao", formaDePagar: "Cartão final 4242", pagaEm: "2026-12-07T12:00:00Z", viagem, podeCancelar: true, cancelarAte: "2026-12-14T12:00:00Z" },
+      { ...base, id: "c2", passe: "galera", nome: "Passe Galera", valor: 4990, metodo: "loja", formaDePagar: "App Store", pagaEm: "2026-11-01T12:00:00Z", viagem: { id: "v-praia", nome: "Praia" }, aviso: "Comprado pela App Store: o reembolso é pedido direto na loja." },
+    ];
+    await page.route(`${API}/**`, async (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const json = (status: number, dados: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fallback();
+      if (chave === "GET /planos") return json(200, { passes: [], assinaturas: [], gratuito: { nome: "Gratuito", limites, viagensAtivas: 1 }, chavePublica: "pk_test_x", compraNoApp: true });
+      if (chave === "GET /eu/cobranca") return json(200, { cadastro: true, cartoes: [], assinatura: null });
+      if (chave === "GET /eu/compras") return json(200, { prazoDias: 7, compras: compras() });
+      if (chave === "POST /eu/compras/c1/cancelamento") {
+        pedido = JSON.parse(req.postData() ?? "{}");
+        return json(201, compras()[0]);
+      }
+      return rota.fallback();
+    });
+
+    await page.goto("/pagamento");
+    await page.getByRole("link", { name: /Minhas compras/ }).click();
+    await expect(page.getByRole("heading", { name: "Minhas compras" })).toBeVisible();
+    const loja = page.getByRole("listitem", { name: "Passe Galera, R$ 49,90" });
+    await expect(loja.getByText("o reembolso é pedido direto na loja", { exact: false })).toBeVisible();
+    await expect(loja.getByRole("button", { name: /Pedir cancelamento/ })).toHaveCount(0);
+
+    const cartao = page.getByRole("listitem", { name: "Passe Viagem, R$ 29,90" });
+    await expect(cartao.getByText("Cartão final 4242", { exact: false })).toBeVisible();
+    await expect(cartao.getByText("Dá para pedir até", { exact: false })).toBeVisible();
+    await cartao.getByRole("button", { name: "Pedir cancelamento e reembolso" }).click();
+    await page.getByLabel("Quer contar o motivo? (opcional)").fill("A viagem foi cancelada");
+    await page.getByRole("button", { name: "Pedir cancelamento" }).click();
+    await expect(cartao.getByText("Cancelamento pedido")).toBeVisible();
+    await expect(cartao.getByRole("button", { name: /Pedir cancelamento/ })).toHaveCount(0);
+    expect(pedido).toEqual({ motivo: "A viagem foi cancelada" });
+  });
+
   test("perfil: muda o nome e sai da conta", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => {

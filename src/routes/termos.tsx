@@ -87,8 +87,9 @@ function Termos() {
             pago vale até o fim do período.
           </li>
           <li>
-            Os pagamentos são processados pela Pagar.me. Pelo Código de Defesa do Consumidor, você pode desistir da compra em até 7 dias: escreva para{" "}
-            <LinkEmail assunto="Reembolso" /> e devolvemos o valor.
+            Os pagamentos são processados pela Pagar.me. Pelo Código de Defesa do Consumidor, você pode desistir da compra em até 7 dias: peça o
+            cancelamento em "Planos e pagamento", "Minhas compras" (ou escreva para <LinkEmail assunto="Reembolso" />) e devolvemos 100% do valor. Com o
+            reembolso, a viagem volta para o plano que tinha antes. Compras feitas pela App Store ou pelo Google Play se reembolsam na própria loja.
           </li>
         </ul>
       </Secao>
