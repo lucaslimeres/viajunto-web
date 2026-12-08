@@ -40,9 +40,15 @@ export const usePreviaConvite = (codigo: string | null) =>
   useQuery({ queryKey: chaves.convite(codigo ?? ""), queryFn: () => api.previaConvite(codigo!), enabled: !!codigo, retry: false });
 
 /** Depois de qualquer mudança numa viagem, a lista e o detalhe são buscados de novo. */
+/** Entrou, saiu ou mudou de viagem: a lista, o sino geral e as preferências por viagem mudam junto. */
 function useInvalidarViagens() {
   const qc = useQueryClient();
-  return () => qc.invalidateQueries({ queryKey: chaves.viagens });
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: chaves.viagens }),
+      qc.invalidateQueries({ queryKey: ["notificacoes"] }),
+      qc.invalidateQueries({ queryKey: ["notificacoes-preferencias"] }),
+    ]);
 }
 
 export function useCriarViagem() {
@@ -575,5 +581,16 @@ export function useDecidirCancelamento() {
   return useMutation({
     mutationFn: (d: { id: string; aprovar: true } | { id: string; aprovar: false; resposta: string }) => (d.aprovar ? api.aprovarCancelamento(d.id) : api.recusarCancelamento(d.id, d.resposta)),
     onSettled: () => qc.invalidateQueries({ queryKey: ADMIN }),
+  });
+}
+
+// Notificações gerais (decisão 33): o que chega no celular, na conta e por viagem.
+const PREFERENCIAS = ["notificacoes-preferencias"] as const;
+export const usePreferenciasNotificacoes = () => useQuery({ queryKey: PREFERENCIAS, queryFn: api.preferenciasNotificacoes });
+export function useMudarPreferencia() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (m: { viagemId: string; ligadas: boolean } | { celular: boolean }) => ("celular" in m ? api.notificacoesNoCelular(m.celular) : api.notificacoesDaViagem(m.viagemId, m.ligadas)),
+    onSettled: () => qc.invalidateQueries({ queryKey: PREFERENCIAS }),
   });
 }

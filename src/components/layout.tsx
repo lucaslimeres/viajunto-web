@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Sino } from "@/features/notificacoes/sino";
 import { useSessao } from "@/lib/sessao-contexto";
 import { Logo } from "./logo";
 import { Avatar } from "./ui/app";
@@ -32,16 +33,19 @@ export function Cabecalho() {
           {links}
           <AcaoConta />
         </nav>
-        <button
-          type="button"
-          className="inline-flex size-11 items-center justify-center rounded-full md:hidden"
-          aria-label={aberto ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={aberto}
-          aria-controls="menu-celular"
-          onClick={() => setAberto((v) => !v)}
-        >
-          {aberto ? <X aria-hidden /> : <Menu aria-hidden />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <SinoDeQuemEntrou />
+          <button
+            type="button"
+            className="inline-flex size-11 items-center justify-center rounded-full md:hidden"
+            aria-label={aberto ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={aberto}
+            aria-controls="menu-celular"
+            onClick={() => setAberto((v) => !v)}
+          >
+            {aberto ? <X aria-hidden /> : <Menu aria-hidden />}
+          </button>
+        </div>
       </div>
       {aberto && (
         <nav id="menu-celular" className="flex flex-col gap-5 border-t border-borda bg-areia px-4 py-5 md:hidden" aria-label="Principal">
@@ -51,6 +55,12 @@ export function Cabecalho() {
       )}
     </header>
   );
+}
+
+/** No celular, o sino fica sempre à vista, ao lado do menu. */
+function SinoDeQuemEntrou() {
+  const { usuario } = useSessao();
+  return usuario?.nome ? <Sino /> : null;
 }
 
 const RODAPE = [
@@ -72,7 +82,8 @@ function AcaoConta({ aoClicar }: { aoClicar?: () => void }) {
       </Button>
     );
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-3">
+      {aoClicar ? null : <Sino />}
       <Button asChild variant="grafite" tamanho="pequeno">
         <Link to="/viagens" onClick={aoClicar}>
           Minhas viagens
