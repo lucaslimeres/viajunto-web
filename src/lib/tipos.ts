@@ -394,9 +394,9 @@ export type PlanoAssinatura = "mensal" | "anual";
 export type OrigemPlano = "gratuito" | "passe" | "assinatura";
 
 /** `null`: sem limite. */
-export type LimitesPlano = { membros: number; desafios: number | null; fotos: number; notas: number | null; porItem: boolean; marcaDagua: boolean };
+export type LimitesPlano = { membros: number; /** Nulo: sem limite de pessoas. Ausente nas APIs antigas. */ pessoas?: number | null; desafios: number | null; fotos: number; notas: number | null; porItem: boolean; marcaDagua: boolean };
 
-export type ResumoPlano = { plano: NomePlano; nome: string; origem: OrigemPlano; membros: number };
+export type ResumoPlano = { plano: NomePlano; nome: string; origem: OrigemPlano; membros: number; pessoas?: number | null };
 
 export type Catalogo = {
   passes: { passe: Passe; nome: string; valor: number; limites: LimitesPlano }[];
@@ -439,7 +439,7 @@ export type PlanoViagem = {
   origem: OrigemPlano;
   limites: LimitesPlano;
   uso: { membros: number; desafios: number; fotos: number; notas: number };
-  opcoes: { passe: Passe; nome: string; valor: number; membros: number }[];
+  opcoes: { passe: Passe; nome: string; valor: number; membros: number; pessoas?: number | null }[];
   /** Quem organiza (e ainda não assina) pode liberar a viagem com a Assinatura. */
   podeAssinar?: boolean;
   /** Criada para o Passe: o convite abre quando ele for pago. */

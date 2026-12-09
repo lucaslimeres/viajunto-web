@@ -23,7 +23,7 @@ export const PLANOS: Plano[] = [
     preco: "R$ 0",
     periodo: null,
     nota: "Para grupos de até 8 pessoas.",
-    itens: ["Despesas ilimitadas", "Acerto via Pix", "3 desafios por viagem", "1 vídeo com marca d'água"],
+    itens: ["Despesas ilimitadas", "Acerto via Pix", "3 desafios por viagem", "200 fotos na galeria"],
   },
   {
     id: "passe-viagem",
@@ -31,7 +31,7 @@ export const PLANOS: Plano[] = [
     nome: "Passe Viagem",
     preco: "R$ 29,90",
     periodo: "por viagem",
-    nota: "Até 12 pessoas. Cerca de R$ 2,50 para cada um.",
+    nota: "Até 10 pessoas. Cerca de R$ 3 para cada um.",
     itens: ["Divisão por item e por consumo", "Leitura de notas ilimitada", "Desafios ilimitados", "5 vídeos em HD sem marca"],
   },
   {
@@ -40,7 +40,7 @@ export const PLANOS: Plano[] = [
     nome: "Passe Galera",
     preco: "R$ 49,90",
     periodo: "por viagem",
-    nota: "Até 30 pessoas. Cerca de R$ 2,50 para cada um com 20.",
+    nota: "Sem limite de pessoas. Cerca de R$ 2,50 para cada um com 20.",
     itens: ["Tudo do Passe Viagem", "3.000 fotos em alta qualidade", "Fotos guardadas por 2 anos", "Relatório em PDF e planilha"],
     destaque: "coral",
   },
@@ -51,7 +51,7 @@ export const PLANOS: Plano[] = [
     preco: "R$ 119,90",
     periodo: "por ano",
     nota: "Ou R$ 24,90 por mês. Compensa a partir de 3 viagens no ano.",
-    itens: ["Todas as suas viagens premium", "Até 30 pessoas por viagem", "Fotos guardadas enquanto durar", "Temas exclusivos de premiação"],
+    itens: ["Todas as suas viagens premium", "Sem limite de pessoas por viagem", "Fotos guardadas enquanto durar", "Temas exclusivos de premiação"],
     destaque: "noite",
   },
 ];
@@ -92,10 +92,19 @@ export function mascararCelular(valor: string): string {
 
 export const celularValido = (valor: string) => /^\d{10,11}$/.test(valor.replace(/\D/g, ""));
 
+/** Quantas pessoas cabem (nulo: sem limite). `pessoas` vem da API nova; `membros`, das antigas. */
+export const pessoasDoPlano = (p: { membros: number; pessoas?: number | null }) => (p.pessoas === undefined ? p.membros : p.pessoas);
+
+/** "Até 10 pessoas" ou "Sem limite de pessoas". */
+export const textoPessoas = (p: { membros: number; pessoas?: number | null }) => {
+  const n = pessoasDoPlano(p);
+  return n === null ? "Sem limite de pessoas" : `Até ${n} pessoas`;
+};
+
 /** As vantagens de um plano, na ordem das telas. */
 export function vantagens(l: LimitesPlano): string[] {
   return [
-    `Até ${l.membros} pessoas na viagem`,
+    pessoasDoPlano(l) === null ? "Pessoas sem limite" : `${textoPessoas(l)} na viagem`,
     l.desafios === null ? "Desafios e votações sem limite" : `${l.desafios} desafios e votações`,
     `${l.fotos.toLocaleString("pt-BR")} fotos na galeria`,
     l.notas === null ? "Notas fiscais sem limite" : `${l.notas} notas fiscais`,
