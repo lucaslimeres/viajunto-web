@@ -44,7 +44,9 @@ function EditarViagem() {
         enviando={editar.isPending}
         erro={editar.isError ? mensagemErro(editar.error) : excluir.isError ? mensagemErro(excluir.error) : null}
         aoEnviar={(dados) => editar.mutate(dados, { onSuccess: () => void navigate({ to: "/viagens/$id", params: { id } }) })}
+        // Só quem criou exclui (numa API antiga, quem organiza).
         extras={
+          (v.principal ?? v.papel === "organizador") ? (
           <Confirmar
             titulo="Excluir a viagem?"
             texto={`"${v.nome}" some para todo mundo do grupo. Não dá para desfazer.`}
@@ -56,6 +58,7 @@ function EditarViagem() {
               </Button>
             }
           />
+          ) : undefined
         }
       />
     </Pagina>

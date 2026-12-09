@@ -8,7 +8,7 @@ import { AbasViagem } from "@/features/viagens/abas";
 import { OpcoesDeVoto } from "@/features/viagens/desafios";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useDesafios, useVotar } from "@/lib/consultas";
+import { useDesafios, useViagem, useVotar } from "@/lib/consultas";
 import { participacao, resumo, textoPrazo, topo } from "@/lib/desafios";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,8 @@ function TelaDesafios() {
   const { id } = Route.useParams();
   const desafios = useDesafios(id);
   const votar = useVotar(id);
+  // Só quem organiza cria; a galera vota e manda a prova.
+  const criaDesafio = useViagem(id).data?.papel === "organizador";
   const lista = desafios.data;
   // O destaque é a votação aberta, para votar ali mesmo; o desafio com foto abre a página dele.
   const destaque = lista?.find((d) => d.status === "aberta" && d.prova !== "foto");
@@ -36,11 +38,13 @@ function TelaDesafios() {
       <AbasViagem id={id} atual="desafios" />
       <div className="mb-6 flex items-center justify-between gap-4">
         <h1 className="font-display text-4xl leading-tight">Desafios</h1>
-        <Button asChild variant="grafite">
-          <Link to="/viagens/$id/criar-desafio" params={{ id }}>
-            <Plus aria-hidden /> Criar
-          </Link>
-        </Button>
+        {criaDesafio ? (
+          <Button asChild variant="grafite">
+            <Link to="/viagens/$id/criar-desafio" params={{ id }}>
+              <Plus aria-hidden /> Criar
+            </Link>
+          </Button>
+        ) : null}
       </div>
       {desafios.isError ? (
         <Aviso>{mensagemErro(desafios.error)}</Aviso>
@@ -72,12 +76,16 @@ function TelaDesafios() {
                 <Trophy aria-hidden className="size-6" />
               </span>
               <p className="font-bold">Nenhum desafio ainda</p>
-              <p className="text-sm text-texto-3">Quem foi o mais proativo? Primeiro a entrar no mar? Crie uma votação e a galera decide.</p>
-              <Button asChild className="mt-2">
-                <Link to="/viagens/$id/criar-desafio" params={{ id }}>
-                  Criar o primeiro
-                </Link>
-              </Button>
+              <p className="text-sm text-texto-3">
+                {criaDesafio ? "Quem foi o mais proativo? Primeiro a entrar no mar? Crie uma votação e a galera decide." : "Quem organiza cria os desafios e as votações. Quando abrir um, é só votar!"}
+              </p>
+              {criaDesafio ? (
+                <Button asChild className="mt-2">
+                  <Link to="/viagens/$id/criar-desafio" params={{ id }}>
+                    Criar o primeiro
+                  </Link>
+                </Button>
+              ) : null}
             </div>
           ) : null}
 
