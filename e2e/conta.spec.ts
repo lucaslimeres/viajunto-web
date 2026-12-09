@@ -19,7 +19,7 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
   ];
   const silenciadas = new Set<string>();
   let celular = true;
-  const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[]; destinos?: { lugarId: string }[] }[] = [];
+  const viagens: { id: string; nome: string; destino: string; dataIda: string; dataVolta: string; codigo: string; membros: Membro[]; destinos?: { lugarId: string }[]; plano?: { plano: string; nome: string; origem: string; membros: number; pessoas: number | null } }[] = [];
   /** As cidades que o "Google" conhece (2.1). */
   const cidades: Record<string, { nome: string; estado: string }> = { trancoso: { nome: "Trancoso, BA", estado: "Bahia" }, ilhabela: { nome: "Ilhabela, SP", estado: "São Paulo" } };
   const convidada = {
@@ -39,6 +39,7 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     dataIda: v.dataIda,
     dataVolta: v.dataVolta,
     papel: v.membros.find((m) => m.voce)?.papel ?? "membro",
+    ...(v.plano ? { plano: v.plano } : {}),
     // Quem criou é o primeiro da lista (o organizador principal).
     principal: v.membros[0]?.voce === true,
     destinos: (v.destinos ?? []).map((d) => ({ id: d.lugarId, lugarId: d.lugarId, nome: cidades[d.lugarId]!.nome, cidadeNome: cidades[d.lugarId]!.nome.split(",")[0], paisCodigo: "BR", paisNome: "Brasil", estadoNome: cidades[d.lugarId]!.estado, estadoSigla: null, lat: null, lng: null })),
@@ -299,6 +300,40 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Tirar" }).click();
     await expect(page.getByRole("button", { name: "Fazer organizador" })).toBeVisible();
     expect(api.viagens[0]!.membros[1]!.papel).toBe("membro");
+  });
+
+  test("no Gratuito, o desafio sai das sugestões e o prazo leva dia e hora", async ({ page }) => {
+    const api = await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    let criado: Record<string, unknown> | null = null;
+    await page.route(`${API}/viagens/v1/desafios`, (rota) => {
+      if (rota.request().method() !== "POST") return rota.fallback();
+      criado = JSON.parse(rota.request().postData()!);
+      return rota.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ id: "d1" }), headers: { "access-control-allow-origin": "*" } });
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/viagens/nova");
+    await page.getByLabel("Nome da viagem").fill("Carnaval 2027");
+    await page.getByLabel("Ida", { exact: true }).fill("2027-02-06");
+    await page.getByLabel("Volta").fill("2027-02-10");
+    await page.getByRole("button", { name: "Criar viagem" }).click();
+    await expect(page.getByRole("link", { name: "Ir para a viagem" })).toBeVisible();
+    api.viagens[0]!.plano = { plano: "gratuito", nome: "Gratuito", origem: "gratuito", membros: 8, pessoas: 8 };
+    await page.goto("/viagens/v1/criar-desafio");
+
+    await page.getByRole("tab", { name: "Desafio" }).click();
+    await expect(page.getByText("No Gratuito, escolha uma das sugestões.", { exact: false })).toBeVisible();
+    await expect(page.getByPlaceholder("Ex.: Primeiro a entrar no mar")).toHaveCount(0);
+    await page.getByRole("button", { name: "Lançar desafio" }).click();
+    await expect(page.getByText("Escolha uma das sugestões.", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Usar a ideia: Provar uma comida típica" }).click();
+    await page.getByText("Data e hora", { exact: true }).click();
+    await page.getByRole("button", { name: "Lançar desafio" }).click();
+    await expect(page.getByText("Escolha o dia do prazo.")).toBeVisible();
+    await page.getByLabel("Dia do prazo").fill("2030-02-08");
+    await page.getByLabel("Horário do prazo").fill("20:00");
+    await page.getByRole("button", { name: "Lançar desafio" }).click();
+    await expect.poll(() => criado).toMatchObject({ tipo: "desafio", titulo: "Provar uma comida típica", encerraEm: new Date(2030, 1, 8, 20, 0).toISOString() });
   });
 
   test("1.1: o organizador preenche o roteiro e marca \"Eu vou\"", async ({ page }) => {

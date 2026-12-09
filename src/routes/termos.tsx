@@ -43,7 +43,7 @@ function Termos() {
             de compras e dos desafios; despesas e fotos, todo mundo pode lançar.
           </li>
           <li>Qualquer pessoa com o link ou o código pode ver a prévia da viagem e entrar. Compartilhe só com quem você quer chamar.</li>
-          <li>Cada viagem tem até 30 pessoas.</li>
+          <li>O número de pessoas de cada viagem depende do plano dela (veja os planos).</li>
           <li>
             Quem organiza também preenche as informações da viagem (endereço, Wi-Fi, regras e contatos) e monta o roteiro. Todos da viagem veem esse
             conteúdo.

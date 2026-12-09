@@ -12,7 +12,7 @@ import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
 import { useCobranca, useComprarPasse, useCompraPasse, usePlanoDaViagem, usePlanos } from "@/lib/consultas";
 import { reais } from "@/lib/dinheiro";
-import { CONFERIR_PIX_MS, origemDoPlano, porMes, vantagens } from "@/lib/planos";
+import { CONFERIR_PIX_MS, origemDoPlano, pessoasDoPlano, porMes, vantagens } from "@/lib/planos";
 import type { Catalogo, CompraPasse, Passe, PlanoViagem } from "@/lib/tipos";
 
 /** O plano da viagem (2.0): o uso, os Passes e a compra no Pix ou no cartão. Qualquer membro compra. Igual ao app. */
@@ -59,7 +59,7 @@ function Conteudo({ viagemId, plano, catalogo, passe }: { viagemId: string; plan
       </div>
       {plano.esperandoPasse ? <EsperandoPasse /> : null}
       <section className="flex flex-col gap-4 rounded-3xl border border-borda bg-white p-5">
-        <Uso rotulo="Pessoas" usado={plano.uso.membros} limite={l.membros} />
+        <Uso rotulo="Pessoas" usado={plano.uso.membros} limite={pessoasDoPlano(l)} />
         <Uso rotulo="Desafios e votações" usado={plano.uso.desafios} limite={l.desafios} />
         <Uso rotulo="Fotos" usado={plano.uso.fotos} limite={l.fotos} />
         <Uso rotulo="Notas fiscais" usado={plano.uso.notas} limite={l.notas} />

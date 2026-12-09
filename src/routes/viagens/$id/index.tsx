@@ -10,6 +10,7 @@ import { EsperandoPasse } from "@/features/viagens/planos";
 import { mensagemErro } from "@/lib/api";
 import type { Viagem } from "@/lib/tipos";
 import { useRemoverMembro, useViagem } from "@/lib/consultas";
+import { textoPessoas } from "@/lib/planos";
 import { contagem, periodo } from "@/lib/datas";
 import { emLista, faltando } from "@/lib/configuracao";
 
@@ -87,7 +88,7 @@ function TelaViagem() {
           <span className="flex-1">
             <span className="block font-bold">{v.plano.nome}</span>
             <span className={v.plano.origem === "gratuito" ? "block text-sm text-texto-3" : "block text-sm"}>
-              {v.plano.origem === "gratuito" ? `Até ${v.plano.membros} pessoas. Com um Passe, a galera libera mais.` : `Até ${v.plano.membros} pessoas e o resto liberado.`}
+              {v.plano.origem === "gratuito" ? `${textoPessoas(v.plano)}. Com um Passe, a galera libera mais.` : `${textoPessoas(v.plano)} e o resto liberado.`}
             </span>
           </span>
           <ChevronRight aria-hidden className="size-5" />
