@@ -156,8 +156,14 @@ export const CATEGORIAS_DESPESA = [
   { valor: "comida", titulo: "Comida" },
   { valor: "casa", titulo: "Casa" },
   { valor: "transporte", titulo: "Transporte" },
-  { valor: "outro", titulo: "Outro" },
+  { valor: "outro", titulo: "Outros" },
 ] as const;
+
+/** O nome da categoria no "Outros" (até 30 letras). Vazio: fica só "Outros". */
+export const esquemaCategoriaNome = z
+  .string()
+  .transform((t) => t.replace(/\s+/g, " ").trim())
+  .pipe(z.string().max(30, { error: "O nome da categoria pode ter até 30 letras." }));
 
 export const DIVISOES = [
   { valor: "igual", titulo: "Igual para todos" },

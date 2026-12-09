@@ -9,7 +9,7 @@ import { AreaLogada } from "@/features/conta/area-logada";
 import { Marcar } from "@/features/viagens/contas";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useEntrarNoCarro, useExcluirCarro, useLogistica, useSairDoCarro, useSalvarCarro } from "@/lib/consultas";
+import { useEntrarNoCarro, useExcluirCarro, useLogistica, useSairDoCarro, useSalvarCarro, useFotosDaGalera } from "@/lib/consultas";
 import { errosDe, esquemaCarro, LUGARES_CARRO } from "@/lib/esquemas";
 import type { Carro, Logistica } from "@/lib/tipos";
 
@@ -127,6 +127,7 @@ function Formulario({ viagemId, carro, logistica }: { viagemId: string; carro?: 
 
 /** Pôr e tirar gente do carro (quem dirige, quem ofereceu e quem organiza). */
 function QuemVai({ viagemId, carro, logistica }: { viagemId: string; carro: Carro; logistica: Logistica }) {
+  const fotoDe = useFotosDaGalera(viagemId);
   const entrar = useEntrarNoCarro(viagemId);
   const sair = useSairDoCarro(viagemId);
   const erro = entrar.error ?? sair.error;
@@ -139,8 +140,8 @@ function QuemVai({ viagemId, carro, logistica }: { viagemId: string; carro: Carr
       <ul className="flex flex-col gap-2">
         {carro.ocupantes.map((o) => (
           <li key={o.id} className={linha}>
-            <Avatar nome={o.nome} tamanho={32} />
-            <span className="flex-1 truncate font-semibold">
+            <Avatar nome={o.nome} tamanho={32} foto={fotoDe(o.id)} />
+            <span className="flex-1 min-w-0 [overflow-wrap:anywhere] font-semibold">
               {o.voce ? "Você" : o.nome}
               {carro.motorista?.id === o.id ? <span className="font-normal text-texto-3"> · dirige</span> : null}
             </span>
@@ -161,8 +162,8 @@ function QuemVai({ viagemId, carro, logistica }: { viagemId: string; carro: Carr
           <ul className="flex flex-col gap-2">
             {logistica.semCarro.map((p) => (
               <li key={p.id} className={linha}>
-                <Avatar nome={p.nome} tamanho={32} />
-                <span className="flex-1 truncate font-semibold">{p.voce ? "Você" : p.nome}</span>
+                <Avatar nome={p.nome} tamanho={32} foto={fotoDe(p.id)} />
+                <span className="flex-1 min-w-0 [overflow-wrap:anywhere] font-semibold">{p.voce ? "Você" : p.nome}</span>
                 <button
                   type="button"
                   aria-label={`Colocar ${p.voce ? "você" : p.nome} no carro`}

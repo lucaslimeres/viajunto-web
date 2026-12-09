@@ -173,7 +173,7 @@ function Itens({ viagemId, nota, membros, grupos }: { viagemId: string; nota: No
             <ul className="flex flex-col gap-1">
               {partes.map((p) => (
                 <li key={p.pessoa.id} className="flex justify-between gap-3">
-                  <span className="truncate">{p.pessoa.id === eu.id ? "Você" : p.pessoa.nome}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{p.pessoa.id === eu.id ? "Você" : p.pessoa.nome}</span>
                   <span className="font-semibold">{reais(p.valor)}</span>
                 </li>
               ))}
