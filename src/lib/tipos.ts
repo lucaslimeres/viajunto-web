@@ -44,7 +44,8 @@ export type NovaViagem = Omit<DadosViagem, "destino"> & { destino?: string; dest
 export type EdicaoViagem = Partial<DadosViagem> & { destinos?: EntradaDestino[] };
 
 /** Quem você bloqueou vem com `bloqueado: true` e o nome "Pessoa bloqueada". */
-export type Membro = { id: string; nome: string; papel: Papel; entrouEm: string; voce: boolean; bloqueado: boolean };
+/** `principal`: quem criou a viagem (só ele faz ou desfaz outro organizador). Falta numa API antiga. */
+export type Membro = { id: string; nome: string; papel: Papel; principal?: boolean; entrouEm: string; voce: boolean; bloqueado: boolean };
 
 export type Convite = { codigo: string; link: string };
 
@@ -54,6 +55,8 @@ export type Convite = { codigo: string; link: string };
 export type Viagem = DadosViagem & {
   id: string;
   papel: Papel;
+  /** Sou o organizador principal: escolho quem organiza e excluo a viagem. Falta numa API antiga. */
+  principal?: boolean;
   convite: Convite;
   membros: Membro[];
   plano?: ResumoPlano;
@@ -107,7 +110,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | "compra_concluida" | "reembolso_aprovado" | "reembolso_recusado" | "reembolso_concluido" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | "compra_concluida" | "reembolso_aprovado" | "reembolso_recusado" | "reembolso_concluido" | "papel_mudou" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -245,7 +248,8 @@ export type ItemCompra = {
 };
 
 /** GET /viagens/:id/compras: primeiro o que falta. */
-export type ListaCompras = { itens: ItemCompra[]; faltam: number; comprados: number };
+/** `podeEditar`: quem organiza põe, muda e apaga itens; a galera só marca o que comprou. Falta numa API antiga. */
+export type ListaCompras = { podeEditar?: boolean; itens: ItemCompra[]; faltam: number; comprados: number };
 
 export type DadosItemCompra = { nome: string; quantidade: string | null; responsavelId: string | null };
 

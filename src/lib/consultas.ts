@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { FiltroCancelamentos, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { FiltroCancelamentos, Papel, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -83,6 +83,12 @@ export function useExcluirViagem(id: string) {
 export function useRemoverMembro(viagemId: string) {
   const invalidar = useInvalidarViagens();
   return useMutation({ mutationFn: (usuarioId: string) => api.removerMembro(viagemId, usuarioId), onSuccess: () => void invalidar() });
+}
+
+/** Faz alguém organizador ou volta para a galera (só o organizador principal). */
+export function useMudarPapel(viagemId: string) {
+  const invalidar = useInvalidarViagens();
+  return useMutation({ mutationFn: ({ usuarioId, papel }: { usuarioId: string; papel: Papel }) => api.mudarPapel(viagemId, usuarioId, papel), onSuccess: () => void invalidar() });
 }
 
 export function useRenovarConvite(viagemId: string) {

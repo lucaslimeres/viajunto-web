@@ -39,6 +39,8 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     dataIda: v.dataIda,
     dataVolta: v.dataVolta,
     papel: v.membros.find((m) => m.voce)?.papel ?? "membro",
+    // Quem criou é o primeiro da lista (o organizador principal).
+    principal: v.membros[0]?.voce === true,
     destinos: (v.destinos ?? []).map((d) => ({ id: d.lugarId, lugarId: d.lugarId, nome: cidades[d.lugarId]!.nome, cidadeNome: cidades[d.lugarId]!.nome.split(",")[0], paisCodigo: "BR", paisNome: "Brasil", estadoNome: cidades[d.lugarId]!.estado, estadoSigla: null, lat: null, lng: null })),
     pendencias: { destinos: !v.destinos?.length, acomodacao: true, locomocao: true },
     locomocao: { modo: null, meios: [] },
@@ -47,7 +49,7 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
     convite: { codigo: v.codigo, link: `https://www.viajuntoapp.com.br/c/${v.codigo}` },
     membros: v.membros.map((m) => {
       const bloqueado = bloqueados.has(m.id);
-      return { ...m, nome: bloqueado ? "Pessoa bloqueada" : m.nome, bloqueado };
+      return { ...m, nome: bloqueado ? "Pessoa bloqueada" : m.nome, bloqueado, principal: m.id === v.membros[0]?.id };
     }),
   });
 
@@ -157,13 +159,19 @@ async function simularApi(page: Page, inicial: { usuario?: Usuario } = {}) {
       item.vou = corpo.vou;
       return json(200, item);
     }
+    const papel = caminho.match(/^\/viagens\/([^/]+)\/membros\/([^/]+)\/papel$/);
+    if (papel && req.method() === "PUT") {
+      const viagem = viagens.find((x) => x.id === papel[1])!;
+      viagem.membros.find((m) => m.id === papel[2])!.papel = corpo.papel;
+      return json(200, detalhe(viagem));
+    }
     if (v && chave === `PATCH /viagens/${v.id}`) {
       Object.assign(v, corpo);
       return json(200, detalhe(v));
     }
     return json(404, { erro: "Não achei.", codigo: "nao_encontrado" });
   });
-  return { denuncias };
+  return { denuncias, viagens };
 }
 
 test.describe("conta, viagens e convite (API simulada)", () => {
@@ -267,6 +275,30 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Bia")).toBeVisible();
     await page.getByRole("button", { name: "Desbloquear" }).click();
     await expect(page.getByText("Você não bloqueou ninguém.")).toBeVisible();
+  });
+
+  test("quem criou faz alguém organizador e desfaz", async ({ page }) => {
+    const api = await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/viagens/nova");
+    await page.getByLabel("Nome da viagem").fill("Carnaval 2027");
+    await page.getByLabel("Ida", { exact: true }).fill("2027-02-06");
+    await page.getByLabel("Volta").fill("2027-02-10");
+    await page.getByRole("button", { name: "Criar viagem" }).click();
+    await expect(page.getByRole("link", { name: "Ir para a viagem" })).toBeVisible();
+    api.viagens[0]!.membros.push({ id: "u-carla", nome: "Carla", papel: "membro", entrouEm: "2026-12-04T12:00:00Z", voce: false });
+    await page.goto(`/viagens/${api.viagens[0]!.id}/pessoa/u-carla`);
+
+    await expect(page.getByRole("heading", { level: 1, name: "Carla" })).toBeVisible();
+    await page.getByRole("button", { name: "Fazer organizador" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Fazer organizador" }).click();
+    await expect(page.getByText("Organiza a viagem")).toBeVisible();
+    expect(api.viagens[0]!.membros[1]!.papel).toBe("organizador");
+
+    await page.getByRole("button", { name: "Tirar da organização" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Tirar" }).click();
+    await expect(page.getByRole("button", { name: "Fazer organizador" })).toBeVisible();
+    expect(api.viagens[0]!.membros[1]!.papel).toBe("membro");
   });
 
   test("1.1: o organizador preenche o roteiro e marca \"Eu vou\"", async ({ page }) => {
@@ -600,7 +632,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
   });
 
   test("1.6: cria a votação, vota, encerra e revela o resultado junto", async ({ page }) => {
-    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    const api = await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     const ana = { id: "u-ana", nome: "Ana", voce: true };
     const bia = { id: "u-bia", nome: "Bia", voce: false };
     let criado: Record<string, unknown> | null = null;
@@ -638,6 +670,11 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("button", { name: "Entrar na viagem" }).click();
 
     await page.getByRole("link", { name: "Desafios" }).click();
+    // Quem é da galera vota, mas não cria.
+    await expect(page.getByText("Quem organiza cria os desafios e as votações.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Criar o primeiro" })).toHaveCount(0);
+    api.viagens[0]!.membros.find((m) => m.voce)!.papel = "organizador";
+    await page.reload();
     await expect(page.getByText("Nenhum desafio ainda")).toBeVisible();
     await page.getByRole("link", { name: "Criar o primeiro" }).click();
     await page.getByRole("button", { name: "Abrir votação" }).click();
