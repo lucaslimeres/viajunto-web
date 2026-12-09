@@ -90,7 +90,7 @@ function AcaoConta({ aoClicar }: { aoClicar?: () => void }) {
         </Link>
       </Button>
       <Link to="/perfil" aria-label="Seu perfil" onClick={aoClicar} className="inline-flex size-11 items-center justify-center rounded-full">
-        <Avatar nome={usuario.nome} tamanho={40} />
+        <Avatar nome={usuario.nome} tamanho={40} foto={usuario.foto} />
       </Link>
     </div>
   );

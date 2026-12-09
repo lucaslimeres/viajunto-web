@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 // Brand: pill buttons, 44px+ touch targets, dark text on coral (never white).
 const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 font-bold transition-colors disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-1.5 text-center leading-tight font-bold transition-colors disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -17,9 +17,9 @@ const buttonVariants = cva(
         texto: "px-2 text-link underline-offset-2 hover:underline",
       },
       tamanho: {
-        padrao: "h-12 text-base",
-        grande: "h-14 text-[17px]",
-        pequeno: "h-11 px-5 text-[15px]",
+        padrao: "min-h-12 text-base",
+        grande: "min-h-14 text-[17px]",
+        pequeno: "min-h-11 px-5 text-[15px]",
       },
     },
     defaultVariants: { variant: "primario", tamanho: "padrao" },

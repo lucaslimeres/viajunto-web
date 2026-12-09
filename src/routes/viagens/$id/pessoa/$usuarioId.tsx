@@ -59,9 +59,9 @@ function Pessoa() {
     <Pagina>
       {voltar}
       <div className="mb-8 flex items-center gap-4">
-        <Avatar nome={m.nome} tamanho={72} />
+        <Avatar nome={m.nome} tamanho={72} foto={m.foto} />
         <div className="min-w-0">
-          <h1 className="font-display truncate text-4xl leading-tight">{m.nome}</h1>
+          <h1 className="font-display min-w-0 [overflow-wrap:anywhere] text-4xl leading-tight">{m.nome}</h1>
           <p className="text-texto-3">{m.principal ? "Criou e organiza a viagem" : ehOrganizador ? "Organiza a viagem" : `Vai para ${v.destino}`}</p>
         </div>
       </div>

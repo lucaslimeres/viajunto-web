@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRightLeft, ChevronRight, Plus, ScanLine, Users } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { ArrowRightLeft, ChevronRight, FileSpreadsheet, FileText, Plus, ScanLine, Users } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { AbasViagem } from "@/features/viagens/abas";
 import { IconeCategoria } from "@/features/viagens/contas";
+import { ErroOuPlano } from "@/features/viagens/planos";
 import { Voltar } from "@/features/viagens/voltar";
-import { mensagemErro } from "@/lib/api";
+import { baixarArquivo, mensagemErro } from "@/lib/api";
 import { useContas } from "@/lib/consultas";
 import { formaDivisao, reais, reaisCurto } from "@/lib/dinheiro";
 import type { Contas, ResumoDespesa } from "@/lib/tipos";
@@ -72,6 +74,8 @@ function TelaContas() {
         </Link>
       </div>
 
+      <Relatorio viagemId={id} />
+
       <h2 className="mb-3 text-xl font-bold">Despesas ({c.despesas.length})</h2>
       {c.despesas.length ? (
         <ul className="flex flex-col gap-3">
@@ -119,9 +123,9 @@ function LinhaDespesa({ viagemId, despesa: d }: { viagemId: string; despesa: Res
     <>
       <IconeCategoria categoria={d.categoria} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-bold">{d.descricao}</span>
+        <span className="block min-w-0 [overflow-wrap:anywhere] font-bold">{d.descricao}</span>
         <span className="block text-sm text-texto-3">
-          {d.pagoPor.nome} pagou · {formaDivisao(d)}
+          {d.categoriaNome ? `${d.categoriaNome} · ` : ""}{d.pagoPor.nome} pagou · {formaDivisao(d)}
         </span>
       </span>
       <span className="text-right">
@@ -136,5 +140,42 @@ function LinhaDespesa({ viagemId, despesa: d }: { viagemId: string; despesa: Res
     <Link to="/viagens/$id/despesa" params={{ id: viagemId }} search={{ despesaId: d.id }} aria-label={`Editar ${d.descricao}, ${reais(d.valor)}`} className={`${caixa} hover:border-borda-forte`}>
       {conteudo}
     </Link>
+  );
+}
+
+/**
+ * O relatório da viagem (despesas, totais por categoria e por pessoa, acerto e lista de compras),
+ * que a API monta em PDF ou Excel. Nos planos pagos; no Gratuito, a API diz e o "Ver planos" aparece.
+ */
+function Relatorio({ viagemId }: { viagemId: string }) {
+  const baixar = useMutation({
+    mutationFn: async (formato: "pdf" | "xlsx") => {
+      const { arquivo, nome } = await baixarArquivo(`/viagens/${encodeURIComponent(viagemId)}/relatorio?formato=${formato}`, `viajunto-relatorio.${formato}`);
+      const url = URL.createObjectURL(arquivo);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nome;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    },
+  });
+  return (
+    <section aria-labelledby="relatorio" className="mb-8 flex flex-col gap-3 rounded-3xl border border-borda bg-white p-5">
+      <div>
+        <h2 id="relatorio" className="font-bold">Relatório da viagem</h2>
+        <p className="text-sm text-texto-3">Despesas, totais por categoria e por pessoa, o acerto e a lista de compras.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="contorno" tamanho="pequeno" disabled={baixar.isPending} onClick={() => baixar.mutate("pdf")}>
+          <FileText aria-hidden /> Baixar PDF
+        </Button>
+        <Button variant="contorno" tamanho="pequeno" disabled={baixar.isPending} onClick={() => baixar.mutate("xlsx")}>
+          <FileSpreadsheet aria-hidden /> Baixar Excel
+        </Button>
+      </div>
+      <ErroOuPlano erro={baixar.error} viagemId={viagemId} />
+    </section>
   );
 }

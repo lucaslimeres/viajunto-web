@@ -1,11 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Images, Upload } from "lucide-react";
+import { Download, Images, Upload } from "lucide-react";
 import { useState } from "react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
+import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { AbasViagem } from "@/features/viagens/abas";
+import { baixarTodas, textoBaixadas } from "@/features/viagens/baixar-fotos";
 import {
   enviarNaGaleria,
   limparAndamento,
@@ -34,6 +36,20 @@ function TelaGaleria() {
   const qc = useQueryClient();
   const andamento = useAndamento(id);
   const [filtro, setFiltro] = useState("todas");
+  const [baixando, setBaixando] = useState<{ feitas: number; total: number } | null>(null);
+  const [resultado, setResultado] = useState<{ ok: boolean; texto: string } | null>(null);
+  async function baixar() {
+    if (baixando) return;
+    setResultado(null);
+    try {
+      const n = await baixarTodas(id, (feitas, total) => setBaixando({ feitas, total }));
+      setResultado({ ok: true, texto: textoBaixadas(n) });
+    } catch (e) {
+      setResultado({ ok: false, texto: mensagemErro(e) });
+    } finally {
+      setBaixando(null);
+    }
+  }
   const enviar = (arquivos: File[]) =>
     enviarNaGaleria(
       id,
@@ -54,10 +70,36 @@ function TelaGaleria() {
             <p className="text-texto-2">{resumoGaleria(g.total, g.pessoas)}</p>
           ) : null}
         </div>
-        <EscolherFotos aoEscolher={enviar} variant="grafite">
-          <Upload aria-hidden /> Enviar fotos
-        </EscolherFotos>
+        <div className="flex shrink-0 gap-2">
+          {g?.total ? (
+            <Button
+              variant="contorno"
+              aria-label="Baixar todas as fotos"
+              aria-busy={!!baixando}
+              disabled={!!baixando}
+              onClick={() => void baixar()}
+            >
+              <Download aria-hidden />
+              <span className="hidden sm:inline">Baixar todas</span>
+            </Button>
+          ) : null}
+          <EscolherFotos aoEscolher={enviar} variant="grafite">
+            <Upload aria-hidden /> Enviar fotos
+          </EscolherFotos>
+        </div>
       </div>
+      {baixando ? (
+        <p role="status" className="mb-5 text-sm text-texto-2">
+          Baixando: {baixando.feitas} de {baixando.total}…
+        </p>
+      ) : resultado ? (
+        <p
+          role="status"
+          className={cn("mb-5 text-sm font-semibold", resultado.ok ? "text-texto-2" : "text-link")}
+        >
+          {resultado.texto}
+        </p>
+      ) : null}
       {andamento ? (
         <div className="mb-5">
           <AvisoEnvio

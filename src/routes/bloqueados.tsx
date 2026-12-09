@@ -30,7 +30,7 @@ function Bloqueados() {
         {lista.data?.map((p) => (
           <li key={p.id} className="flex items-center gap-3 rounded-2xl border border-borda bg-white px-4 py-3">
             <Avatar nome={p.nome} />
-            <p className="min-w-0 flex-1 truncate font-semibold">{p.nome}</p>
+            <p className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{p.nome}</p>
             <Button variant="texto" tamanho="pequeno" disabled={desbloquear.isPending && desbloquear.variables === p.id} onClick={() => desbloquear.mutate(p.id)}>
               Desbloquear
             </Button>

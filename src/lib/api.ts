@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Papel, PreferenciasNotificacoes, CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota } from "./tipos";
+import type { Papel, PreferenciasNotificacoes, CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota, EnvioFotoPerfil } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -78,6 +78,27 @@ export async function baixar(caminho: string): Promise<Blob> {
   return resposta.blob();
 }
 
+/**
+ * Baixa um arquivo que a API monta (o relatório da viagem), com o token. Devolve o arquivo e o
+ * nome que a API deu; se a API recusar, lança o `ApiError` com a mensagem dela (ex.: o limite do plano).
+ */
+export async function baixarArquivo(caminho: string, nomePadrao: string): Promise<{ arquivo: Blob; nome: string }> {
+  if (!config.apiUrl) throw new ApiError(0, "Essa parte do Viajunto abre em breve.", "api_indisponivel");
+  const token = lerToken();
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${config.apiUrl}${caminho}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError(0, "Sem conexão com o servidor. Confira sua internet e tente de novo.", "sem_conexao");
+  }
+  if (!resposta.ok) {
+    const corpo = (await resposta.json().catch(() => null)) as { erro?: string; codigo?: string } | null;
+    throw new ApiError(resposta.status, corpo?.erro ?? "Não deu para baixar. Tente de novo.", corpo?.codigo ?? null);
+  }
+  const nome = /filename="([^"]+)"/.exec(resposta.headers.get("Content-Disposition") ?? "")?.[1] ?? nomePadrao;
+  return { arquivo: await resposta.blob(), nome };
+}
+
 /** `/viagens/:id`, com o id escapado. */
 const v = (viagemId: string) => `/viagens/${encodeURIComponent(viagemId)}`;
 
@@ -92,6 +113,10 @@ export const api = {
   eu: (token?: string) => request<Usuario>("/eu", token ? { token } : {}),
   salvarNome: (nome: string) => request<Usuario>("/eu", { method: "PATCH", body: { nome } }),
   excluirConta: () => request<null>("/eu", { method: "DELETE" }),
+  /** Foto de perfil: o link para enviar, a confirmação e tirar. */
+  comecarFotoPerfil: () => request<EnvioFotoPerfil>("/eu/foto", { method: "POST" }),
+  fotoPerfilPronta: () => request<Usuario>("/eu/foto/pronta", { method: "POST" }),
+  tirarFotoPerfil: () => request<Usuario>("/eu/foto", { method: "DELETE" }),
 
   viagens: () => request<ViagemResumo[]>("/viagens"),
   viagem: (id: string) => request<Viagem>(`/viagens/${encodeURIComponent(id)}`),
@@ -132,6 +157,7 @@ export const api = {
 
   salvarPix: (pix: ChavePix | null) => request<Usuario>("/eu", { method: "PATCH", body: { pix } }),
   grupos: (viagemId: string) => request<GrupoConsumo[]>(`${v(viagemId)}/grupos`),
+  categorias: (viagemId: string) => request<string[]>(`${v(viagemId)}/categorias`),
   salvarGrupo: (viagemId: string, dados: { nome: string; membros: string[] }, grupoId?: string) =>
     request<GrupoConsumo>(`${v(viagemId)}/grupos${grupoId ? `/${encodeURIComponent(grupoId)}` : ""}`, { method: grupoId ? "PUT" : "POST", body: dados }),
   excluirGrupo: (viagemId: string, grupoId: string) => request<null>(`${v(viagemId)}/grupos/${encodeURIComponent(grupoId)}`, { method: "DELETE" }),
@@ -185,6 +211,9 @@ export const api = {
 
   fotos: (viagemId: string) => request<Galeria>(`${v(viagemId)}/fotos`),
   foto: (viagemId: string, fotoId: string) => request<Foto>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}`),
+  /** Os links para baixar uma foto ou todas (direto do armazenamento, com o nome do arquivo). */
+  linksParaBaixar: (viagemId: string, fotoId?: string) =>
+    request<{ fotos: { id: string; nome: string; url: string }[] }>(`${v(viagemId)}/fotos/baixar${fotoId ? `?fotoId=${encodeURIComponent(fotoId)}` : ""}`),
   /** Começa o envio; depois o site manda os arquivos com `subirArquivo` e chama `fotoPronta`. */
   comecarFoto: (viagemId: string, dados: DadosFoto) => request<EnvioFoto>(`${v(viagemId)}/fotos`, { method: "POST", body: dados }),
   fotoPronta: (viagemId: string, fotoId: string) => request<Foto>(`${v(viagemId)}/fotos/${encodeURIComponent(fotoId)}/pronta`, { method: "POST" }),

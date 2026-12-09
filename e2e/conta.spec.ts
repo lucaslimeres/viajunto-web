@@ -408,7 +408,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     const ana = { id: "u-ana", nome: "Ana", saiu: false };
     const bia = { id: "u-bia", nome: "Bia", saiu: false };
-    const despesas: { id: string; descricao: string; valor: number }[] = [{ id: "d1", descricao: "Mercado", valor: 12000 }];
+    const despesas: { id: string; descricao: string; valor: number; categoria?: string; categoriaNome?: string | null }[] = [{ id: "d1", descricao: "Mercado", valor: 12000 }];
     const avisos: unknown[] = [];
     let pix: unknown = null;
     // Rotas da 1.3 por cima da API simulada; o resto segue para ela.
@@ -428,12 +428,13 @@ test.describe("conta, viagens e convite (API simulada)", () => {
           devo: [{ para: bia, valor: 6000, situacao: aguardando ? "aguardando" : "pendente" }],
           recebo: 0,
           paraConfirmar: 0,
-          despesas: despesas.map((d) => ({ ...d, categoria: "mercado", pagoPor: bia, divisao: "igual", grupo: null, participantes: 2, minhaParte: d.valor / 2, criadoEm: "2026-12-03T12:00:00Z", podeEditar: false })),
+          despesas: despesas.map((d) => ({ categoria: "mercado", ...d, pagoPor: bia, divisao: "igual", grupo: null, participantes: 2, minhaParte: d.valor / 2, criadoEm: "2026-12-03T12:00:00Z", podeEditar: false })),
         });
       if (chave === "GET /viagens/v-carnaval/grupos") return json(200, []);
+      if (chave === "GET /viagens/v-carnaval/categorias") return json(200, ["Passeios"]);
       if (chave === "POST /viagens/v-carnaval/despesas/simular") return json(200, { partes: [ana, bia].map((p) => ({ pessoa: p, valor: corpo.valor / 2 })) });
       if (chave === "POST /viagens/v-carnaval/despesas") {
-        despesas.unshift({ id: `d${despesas.length + 1}`, descricao: corpo.descricao, valor: corpo.valor });
+        despesas.unshift({ id: `d${despesas.length + 1}`, descricao: corpo.descricao, valor: corpo.valor, categoria: corpo.categoria, categoriaNome: corpo.categoriaNome ?? null });
         return json(201, {});
       }
       if (chave === "GET /viagens/v-carnaval/acerto")
@@ -469,8 +470,13 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByLabel("Valor (R$)")).toHaveValue("84,50");
     await page.getByLabel("Descrição").fill("Gelo e carvão");
     await expect(page.getByText("Entre 2 pessoas: R$ 42,25 cada")).toBeVisible();
+    // No "Outros", usa uma categoria que a galera já criou.
+    await page.getByText("Outros", { exact: true }).click();
+    await page.getByRole("button", { name: "Categoria Passeios" }).click();
+    await expect(page.getByLabel("Nome da categoria (opcional)")).toHaveValue("Passeios");
     await page.getByRole("button", { name: "Lançar despesa" }).click();
     await expect(page.getByText("Gelo e carvão")).toBeVisible();
+    await expect(page.getByText("Passeios · Bia pagou · igual para 2")).toBeVisible();
 
     await page.getByRole("link", { name: "Acertar via Pix" }).click();
     await expect(page.getByText("Chave Pix: Celular terminado em 4321")).toBeVisible();
@@ -752,6 +758,8 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     let pedido: Record<string, unknown> | null = null;
     const subidos: string[] = [];
     await page.route("https://bucket.teste/**", (rota) => {
+      if (rota.request().method() === "GET")
+        return rota.fulfill({ status: 200, contentType: "image/jpeg", body: Buffer.from(jpeg.split(",")[1], "base64"), headers: { "access-control-allow-origin": "*", "content-disposition": 'attachment; filename="viajunto-carnaval-2026-12-06_07h00-001.jpg"' } });
       subidos.push(`${rota.request().method()} ${new URL(rota.request().url()).pathname} ${rota.request().headers()["content-type"]}`);
       return rota.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" } });
     });
@@ -769,6 +777,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
         foto = { id: "f1", url: jpeg, urlGrande: jpeg, largura: corpo.largura ?? 64, altura: 48, tiradaEm: "2026-12-06T10:00:00Z", semHorario: true, legenda: null, autor: ana, curtidas: 0, curti: false, desafio: null, podeApagar: true };
         return json(200, foto);
       }
+      if (chave === "GET /viagens/v-carnaval/fotos/baixar") return json(200, { fotos: [{ id: "f1", nome: "viajunto-carnaval-2026-12-06_07h00-001.jpg", url: "https://bucket.teste/baixar/f1.jpg" }] });
       if (chave === "GET /viagens/v-carnaval/fotos/f1") return json(200, foto);
       if (chave === "PUT /viagens/v-carnaval/fotos/f1/curtida") return json(200, (foto = { ...foto, curti: true, curtidas: 1 }));
       if (chave === "DELETE /viagens/v-carnaval/fotos/f1") {
@@ -789,8 +798,17 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     expect(subidos).toEqual(["PUT /f1.jpg image/jpeg", "PUT /f1-mini.jpg image/jpeg"]);
     await expect(page.getByText("1 foto")).toBeVisible();
 
+    // Baixa todas num .zip, com as fotos vindas direto do armazenamento.
+    const zip = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar todas as fotos" }).click();
+    expect((await zip).suggestedFilename()).toBe("viajunto-carnaval.zip");
+    await expect(page.getByText("Foto baixada!")).toBeVisible();
+
     await page.getByRole("link", { name: "Abrir a foto de Ana" }).click();
     await expect(page.getByText("Ana (você)")).toBeVisible();
+    const uma = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar a foto" }).click();
+    expect((await uma).suggestedFilename()).toBe("viajunto-carnaval-2026-12-06_07h00-001.jpg");
     await page.getByRole("button", { name: "Curtir" }).click();
     await expect(page.getByRole("button", { name: "Descurtir" })).toBeVisible();
     await page.getByRole("button", { name: "Apagar a foto" }).click();
@@ -1202,6 +1220,88 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(cartao.getByText("Cancelamento pedido")).toBeVisible();
     await expect(cartao.getByRole("button", { name: /Pedir cancelamento/ })).toHaveCount(0);
     expect(pedido).toEqual({ motivo: "A viagem foi cancelada" });
+  });
+
+  test("relatório: no Gratuito mostra os planos; no pago baixa o PDF e o Excel com o nome da API", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    let pago = false;
+    const pedidos: string[] = [];
+    await page.route(`${API}/viagens/v-carnaval/**`, (rota) => {
+      const req = rota.request();
+      const url = new URL(req.url());
+      const cors = { "access-control-allow-origin": "*", "access-control-expose-headers": "Content-Disposition" };
+      if (url.pathname === "/viagens/v-carnaval/contas")
+        return rota.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ total: 0, porPessoa: 0, pessoas: 2, saldo: 0, devo: [], recebo: 0, paraConfirmar: 0, despesas: [] }) });
+      if (url.pathname === "/viagens/v-carnaval/relatorio") {
+        pedidos.push(`${url.searchParams.get("formato")} ${req.headers()["authorization"]}`);
+        if (!pago)
+          return rota.fulfill({ status: 409, contentType: "application/json", headers: cors, body: JSON.stringify({ erro: "O relatório em Excel e PDF é dos planos pagos. Com um Passe para a viagem, a galera libera mais.", codigo: "limite_do_plano" }) });
+        const formato = url.searchParams.get("formato");
+        return rota.fulfill({ status: 200, contentType: formato === "pdf" ? "application/pdf" : "application/octet-stream", body: "%PDF-1.4", headers: { ...cors, "content-disposition": `attachment; filename="viajunto-carnaval-gastos.${formato}"` } });
+      }
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/viagens/v-carnaval/contas");
+    await page.getByRole("button", { name: "Baixar PDF" }).click();
+    await expect(page.getByText("O relatório em Excel e PDF é dos planos pagos.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver planos" })).toBeVisible();
+
+    pago = true;
+    const pdf = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar PDF" }).click();
+    expect((await pdf).suggestedFilename()).toBe("viajunto-carnaval-gastos.pdf");
+    const excel = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar Excel" }).click();
+    expect((await excel).suggestedFilename()).toBe("viajunto-carnaval-gastos.xlsx");
+    expect(pedidos).toEqual(["pdf Bearer tok", "pdf Bearer tok", "xlsx Bearer tok"]);
+  });
+
+  test("perfil: põe a foto de perfil, cortada em quadrado, e tira", async ({ page }) => {
+    await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
+    await page.goto("/");
+    const jpeg = await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 800;
+      c.height = 600;
+      c.getContext("2d")!.fillRect(0, 0, 800, 600);
+      return c.toDataURL("image/jpeg", 0.9).split(",")[1]!;
+    });
+    const subidos: { tipo: string; tamanho: number }[] = [];
+    await page.route("https://bucket.teste/**", async (rota) => {
+      const cors = { "access-control-allow-origin": "*" };
+      if (rota.request().method() === "PUT") {
+        subidos.push({ tipo: rota.request().headers()["content-type"] ?? "", tamanho: rota.request().postDataBuffer()?.length ?? 0 });
+        return rota.fulfill({ status: 200, headers: cors });
+      }
+      return rota.fulfill({ status: 200, contentType: "image/jpeg", body: Buffer.from(jpeg, "base64"), headers: cors });
+    });
+    let foto: string | null = null;
+    const usuario = () => ({ id: "u-ana", email: "ana@exemplo.com", nome: "Ana", notificacoes: true, pix: null, foto });
+    await page.route(`${API}/eu/foto**`, (rota) => {
+      const req = rota.request();
+      const chave = `${req.method()} ${new URL(req.url()).pathname}`;
+      const json = (status: number, dados: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (chave === "POST /eu/foto") return json(201, { envio: { foto: "https://bucket.teste/enviar/perfis/u-ana/a.jpg", tipo: "image/jpeg", tamanhoMaximo: 1048576 } });
+      if (chave === "POST /eu/foto/pronta") {
+        foto = "https://bucket.teste/perfis/u-ana/a.jpg";
+        return json(200, usuario());
+      }
+      if (chave === "DELETE /eu/foto") {
+        foto = null;
+        return json(200, usuario());
+      }
+      return rota.fallback();
+    });
+    await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
+    await page.goto("/perfil");
+    await page.getByLabel("Pôr uma foto de perfil").setInputFiles({ name: "eu.jpg", mimeType: "image/jpeg", buffer: Buffer.from(jpeg, "base64") });
+    await expect(page.getByLabel("Trocar a foto de perfil")).toBeVisible();
+    expect(subidos).toHaveLength(1);
+    expect(subidos[0]!.tipo).toBe("image/jpeg");
+    await expect(page.getByLabel("Trocar a foto de perfil").locator("img")).toHaveAttribute("src", "https://bucket.teste/perfis/u-ana/a.jpg");
+    await page.getByRole("button", { name: "Tirar a foto de perfil" }).click();
+    await expect(page.getByLabel("Pôr uma foto de perfil")).toBeVisible();
   });
 
   test("perfil: muda o nome e sai da conta", async ({ page }) => {

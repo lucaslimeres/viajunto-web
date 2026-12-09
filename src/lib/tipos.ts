@@ -22,7 +22,8 @@ export interface RespostaContato {
 
 /** `notificacoes`: recebe os avisos no celular (1.2). Sem o campo, vale como ligado. */
 /** `admin`: entra no painel administrativo (`/admin`). */
-export type Usuario = { id: string; email: string; nome: string | null; notificacoes?: boolean; pix?: ChavePix | null; admin?: boolean };
+/** `foto`: o link da foto de perfil (falta numa API antiga). */
+export type Usuario = { id: string; email: string; nome: string | null; notificacoes?: boolean; pix?: ChavePix | null; admin?: boolean; foto?: string | null };
 
 /** POST /auth/entrar */
 export type Sessao = { token: string; usuario: Usuario; novo: boolean };
@@ -45,7 +46,10 @@ export type EdicaoViagem = Partial<DadosViagem> & { destinos?: EntradaDestino[] 
 
 /** Quem você bloqueou vem com `bloqueado: true` e o nome "Pessoa bloqueada". */
 /** `principal`: quem criou a viagem (só ele faz ou desfaz outro organizador). Falta numa API antiga. */
-export type Membro = { id: string; nome: string; papel: Papel; principal?: boolean; entrouEm: string; voce: boolean; bloqueado: boolean };
+export type Membro = { id: string; nome: string; foto?: string | null; papel: Papel; principal?: boolean; entrouEm: string; voce: boolean; bloqueado: boolean };
+
+/** O envio da foto de perfil: o link para mandar o JPEG direto para o armazenamento. */
+export type EnvioFotoPerfil = { envio: { foto: string; tipo: string; tamanhoMaximo: number } };
 
 export type Convite = { codigo: string; link: string };
 
@@ -146,6 +150,8 @@ export type DadosDespesa = {
   descricao: string;
   valor: number;
   categoria: CategoriaDespesa;
+  /** No "outro": o nome da categoria, que vira uma categoria da viagem (decisão 36). */
+  categoriaNome?: string | null;
   pagoPor: string;
   divisao: Divisao;
   participantes?: string[];
@@ -158,6 +164,8 @@ export type ResumoDespesa = {
   descricao: string;
   valor: number;
   categoria: CategoriaDespesa;
+  /** Ausente nas APIs antigas. */
+  categoriaNome?: string | null;
   pagoPor: PessoaContas;
   divisao: Divisao;
   /** Nome do grupo de consumo ("Quem bebe"), em "só quem participou". */
@@ -185,6 +193,8 @@ export type Contas = {
   recebo: number;
   paraConfirmar: number;
   despesas: ResumoDespesa[];
+  /** As categorias que a galera criou no "Outros" (ausente nas APIs antigas). */
+  categorias?: string[];
 };
 
 export type Transferencia = { de: PessoaContas; para: PessoaContas; valor: number; situacao: SituacaoPix; pagamentoId: string | null };

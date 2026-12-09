@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useAcerto, useLembrar, usePagamento } from "@/lib/consultas";
+import { useAcerto, useLembrar, usePagamento, useFotosDaGalera } from "@/lib/consultas";
 import { descreverPix, reais } from "@/lib/dinheiro";
 import { useSessao } from "@/lib/sessao-contexto";
 import type { Acerto } from "@/lib/tipos";
@@ -33,6 +33,7 @@ function TelaAcerto() {
 }
 
 function Conteudo({ viagemId, acerto: a }: { viagemId: string; acerto: Acerto }) {
+  const fotoDe = useFotosDaGalera(viagemId);
   const { usuario } = useSessao();
   const pagamento = usePagamento(viagemId);
   const lembrar = useLembrar(viagemId);
@@ -76,7 +77,7 @@ function Conteudo({ viagemId, acerto: a }: { viagemId: string; acerto: Acerto })
           {a.paraConfirmar.map((p) => (
             <div key={p.id} className={cartao}>
               <p className="flex items-center gap-3 font-bold">
-                <Avatar nome={p.de.nome} /> {p.de.nome} disse que mandou {reais(p.valor)}
+                <Avatar nome={p.de.nome} foto={fotoDe(p.de.id)} /> {p.de.nome} disse que mandou {reais(p.valor)}
               </p>
               <p className="text-sm text-texto-2">Confira no app do banco antes de confirmar.</p>
               <div className="flex flex-wrap gap-2">
@@ -101,7 +102,7 @@ function Conteudo({ viagemId, acerto: a }: { viagemId: string; acerto: Acerto })
           {a.minhas.map((m) => (
             <div key={m.para.id} className={cartao}>
               <div className="flex items-center gap-3">
-                <Avatar nome={m.para.nome} />
+                <Avatar nome={m.para.nome} foto={fotoDe(m.para.id)} />
                 <div>
                   <p className="text-sm text-texto-3">Para {m.para.nome}</p>
                   <p className="font-display text-3xl">{reais(m.valor)}</p>
@@ -222,10 +223,13 @@ const linha = "flex min-h-11 items-center gap-3 rounded-2xl border border-borda 
 
 function Quem({ de, para }: { de: string; para: string }) {
   return (
-    <span className="flex min-w-0 flex-1 items-center gap-2 font-semibold">
-      <span className="truncate">{de}</span>
-      <ArrowRight aria-label="para" className="size-4 shrink-0 text-texto-3" />
-      <span className="truncate">{para}</span>
+    // Um embaixo do outro, com o nome inteiro (quebra a linha se for grande).
+    <span className="flex min-w-0 flex-1 flex-col font-semibold [overflow-wrap:anywhere]">
+      <span>{de}</span>
+      <span className="flex items-start gap-2">
+        <ArrowRight aria-label="para" className="mt-1 size-4 shrink-0 text-texto-3" />
+        <span className="min-w-0">{para}</span>
+      </span>
     </span>
   );
 }

@@ -57,7 +57,7 @@ export function InfoDaHospedagem({ i }: { i: InfoHospedagem }) {
               {i.wifi.rede ? `Wi-Fi · ${i.wifi.rede}` : "Wi-Fi"}
             </p>
             {i.wifi.senha ? (
-              <p className="truncate text-lg font-bold">
+              <p className="min-w-0 [overflow-wrap:anywhere] text-lg font-bold">
                 Senha: {i.wifi.senha}
               </p>
             ) : (

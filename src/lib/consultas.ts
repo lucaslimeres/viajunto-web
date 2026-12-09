@@ -10,6 +10,7 @@ export const chaves = {
   bloqueados: ["bloqueados"] as const,
   roteiro: (id: string) => ["viagens", id, "roteiro"] as const,
   contas: (id: string) => ["viagens", id, "contas"] as const,
+  categorias: (id: string) => ["viagens", id, "contas", "categorias"] as const,
   acerto: (id: string) => ["viagens", id, "acerto"] as const,
   despesa: (id: string, despesaId: string) => ["viagens", id, "despesas", despesaId] as const,
   grupos: (id: string) => ["viagens", id, "grupos"] as const,
@@ -35,6 +36,11 @@ export const chaves = {
 export const useViagens = () => useQuery({ queryKey: chaves.viagens, queryFn: api.viagens });
 
 export const useViagem = (id: string) => useQuery({ queryKey: chaves.viagem(id), queryFn: () => api.viagem(id) });
+/** A foto de perfil de cada pessoa da viagem, pelo id (vem na lista de membros). */
+export function useFotosDaGalera(id: string) {
+  const { data } = useViagem(id);
+  return (usuarioId: string | null | undefined) => data?.membros.find((m) => m.id === usuarioId)?.foto ?? null;
+}
 
 export const usePreviaConvite = (codigo: string | null) =>
   useQuery({ queryKey: chaves.convite(codigo ?? ""), queryFn: () => api.previaConvite(codigo!), enabled: !!codigo, retry: false });
@@ -189,6 +195,8 @@ export function useMarcarTodasLidas(viagemId?: string) {
 
 export const useContas = (viagemId: string) => useQuery({ queryKey: chaves.contas(viagemId), queryFn: () => api.contas(viagemId) });
 export const useAcerto = (viagemId: string) => useQuery({ queryKey: chaves.acerto(viagemId), queryFn: () => api.acerto(viagemId) });
+/** As categorias da viagem (o "Outros" com nome). Fica dentro das contas: lançar uma despesa atualiza. */
+export const useCategorias = (viagemId: string) => useQuery({ queryKey: chaves.categorias(viagemId), queryFn: () => api.categorias(viagemId) });
 export const useGrupos = (viagemId: string) => useQuery({ queryKey: chaves.grupos(viagemId), queryFn: () => api.grupos(viagemId) });
 export const useDespesa = (viagemId: string, despesaId?: string) =>
   useQuery({ queryKey: chaves.despesa(viagemId, despesaId ?? ""), queryFn: () => api.despesa(viagemId, despesaId!), enabled: !!despesaId });

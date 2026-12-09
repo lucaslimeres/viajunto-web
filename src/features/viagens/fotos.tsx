@@ -116,7 +116,7 @@ export function CartaoProva({
           <span className="text-[17px] font-bold text-texto-3">
             {posicao(p.posicao)}
           </span>
-          <span className="truncate text-lg font-bold">
+          <span className="min-w-0 [overflow-wrap:anywhere] text-lg font-bold">
             {f.autor.voce ? `${f.autor.nome} (você)` : f.autor.nome}
           </span>
           {p.naFrente ? <Selo tom="sol-forte">NA FRENTE</Selo> : null}

@@ -22,7 +22,18 @@ function corDoNome(nome: string) {
   return CORES_AVATAR[h % CORES_AVATAR.length];
 }
 
-export function Avatar({ nome, tamanho = 40 }: { nome: string; tamanho?: number }) {
+/** A bolinha da pessoa: a foto de perfil, se tiver, ou as iniciais. Igual ao app. */
+export function Avatar({ nome, tamanho = 40, foto }: { nome: string; tamanho?: number; foto?: string | null }) {
+  if (foto)
+    return (
+      <img
+        src={foto}
+        alt=""
+        aria-hidden
+        className="shrink-0 rounded-full object-cover"
+        style={{ width: tamanho, height: tamanho, background: corDoNome(nome) }}
+      />
+    );
   return (
     <span
       aria-hidden
