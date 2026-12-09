@@ -32,7 +32,7 @@ export const PLANOS: Plano[] = [
     preco: "R$ 29,90",
     periodo: "por viagem",
     nota: "Até 10 pessoas. Cerca de R$ 3 para cada um.",
-    itens: ["Divisão por item e por consumo", "Leitura de notas ilimitada", "Desafios ilimitados", "5 vídeos em HD sem marca"],
+    itens: ["Divisão por item e por consumo", "Leitura de notas ilimitada", "Desafios ilimitados", "Relatório em PDF e Excel", "5 vídeos em HD sem marca"],
   },
   {
     id: "passe-galera",
@@ -41,7 +41,7 @@ export const PLANOS: Plano[] = [
     preco: "R$ 49,90",
     periodo: "por viagem",
     nota: "Sem limite de pessoas. Cerca de R$ 2,50 para cada um com 20.",
-    itens: ["Tudo do Passe Viagem", "3.000 fotos em alta qualidade", "Fotos guardadas por 2 anos", "Relatório em PDF e planilha"],
+    itens: ["Tudo do Passe Viagem", "3.000 fotos em alta qualidade", "Fotos guardadas por 2 anos", "Relatório em PDF e Excel"],
     destaque: "coral",
   },
   {
@@ -109,6 +109,7 @@ export function vantagens(l: LimitesPlano): string[] {
     `${l.fotos.toLocaleString("pt-BR")} fotos na galeria`,
     l.notas === null ? "Notas fiscais sem limite" : `${l.notas} notas fiscais`,
     l.porItem ? "Grupos de consumo e nota dividida item a item" : "Nota dividida igual entre as mesmas pessoas",
+    l.porItem ? "Relatório dos gastos em PDF e Excel" : "Sem o relatório em PDF e Excel",
     l.marcaDagua ? "Figurinhas com \"feito com Viajunto\"" : "Figurinhas sem marca d'água",
   ];
 }

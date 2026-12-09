@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useEntrarNoCarro, useLogistica, useSairDoCarro } from "@/lib/consultas";
+import { useEntrarNoCarro, useLogistica, useSairDoCarro, useFotosDaGalera } from "@/lib/consultas";
 import type { Carro, Logistica } from "@/lib/tipos";
 
 /** Quem vai em qual carro, quem ainda não tem carro e quem vai de ônibus, avião ou por conta. Igual ao app. */
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/viagens/$id/carros")({
 
 function TelaCarros() {
   const { id } = Route.useParams();
+  const fotoDe = useFotosDaGalera(id);
   const logistica = useLogistica(id);
   const l = logistica.data;
   return (
@@ -64,7 +65,7 @@ function TelaCarros() {
               <ul className="flex flex-wrap gap-2">
                 {l.semCarro.map((p) => (
                   <li key={p.id} className="inline-flex items-center gap-2 rounded-full border border-borda bg-white py-1 pr-3 pl-1 font-semibold">
-                    <Avatar nome={p.nome} tamanho={28} />
+                    <Avatar nome={p.nome} tamanho={28} foto={fotoDe(p.id)} />
                     {p.voce ? "Você" : p.nome}
                   </li>
                 ))}
@@ -78,7 +79,7 @@ function TelaCarros() {
               <ul className="flex flex-col gap-2">
                 {l.outros.map((o) => (
                   <li key={o.pessoa.id} className="flex items-center gap-3 rounded-2xl border border-borda bg-white p-3">
-                    <Avatar nome={o.pessoa.nome} />
+                    <Avatar nome={o.pessoa.nome} foto={fotoDe(o.pessoa.id)} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{o.pessoa.voce ? "Você" : o.pessoa.nome}</p>
                       <p className="text-sm text-texto-3">
@@ -133,6 +134,7 @@ function ComoEuVou({ viagemId, logistica: l }: { viagemId: string; logistica: Lo
 }
 
 function CartaoCarro({ viagemId, carro: c, meuCarro }: { viagemId: string; carro: Carro; meuCarro: string | null }) {
+  const fotoDe = useFotosDaGalera(viagemId);
   const entrar = useEntrarNoCarro(viagemId);
   const sair = useSairDoCarro(viagemId);
   const [trocando, setTrocando] = useState(false);
@@ -147,7 +149,7 @@ function CartaoCarro({ viagemId, carro: c, meuCarro }: { viagemId: string; carro
           <Car className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-lg font-bold">{c.nome}</h3>
+          <h3 className="min-w-0 [overflow-wrap:anywhere] text-lg font-bold">{c.nome}</h3>
           <p className="text-sm text-texto-3">
             {c.ocupantes.length} de {c.lugares} lugares{c.alugado ? (c.reservado ? " · alugado, reservado" : " · alugado, falta reservar") : ""}
           </p>
@@ -178,8 +180,8 @@ function CartaoCarro({ viagemId, carro: c, meuCarro }: { viagemId: string; carro
         <ul className="flex flex-col gap-2" aria-label={`Quem vai no ${c.nome}`}>
           {c.ocupantes.map((o) => (
             <li key={o.id} className="flex items-center gap-2">
-              <Avatar nome={o.nome} tamanho={32} />
-              <span className="flex-1 truncate font-semibold">{o.voce ? "Você" : o.nome}</span>
+              <Avatar nome={o.nome} tamanho={32} foto={fotoDe(o.id)} />
+              <span className="flex-1 min-w-0 [overflow-wrap:anywhere] font-semibold">{o.voce ? "Você" : o.nome}</span>
               {c.motorista?.id === o.id ? <span className="text-sm text-texto-3">Dirige</span> : null}
             </li>
           ))}

@@ -215,7 +215,7 @@ function EscolherViagem({ passe, tom }: { passe: Passe; tom: Tom }) {
           className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-4 py-2 font-semibold text-grafite hover:bg-areia"
         >
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate">{v.nome}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{v.nome}</span>
             {v.plano?.plano === "viagem" ? (
               <span className="text-sm font-normal text-texto-3">Já tem o Passe Viagem: paga só a diferença</span>
             ) : null}

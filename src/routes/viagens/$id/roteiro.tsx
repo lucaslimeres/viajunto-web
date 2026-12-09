@@ -174,7 +174,7 @@ function Linha({ id, item, ultimo, organizo, marcando, aoMarcar }: { id: string;
           disabled={marcando}
           onClick={aoMarcar}
           className={cn(
-            "inline-flex h-11 shrink-0 items-center gap-1.5 self-start rounded-full border-[1.5px] border-grafite px-4 font-bold disabled:opacity-60",
+            "inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-full border-[1.5px] border-grafite px-4 font-bold disabled:opacity-60",
             item.vou ? "bg-grafite text-areia" : "bg-transparent hover:bg-white",
           )}
         >

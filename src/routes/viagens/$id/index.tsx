@@ -147,9 +147,9 @@ function TelaViagem() {
         {v.membros.map((m) => {
           const linha = (
             <>
-              <Avatar nome={m.nome} />
+              <Avatar nome={m.nome} foto={m.foto} />
               <div className="min-w-0 flex-1">
-                <p className={m.bloqueado ? "truncate font-semibold text-texto-3" : "truncate font-semibold"}>
+                <p className={m.bloqueado ? "font-semibold text-texto-3 [overflow-wrap:anywhere]" : "font-semibold [overflow-wrap:anywhere]"}>
                   {m.nome}
                   {m.voce ? <span className="font-normal text-texto-3"> (você)</span> : null}
                 </p>

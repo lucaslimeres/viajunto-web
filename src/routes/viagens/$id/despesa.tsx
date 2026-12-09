@@ -9,9 +9,10 @@ import { AreaLogada } from "@/features/conta/area-logada";
 import { Marcar, Pilulas } from "@/features/viagens/contas";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useDespesa, useExcluirDespesa, useGrupos, useSalvarDespesa, useSimulacao, useViagem } from "@/lib/consultas";
+import { useCategorias, useDespesa, useExcluirDespesa, useGrupos, useSalvarDespesa, useSimulacao, useViagem } from "@/lib/consultas";
 import { digitosParaValor, reais } from "@/lib/dinheiro";
-import { CATEGORIAS_DESPESA, DIVISOES, esquemaDescricaoDespesa, VALOR_MAXIMO } from "@/lib/esquemas";
+import { CATEGORIAS_DESPESA, DIVISOES, esquemaCategoriaNome, esquemaDescricaoDespesa, VALOR_MAXIMO } from "@/lib/esquemas";
+import { cn } from "@/lib/utils";
 import type { CategoriaDespesa, DadosDespesa, DetalheDespesa, Divisao, Membro } from "@/lib/tipos";
 
 /** Nova despesa ou edição (`?despesaId=`). A divisão mostrada é a que a API calcula. Igual ao app. */
@@ -60,6 +61,9 @@ function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros:
   const [digitos, setDigitos] = useState(despesa ? String(despesa.valor) : "");
   const [descricao, setDescricao] = useState(despesa?.descricao ?? "");
   const [categoria, setCategoria] = useState<CategoriaDespesa>(despesa?.categoria ?? "mercado");
+  const [categoriaNome, setCategoriaNome] = useState(despesa?.categoriaNome ?? "");
+  const categorias = useCategorias(viagemId).data ?? [];
+  const nomeOk = esquemaCategoriaNome.safeParse(categoriaNome);
   const [pagoPor, setPagoPor] = useState(despesa?.pagoPor.id ?? eu.id);
   const [divisao, setDivisao] = useState<Divisao>(despesa?.divisao ?? "igual");
   const [participantes, setParticipantes] = useState<string[]>(despesa && despesa.divisao !== "igual" ? despesa.partes.map((p) => p.pessoa.id) : todos);
@@ -75,14 +79,15 @@ function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros:
 
   const dados = useMemo<DadosDespesa | null>(() => {
     if (!valor || valor > VALOR_MAXIMO || !descricaoOk.success) return null;
-    const base = { descricao: descricaoOk.data, valor, categoria, pagoPor, divisao };
+    if (!nomeOk.success) return null;
+    const base = { descricao: descricaoOk.data, valor, categoria, ...(categoria === "outro" && nomeOk.data ? { categoriaNome: nomeOk.data } : {}), pagoPor, divisao };
     if (divisao === "igual") return base;
     if (divisao === "participantes") return participantes.length ? { ...base, participantes, grupoId } : null;
     const lista = Object.entries(valores)
       .filter(([, v]) => Number(v) > 0)
       .map(([usuarioId, v]) => ({ usuarioId, valor: Number(v) }));
     return lista.length ? { ...base, valores: lista } : null;
-  }, [valor, descricaoOk.success, descricaoOk.data, categoria, pagoPor, divisao, participantes, grupoId, valores]);
+  }, [valor, descricaoOk.success, descricaoOk.data, nomeOk.success, nomeOk.data, categoria, pagoPor, divisao, participantes, grupoId, valores]);
 
   // Espera a pessoa parar de digitar antes de perguntar a divisão para a API.
   const [dadosSimulados, setDadosSimulados] = useState(dados);
@@ -130,6 +135,38 @@ function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros:
           erro={enviou && !descricaoOk.success ? descricaoOk.error.issues[0]?.message : undefined}
         />
         <Pilulas rotulo="Categoria" opcoes={CATEGORIAS_DESPESA} valor={categoria} aoMudar={setCategoria} />
+        {categoria === "outro" ? (
+          <div className="flex flex-col gap-2.5">
+            {categorias.length ? (
+              <div className="flex flex-wrap gap-2">
+                {categorias.map((c) => {
+                  const escolhida = c.toLowerCase() === categoriaNome.trim().toLowerCase();
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-label={`Categoria ${c}`}
+                      aria-pressed={escolhida}
+                      onClick={() => setCategoriaNome(escolhida ? "" : c)}
+                      className={cn("min-h-11 rounded-full border-[1.5px] px-3.5 text-sm font-semibold", escolhida ? "border-piscina bg-piscina-claro text-tinta-piscina" : "border-borda-forte bg-white hover:bg-areia")}
+                    >
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+            <Campo
+              rotulo="Nome da categoria (opcional)"
+              placeholder="Ex.: Passeios"
+              maxLength={30}
+              value={categoriaNome}
+              onChange={(e) => setCategoriaNome(e.target.value)}
+              erro={!nomeOk.success ? nomeOk.error.issues[0]?.message : undefined}
+            />
+            <p className="text-sm text-texto-3">A categoria fica para a viagem toda: a galera pode usar nas próximas despesas.</p>
+          </div>
+        ) : null}
         <Pilulas rotulo="Quem pagou" opcoes={membros.map((m) => ({ valor: m.id, titulo: m.voce ? "Você" : m.nome }))} valor={pagoPor} aoMudar={setPagoPor} />
         <Pilulas rotulo="Como dividir" opcoes={DIVISOES} valor={divisao} aoMudar={setDivisao} />
 
@@ -165,8 +202,8 @@ function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros:
             <legend className="mb-1 font-bold">Quanto ficou para cada um</legend>
             {membros.map((m) => (
               <div key={m.id} className="flex items-center gap-3">
-                <Avatar nome={m.nome} tamanho={32} />
-                <span className="flex-1 truncate font-semibold">{m.voce ? `${m.nome} (você)` : m.nome}</span>
+                <Avatar nome={m.nome} tamanho={32} foto={m.foto} />
+                <span className="flex-1 min-w-0 [overflow-wrap:anywhere] font-semibold">{m.voce ? `${m.nome} (você)` : m.nome}</span>
                 <Input
                   aria-label={`Valor de ${m.nome}`}
                   className="w-36"
@@ -194,7 +231,7 @@ function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros:
                   <ul className="flex flex-col gap-1">
                     {partes.map((p) => (
                       <li key={p.pessoa.id} className="flex justify-between gap-3">
-                        <span className="truncate">{p.pessoa.id === eu.id ? "Você" : p.pessoa.nome}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{p.pessoa.id === eu.id ? "Você" : p.pessoa.nome}</span>
                         <span className="font-semibold">{reais(p.valor)}</span>
                       </li>
                     ))}

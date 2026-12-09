@@ -1,12 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { Camera, ChevronRight, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Campo, Confirmar } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
+import { enviarFotoDePerfil } from "@/features/viagens/envio-fotos";
 import { Voltar } from "@/features/viagens/voltar";
 import { api, mensagemErro } from "@/lib/api";
 import { descreverPix } from "@/lib/dinheiro";
@@ -39,6 +40,10 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
       form.reset({ nome: u.nome ?? "" });
     },
   });
+  const foto = useMutation({
+    mutationFn: (arquivo: File | null) => (arquivo ? enviarFotoDePerfil(arquivo) : api.tirarFotoPerfil()),
+    onSuccess: atualizarUsuario,
+  });
   const excluir = useMutation({
     mutationFn: api.excluirConta,
     // Sai da área logada antes de limpar a sessão; senão a guarda manda para /entrar.
@@ -48,12 +53,41 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
   return (
     <Pagina>
       <Voltar to="/viagens" rotulo="Suas viagens" />
-      <div className="mb-8 flex items-center gap-4">
-        <Avatar nome={usuario.nome ?? "?"} tamanho={72} />
+      <div className="mb-3 flex items-center gap-4">
+        <label
+          aria-label={usuario.foto ? "Trocar a foto de perfil" : "Pôr uma foto de perfil"}
+          aria-busy={foto.isPending}
+          className="relative shrink-0 cursor-pointer rounded-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-grafite has-[:focus-visible]:ring-offset-2"
+        >
+          <Avatar nome={usuario.nome ?? "?"} tamanho={72} foto={usuario.foto} />
+          <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full border-[1.5px] border-borda-forte bg-white">
+            <Camera aria-hidden className="size-4" />
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={foto.isPending}
+            onChange={(e) => {
+              const arquivo = e.target.files?.[0];
+              e.target.value = "";
+              if (arquivo) foto.mutate(arquivo);
+            }}
+          />
+        </label>
         <div className="min-w-0">
-          <h1 className="font-display truncate text-4xl leading-tight">{usuario.nome}</h1>
-          <p className="truncate text-texto-3">{usuario.email}</p>
+          <h1 className="font-display text-4xl [overflow-wrap:anywhere] leading-tight">{usuario.nome}</h1>
+          <p className="text-texto-3 [overflow-wrap:anywhere]">{usuario.email}</p>
         </div>
+      </div>
+      <div className="mb-8 flex flex-col items-start gap-2">
+        {foto.isPending ? <p role="status" className="text-sm text-texto-2">Enviando a foto…</p> : null}
+        <Aviso>{foto.isError ? mensagemErro(foto.error) : null}</Aviso>
+        {usuario.foto && !foto.isPending ? (
+          <Button variant="texto" tamanho="pequeno" onClick={() => foto.mutate(null)}>
+            <Trash2 aria-hidden /> Tirar a foto de perfil
+          </Button>
+        ) : null}
       </div>
 
       <form noValidate onSubmit={form.handleSubmit((d) => salvar.mutate(d.nome))} className="mb-10 flex flex-col gap-4">

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { api, ApiError, mensagemErro, subirArquivo } from "@/lib/api";
 import { dataDoExif, medidas, POR_VEZ, QUALIDADE, TAMANHOS } from "@/lib/fotos";
-import type { Foto } from "@/lib/tipos";
+import type { Foto, Usuario } from "@/lib/tipos";
 
 /** Lê o horário em que a foto foi tirada (EXIF `DateTimeOriginal` e o fuso) de um JPEG. */
 export function horarioDoJpeg(buffer: ArrayBuffer): string | null {
@@ -218,4 +218,28 @@ export function textoAndamento(a: Andamento): string {
   if (a.falhas)
     return `${a.falhas} de ${a.total} não ${a.falhas === 1 ? "subiu" : "subiram"}. ${a.erro ?? ""}`.trim();
   return a.feitas === 1 ? "Foto na galeria!" : `${a.feitas} fotos na galeria!`;
+}
+
+/** Lado da foto de perfil, em pixels: quadrada, cortada no meio. */
+export const LADO_PERFIL = 512;
+
+/** Corta no meio em quadrado, reduz para 512 px, manda direto para o armazenamento e confirma. Igual ao app. */
+export async function enviarFotoDePerfil(arquivo: File): Promise<Usuario> {
+  let imagem: ImageBitmap;
+  try {
+    imagem = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+  } catch {
+    throw new ApiError(0, "Esse arquivo não é uma foto que o navegador abre. Use JPG ou PNG.", "foto_invalida");
+  }
+  const lado = Math.min(imagem.width, imagem.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = LADO_PERFIL;
+  canvas.height = LADO_PERFIL;
+  canvas.getContext("2d")!.drawImage(imagem, (imagem.width - lado) / 2, (imagem.height - lado) / 2, lado, lado, 0, 0, LADO_PERFIL, LADO_PERFIL);
+  imagem.close();
+  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.85));
+  if (!blob) throw new ApiError(0, "Não deu para ler essa foto. Tente outra.", "foto_invalida");
+  const { envio } = await api.comecarFotoPerfil();
+  await subirArquivo(envio.foto, blob, envio.tipo);
+  return api.fotoPerfilPronta();
 }
