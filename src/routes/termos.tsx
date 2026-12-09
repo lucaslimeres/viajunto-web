@@ -37,7 +37,11 @@ function Termos() {
 
       <Secao titulo="Viagens e convites">
         <ul>
-          <li>Quem cria a viagem é o organizador: pode editar, excluir, remover pessoas e gerar um código de convite novo.</li>
+          <li>
+            Quem cria a viagem é o organizador principal: pode editar, excluir, remover pessoas, gerar um código de convite novo e
+            escolher outras pessoas para organizar junto. Quem organiza cuida do roteiro, da hospedagem, da locomoção, da lista
+            de compras e dos desafios; despesas e fotos, todo mundo pode lançar.
+          </li>
           <li>Qualquer pessoa com o link ou o código pode ver a prévia da viagem e entrar. Compartilhe só com quem você quer chamar.</li>
           <li>Cada viagem tem até 30 pessoas.</li>
           <li>

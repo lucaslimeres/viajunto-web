@@ -42,8 +42,8 @@ function TelaViagem() {
   const sozinho = v.membros.length === 1;
   const avisoSair = sozinho
     ? "Você é a única pessoa da viagem. Saindo, ela é apagada."
-    : organizo
-      ? "Quem entrou primeiro depois de você passa a organizar."
+    : v.principal
+      ? "Quem organiza com você há mais tempo (ou, sem ninguém, quem entrou primeiro) passa a cuidar da viagem."
       : "Para voltar, você vai precisar de um convite novo.";
 
   return (
@@ -152,7 +152,7 @@ function TelaViagem() {
                   {m.nome}
                   {m.voce ? <span className="font-normal text-texto-3"> (você)</span> : null}
                 </p>
-                {m.papel === "organizador" ? <p className="text-sm text-texto-3">Organiza a viagem</p> : null}
+                {m.papel === "organizador" ? <p className="text-sm text-texto-3">{m.principal ? "Criou e organiza a viagem" : "Organiza a viagem"}</p> : null}
               </div>
             </>
           );

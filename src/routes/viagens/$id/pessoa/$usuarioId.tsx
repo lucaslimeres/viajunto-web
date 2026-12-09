@@ -1,15 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Flag, UserX } from "lucide-react";
+import { Flag, ShieldCheck, ShieldOff, UserX } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Carregando, Confirmar } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useBloquear, useDesbloquear, useRemoverMembro, useViagem } from "@/lib/consultas";
+import { useBloquear, useDesbloquear, useMudarPapel, useRemoverMembro, useViagem } from "@/lib/consultas";
 import { AVISO_BLOQUEIO } from "@/lib/esquemas";
 
-/** Alguém da viagem: denunciar, bloquear e, para quem organiza, tirar da viagem. Igual ao app. */
+/**
+ * Alguém da viagem: denunciar, bloquear e, para quem organiza, tirar da viagem. Quem criou a viagem
+ * também faz a pessoa organizador ou a devolve para a galera. Igual ao app.
+ */
 export const Route = createFileRoute("/viagens/$id/pessoa/$usuarioId")({
   component: () => (
     <AreaLogada>
@@ -23,6 +26,7 @@ function Pessoa() {
   const navigate = useNavigate();
   const viagem = useViagem(id);
   const remover = useRemoverMembro(id);
+  const mudarPapel = useMudarPapel(id);
   const bloquear = useBloquear();
   const desbloquear = useDesbloquear();
   const voltar = <Voltar to="/viagens/$id" params={{ id }} rotulo="Voltar para a viagem" />;
@@ -45,8 +49,11 @@ function Pessoa() {
       </Pagina>
     );
   const organizo = v.papel === "organizador";
+  const ehOrganizador = m.papel === "organizador";
+  // Quem criou não sai pela mão de ninguém; outro organizador, só quem criou tira.
+  const possoTirar = organizo && !m.principal && (!ehOrganizador || v.principal === true);
   const paraViagem = () => void navigate({ to: "/viagens/$id", params: { id }, replace: true });
-  const erro = [bloquear, desbloquear, remover].find((x) => x.isError)?.error;
+  const erro = [bloquear, desbloquear, remover, mudarPapel].find((x) => x.isError)?.error;
 
   return (
     <Pagina>
@@ -55,11 +62,29 @@ function Pessoa() {
         <Avatar nome={m.nome} tamanho={72} />
         <div className="min-w-0">
           <h1 className="font-display truncate text-4xl leading-tight">{m.nome}</h1>
-          <p className="text-texto-3">{m.papel === "organizador" ? "Organiza a viagem" : `Vai para ${v.destino}`}</p>
+          <p className="text-texto-3">{m.principal ? "Criou e organiza a viagem" : ehOrganizador ? "Organiza a viagem" : `Vai para ${v.destino}`}</p>
         </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {v.principal && !m.principal ? (
+          <Confirmar
+            titulo={ehOrganizador ? `Tirar ${m.nome} da organização?` : `Fazer ${m.nome} organizador?`}
+            texto={
+              ehOrganizador
+                ? "A pessoa continua na viagem, mas deixa de mexer no roteiro, na hospedagem, na locomoção, na lista de compras e nos desafios."
+                : "A pessoa vai poder editar a viagem, convidar, mexer no roteiro, na hospedagem, na locomoção, na lista de compras e criar desafios. Só você escolhe quem organiza e exclui a viagem."
+            }
+            confirmar={ehOrganizador ? "Tirar" : "Fazer organizador"}
+            aoConfirmar={() => mudarPapel.mutate({ usuarioId: m.id, papel: ehOrganizador ? "membro" : "organizador" })}
+            gatilho={
+              <Button variant="contorno" disabled={mudarPapel.isPending}>
+                {ehOrganizador ? <ShieldOff aria-hidden /> : <ShieldCheck aria-hidden />}
+                {ehOrganizador ? "Tirar da organização" : "Fazer organizador"}
+              </Button>
+            }
+          />
+        ) : null}
         <Button asChild variant="contorno">
           <Link to="/denunciar" search={{ alvo: "membro", viagemId: v.id, usuarioId: m.id, nome: m.nome }}>
             <Flag aria-hidden /> Denunciar
@@ -82,7 +107,7 @@ function Pessoa() {
             }
           />
         )}
-        {organizo ? (
+        {possoTirar ? (
           <Confirmar
             titulo={`Tirar ${m.nome} da viagem?`}
             texto="A pessoa deixa de ver a viagem. Para voltar, precisa de um convite."
