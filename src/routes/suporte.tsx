@@ -21,7 +21,7 @@ function Suporte() {
         <ul>
           <li>Com o app instalado, toque em <strong>Tenho um convite</strong> e cole o link ou digite o código de 8 letras e números.</li>
           <li>Se aparecer que o convite não vale mais, o organizador gerou um código novo. Peça o link atualizado.</li>
-          <li>Cada viagem tem até 30 pessoas. Se estiver cheia, fale com quem organiza.</li>
+          <li>O número de pessoas depende do plano da viagem: até 8 no Gratuito, até 10 no Passe Viagem e sem limite no Passe Galera e na Assinatura. Se estiver cheia, fale com quem organiza.</li>
         </ul>
       </Secao>
 

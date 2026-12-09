@@ -3,11 +3,17 @@
 // A apuração (votos, porcentagem, quem venceu) vem pronta da API.
 import type { Desafio, MomentoDesafio, ProvaDesafio, TipoDesafio } from "./tipos";
 
-/** Ideias prontas para o título, como no protótipo. */
+/**
+ * Sugestões prontas para o título, 6 de cada. No Gratuito, o título sai só delas (a API confere,
+ * com a mesma lista); nos planos pagos, também dá para escrever.
+ */
 export const IDEIAS: Record<TipoDesafio, readonly string[]> = {
-  votacao: ["Quem foi o mais proativo?", "Melhor momento da viagem", "Quem dormiu primeiro?", "Qual praia amanhã?"],
-  desafio: ["Primeiro a entrar no mar", "Acordar antes das 8h", "Foto com o bloco inteiro", "Cozinhar o almoço"],
+  votacao: ["Quem foi o mais proativo?", "Melhor momento da viagem", "Quem dormiu primeiro?", "Qual praia amanhã?", "Quem mais se atrasou?", "Quem tirou a melhor foto?"],
+  desafio: ["Primeiro a entrar no mar", "Acordar antes das 8h", "Foto com o bloco inteiro", "Cozinhar o almoço", "Ver o pôr do sol com a galera toda", "Provar uma comida típica"],
 };
+
+/** O aviso do Gratuito na tela de criar. */
+export const SO_SUGESTOES = "No Gratuito, escolha uma das sugestões. Para escrever a sua, libere a viagem com um Passe ou a Assinatura.";
 
 export const MOMENTOS: readonly { valor: MomentoDesafio; titulo: string }[] = [
   { valor: "antes", titulo: "Antes" },
@@ -17,18 +23,25 @@ export const MOMENTOS: readonly { valor: MomentoDesafio; titulo: string }[] = [
 
 const MOMENTO_TOPO: Record<MomentoDesafio, string> = { antes: "ANTES DA VIAGEM", durante: "DURANTE A VIAGEM", depois: "DEPOIS DA VIAGEM" };
 
-/** Prazos que dá para escolher ao criar. `null`: sem prazo (encerra quando todo mundo vota ou na mão). */
-export const PRAZOS: readonly { valor: string; titulo: string; horas: number | null }[] = [
-  { valor: "sem", titulo: "Sem prazo", horas: null },
-  { valor: "1h", titulo: "1 hora", horas: 1 },
-  { valor: "1d", titulo: "1 dia", horas: 24 },
-  { valor: "3d", titulo: "3 dias", horas: 72 },
+/** O prazo ao criar: sem prazo (encerra quando todo mundo vota ou na mão) ou num dia e hora. */
+export const PRAZOS: readonly { valor: "sem" | "data"; titulo: string }[] = [
+  { valor: "sem", titulo: "Sem prazo" },
+  { valor: "data", titulo: "Data e hora" },
 ];
 
-/** O `encerraEm` do prazo escolhido, a partir de agora. */
-export function encerraEm(valor: string, agora = new Date()): string | null {
-  const horas = PRAZOS.find((p) => p.valor === valor)?.horas ?? null;
-  return horas === null ? null : new Date(agora.getTime() + horas * 60 * 60 * 1000).toISOString();
+/**
+ * O `encerraEm` do prazo escolhido (o dia e a hora no fuso do aparelho), ou o erro para a tela.
+ * Sem prazo: `null`.
+ */
+export function encerraEm(prazo: "sem" | "data", dia: string, hora: string, agora = new Date()): { encerraEm: string | null; erro?: { dia?: string; hora?: string } } {
+  if (prazo === "sem") return { encerraEm: null };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return { encerraEm: null, erro: { dia: "Escolha o dia do prazo." } };
+  const h = hora.trim().match(/^(\d{1,2})(?::|h)?(\d{2})?$/);
+  if (!h || Number(h[1]) > 23 || Number(h[2] ?? 0) > 59) return { encerraEm: null, erro: { hora: "Informe o horário, como 20:00." } };
+  const [a, m, d] = dia.split("-").map(Number) as [number, number, number];
+  const quando = new Date(a, m - 1, d, Number(h[1]), Number(h[2] ?? 0));
+  if (quando.getTime() <= agora.getTime()) return { encerraEm: null, erro: { hora: "O prazo precisa ser no futuro." } };
+  return { encerraEm: quando.toISOString() };
 }
 
 /** Como provar o desafio (1.7): foto (vence quem tirou primeiro) ou o grupo decide (votação). */
