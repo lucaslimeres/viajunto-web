@@ -7,9 +7,9 @@ import type { Figurinha, Premiacao } from "./tipos";
 
 /** As cores das figurinhas, em rodízio pelo número. Iguais às do card da API (src/lib/card.ts). */
 export const CORES_FIGURINHA = [
-  { fundo: "#FF6B4A", tinta: "#2B1A14" },
-  { fundo: "#1FB5B0", tinta: "#08302E" },
-  { fundo: "#FFC93C", tinta: "#2B2B2B" },
+  { fundo: "#FF5E3A", tinta: "#2B1A14" },
+  { fundo: "#14B8B0", tinta: "#08302E" },
+  { fundo: "#FFC629", tinta: "#2B2B2B" },
   { fundo: "#FF8A6E", tinta: "#2B1A14" },
   { fundo: "#D6F3F1", tinta: "#08302E" },
   { fundo: "#FFF0C2", tinta: "#2B2B2B" },
