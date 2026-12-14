@@ -72,3 +72,23 @@ export const esquemaTrecho = z
     error: "A chegada precisa ser depois da saída.",
     path: ["chegadaHora"],
   });
+
+// --- Fotos da acomodação (decisão 40) ---
+
+/** O máximo de fotos de cada acomodação e o tamanho do título (os mesmos da API). */
+export const LIMITE_FOTOS_ACOMODACAO = 30;
+export const MAX_TITULO_FOTO = 60;
+
+export const esquemaTituloFoto = z.string().trim().max(MAX_TITULO_FOTO, { error: `O título pode ter até ${MAX_TITULO_FOTO} letras.` });
+
+/** Quantas fotos ainda cabem na acomodação. */
+export const cabemFotos = (atuais: number) => Math.max(0, LIMITE_FOTOS_ACOMODACAO - atuais);
+
+/** "Enviar 3 fotos", "Enviando 2 de 3…". */
+export function textoEnvioFotos(total: number, feitas: number | null): string {
+  if (feitas === null) return total === 1 ? "Enviar 1 foto" : `Enviar ${total} fotos`;
+  return `Enviando ${Math.min(feitas + 1, total)} de ${total}…`;
+}
+
+/** O nome da foto para quem usa leitor de tela. */
+export const textoFotoAcomodacao = (titulo: string | null, i: number) => titulo || `Foto ${i + 1} da hospedagem`;

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { api, ApiError, mensagemErro, subirArquivo } from "@/lib/api";
 import { dataDoExif, medidas, POR_VEZ, QUALIDADE, TAMANHOS } from "@/lib/fotos";
-import type { Foto, Usuario } from "@/lib/tipos";
+import type { Acomodacoes, Foto, Usuario } from "@/lib/tipos";
 
 /** Lê o horário em que a foto foi tirada (EXIF `DateTimeOriginal` e o fuso) de um JPEG. */
 export function horarioDoJpeg(buffer: ArrayBuffer): string | null {
@@ -129,6 +129,14 @@ export async function enviarFoto(
   await subirArquivo(envio.foto, p.foto, envio.tipo);
   await subirArquivo(envio.miniatura, p.miniatura, envio.tipo);
   return api.fotoPronta(viagemId, id);
+}
+
+/** Uma foto da acomodação (decisão 40): mesmo preparo da galeria, com o título opcional. */
+export async function enviarFotoDaAcomodacao(viagemId: string, acomodacaoId: string, p: Preparada, titulo: string | null): Promise<Acomodacoes> {
+  const { id, envio } = await api.comecarFotoAcomodacao(viagemId, acomodacaoId, { largura: p.largura, altura: p.altura, titulo: titulo || null });
+  await subirArquivo(envio.foto, p.foto, envio.tipo);
+  await subirArquivo(envio.miniatura, p.miniatura, envio.tipo);
+  return api.fotoAcomodacaoPronta(viagemId, acomodacaoId, id);
 }
 
 /** Andamento do envio da galeria, por viagem. Continua se a pessoa trocar de página no site. */

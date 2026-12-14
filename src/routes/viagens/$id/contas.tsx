@@ -53,7 +53,7 @@ function TelaContas() {
 
       <MeuSaldo viagemId={id} contas={c} />
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-3 grid gap-3 sm:grid-cols-2">
         <Button asChild tamanho="grande">
           <Link to="/viagens/$id/despesa" params={{ id }} search={{}}>
             <Plus aria-hidden /> Nova despesa
@@ -64,9 +64,11 @@ function TelaContas() {
             <ScanLine aria-hidden /> Ler nota fiscal
           </Link>
         </Button>
-        <Link to="/viagens/$id/cofrinho" params={{ id }} className="flex min-h-11 flex-1 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
-          <PiggyBank aria-hidden className="size-5" />
-          <span className="flex-1">
+      </div>
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <Link to="/viagens/$id/cofrinho" params={{ id }} className="flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
+          <PiggyBank aria-hidden className="size-5 shrink-0" />
+          <span className="min-w-0 flex-1">
             <span className="block font-bold">Cofrinho</span>
             <span className="block text-sm text-texto-3">
               {c.cofrinho ? `${reais(c.cofrinho.disponivel)} para gastar · a galera deu ${reais(c.cofrinho.dado)}` : "O dinheiro que a galera junta antes de gastar"}
@@ -74,9 +76,9 @@ function TelaContas() {
           </span>
           <ChevronRight aria-hidden className="size-5 text-texto-3" />
         </Link>
-        <Link to="/viagens/$id/grupos" params={{ id }} className="flex min-h-11 flex-1 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
-          <Users aria-hidden className="size-5" />
-          <span className="flex-1">
+        <Link to="/viagens/$id/grupos" params={{ id }} className="flex min-h-11 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
+          <Users aria-hidden className="size-5 shrink-0" />
+          <span className="min-w-0 flex-1">
             <span className="block font-bold">Grupos de consumo</span>
             <span className="block text-sm text-texto-3">Quem bebe, quem come carne… para dividir só entre eles</span>
           </span>

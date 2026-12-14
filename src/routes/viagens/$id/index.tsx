@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { BedDouble, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus, UserRoundPlus } from "lucide-react";
+import { BedDouble, PiggyBank, Wallet, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus, UserRoundPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Rastro } from "@/components/rastro";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
@@ -10,7 +10,8 @@ import { Voltar } from "@/features/viagens/voltar";
 import { EsperandoPasse } from "@/features/viagens/planos";
 import { mensagemErro } from "@/lib/api";
 import type { Viagem } from "@/lib/tipos";
-import { useRemoverMembro, useViagem } from "@/lib/consultas";
+import { useContas, useRemoverMembro, useViagem } from "@/lib/consultas";
+import { reais, reaisCurto } from "@/lib/dinheiro";
 import { textoPessoas } from "@/lib/planos";
 import { contagem, periodo } from "@/lib/datas";
 import { emLista, faltando } from "@/lib/configuracao";
@@ -79,6 +80,8 @@ function TelaViagem() {
           <CalendarDays aria-hidden className="size-5" /> {periodo(v.dataIda, v.dataVolta)}
         </p>
       </section>
+
+      <Totais id={id} />
 
       {v.plano ? (
         <Link
@@ -247,5 +250,35 @@ function Configurar({ id, faltam, pendencias, organizo }: { id: string; faltam: 
         )}
       </div>
     </section>
+  );
+}
+
+/** O total gasto e o que tem no cofrinho, com o atalho para as Contas. Os números vêm da API. */
+function Totais({ id }: { id: string }) {
+  const contas = useContas(id);
+  if (!contas.data) return null;
+  const c = contas.data;
+  return (
+    <Link
+      to="/viagens/$id/contas"
+      params={{ id }}
+      aria-label={`Gastos: ${reais(c.total)} no total${c.cofrinho ? `, ${reais(c.cofrinho.disponivel)} no cofrinho` : ""}`}
+      className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-piscina bg-piscina/30 text-tinta-piscina hover:opacity-90"
+    >
+      <span className="flex min-w-0 flex-col gap-1 bg-piscina-claro p-4 sm:p-5">
+        <span className="flex items-center gap-2 text-sm font-semibold">
+          <Wallet aria-hidden className="size-4 shrink-0" /> Total gasto
+        </span>
+        <span className="font-display text-2xl leading-tight sm:text-3xl">{reaisCurto(c.total)}</span>
+        <span className="text-sm">{c.pessoas > 1 ? `${reais(c.porPessoa)} por pessoa` : "Só você por enquanto"}</span>
+      </span>
+      <span className="flex min-w-0 flex-col gap-1 bg-piscina-claro p-4 sm:p-5">
+        <span className="flex items-center gap-2 text-sm font-semibold">
+          <PiggyBank aria-hidden className="size-4 shrink-0" /> No cofrinho
+        </span>
+        <span className="font-display text-2xl leading-tight sm:text-3xl">{reaisCurto(c.cofrinho?.disponivel ?? 0)}</span>
+        <span className="text-sm">{c.cofrinho ? `A galera deu ${reais(c.cofrinho.dado)}` : "Ainda vazio"}</span>
+      </span>
+    </Link>
   );
 }
