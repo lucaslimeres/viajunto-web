@@ -191,6 +191,8 @@ export const api = {
   salvarItemCompra: (viagemId: string, dados: Partial<DadosItemCompra> & { comprado?: boolean }, itemId?: string) =>
     request<ListaCompras>(`${v(viagemId)}/compras${itemId ? `/${encodeURIComponent(itemId)}` : ""}`, { method: itemId ? "PATCH" : "POST", body: dados }),
   excluirItemCompra: (viagemId: string, itemId: string) => request<ListaCompras>(`${v(viagemId)}/compras/${encodeURIComponent(itemId)}`, { method: "DELETE" }),
+  /** Desfaz um acerto confirmado (decisão 41): o valor volta para as contas. */
+  reverterAcerto: (viagemId: string, pagamentoId: string) => request<null>(`${v(viagemId)}/pagamentos/${encodeURIComponent(pagamentoId)}/reverter`, { method: "POST" }),
   /** `consultar: false`: só tenta a página da Sefaz (grátis); a nota ainda não lida volta `409 ler_pela_pagina`. O site não usa. */
   lerNota: (viagemId: string, qrcode: string, consultar?: boolean) =>
     request<NotaFiscal>(`${v(viagemId)}/notas`, { method: "POST", body: consultar === false ? { qrcode, consultar } : { qrcode } }),

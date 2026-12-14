@@ -252,6 +252,8 @@ export function usePagamento(viagemId: string) {
     confirmar: useMutation({ mutationFn: (pagamentoId: string) => api.confirmarPagamento(viagemId, pagamentoId), ...opcoes }),
     recusar: useMutation({ mutationFn: (pagamentoId: string) => api.recusarPagamento(viagemId, pagamentoId), ...opcoes }),
     desfazer: useMutation({ mutationFn: (pagamentoId: string) => api.desfazerPagamento(viagemId, pagamentoId), ...opcoes }),
+    /** Desfaz um acerto já confirmado (decisão 41). */
+    reverter: useMutation({ mutationFn: (pagamentoId: string) => api.reverterAcerto(viagemId, pagamentoId), ...opcoes }),
   };
 }
 

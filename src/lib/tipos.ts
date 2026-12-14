@@ -116,7 +116,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | "compra_concluida" | "reembolso_aprovado" | "reembolso_recusado" | "reembolso_concluido" | "papel_mudou" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "pagamento_revertido" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | "compra_concluida" | "reembolso_aprovado" | "reembolso_recusado" | "reembolso_concluido" | "papel_mudou" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -203,7 +203,12 @@ export type Contas = {
   categorias?: string[];
   /** O cofrinho (2.1). Nulo: ninguém deu nada ainda. Falta numa API antiga. */
   cofrinho?: { disponivel: number; dado: number } | null;
+  /** Os acertos já feitos, o mais novo primeiro (decisão 41). Falta numa API antiga. */
+  acertos?: AcertoFeito[];
 };
+
+/** Um Pix confirmado. `podeReverter`: quem recebeu, quem organiza ou quem registrou o de quem não tem conta. */
+export type AcertoFeito = { id: string; de: PessoaContas; para: PessoaContas; valor: number; confirmadoEm: string; podeReverter: boolean };
 
 export type Transferencia = { de: PessoaContas; para: PessoaContas; valor: number; situacao: SituacaoPix; pagamentoId: string | null };
 
@@ -263,13 +268,15 @@ export type ItemCompra = {
   comprado: boolean;
   compradoPor: PessoaViagem | null;
   criadoEm: string;
+  /** Opcional (decisão 41). Falta numa API antiga. */
+  observacao?: string | null;
 };
 
 /** GET /viagens/:id/compras: primeiro o que falta. */
 /** `podeEditar`: quem organiza põe, muda e apaga itens; a galera só marca o que comprou. Falta numa API antiga. */
 export type ListaCompras = { podeEditar?: boolean; itens: ItemCompra[]; faltam: number; comprados: number };
 
-export type DadosItemCompra = { nome: string; quantidade: string | null; responsavelId: string | null };
+export type DadosItemCompra = { nome: string; quantidade: string | null; responsavelId: string | null; observacao?: string | null };
 
 // --- 1.5: nota fiscal ---
 
