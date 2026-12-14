@@ -7,10 +7,13 @@ import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useAcerto, useLembrar, usePagamento, useFotosDaGalera } from "@/lib/consultas";
+import { useAcerto, useDevolverDoCofrinho, useLembrar, usePagamento, useFotosDaGalera, useRegistrarPix, useViagem } from "@/lib/consultas";
 import { descreverPix, reais } from "@/lib/dinheiro";
 import { useSessao } from "@/lib/sessao-contexto";
-import type { Acerto } from "@/lib/tipos";
+import type { Acerto, Transferencia } from "@/lib/tipos";
+
+/** O cofrinho aparece nas contas como mais uma pessoa (2.1). */
+const COFRINHO = "cofrinho";
 
 /** O acerto: quem paga quem (simplificado pela API), com o Pix pronto e a confirmação de quem recebe. Igual ao app. */
 export const Route = createFileRoute("/viagens/$id/acerto")({
@@ -37,13 +40,22 @@ function Conteudo({ viagemId, acerto: a }: { viagemId: string; acerto: Acerto })
   const { usuario } = useSessao();
   const pagamento = usePagamento(viagemId);
   const lembrar = useLembrar(viagemId);
+  // 2.1: quem não tem conta não avisa nem confirma, e o cofrinho não manda Pix sozinho.
+  const viagem = useViagem(viagemId).data;
+  const organizo = viagem?.papel === "organizador";
+  const semConta = new Set(viagem?.membros.filter((m) => m.fantasma).map((m) => m.id) ?? []);
+  const registrar = useRegistrarPix(viagemId);
+  const devolver = useDevolverDoCofrinho(viagemId);
   const [lembrados, setLembrados] = useState<string[]>([]);
   const [copiado, setCopiado] = useState<string | null>(null);
   const eu = usuario?.id;
   const recebo = a.transferencias.some((t) => t.para.id === eu);
   const avisosSoltos = a.meusAvisos.filter((m) => !a.minhas.some((x) => x.pagamentoId === m.id));
   const total = a.transferencias.length + a.pagas.length;
-  const erro = [pagamento.avisar, pagamento.confirmar, pagamento.recusar, pagamento.desfazer, lembrar].find((m) => m.isError)?.error;
+  const erro = [pagamento.avisar, pagamento.confirmar, pagamento.recusar, pagamento.desfazer, lembrar, registrar, devolver].find((m) => m.isError)?.error;
+  const possoRegistrar = (t: Transferencia) =>
+    t.situacao === "pendente" &&
+    (t.de.id === COFRINHO ? organizo || t.para.id === eu : (semConta.has(t.de.id) || semConta.has(t.para.id)) && (organizo || t.de.id === eu || t.para.id === eu));
 
   async function copiar(texto: string, chave: string) {
     try {
@@ -136,7 +148,11 @@ function Conteudo({ viagemId, acerto: a }: { viagemId: string; acerto: Acerto })
                   )}
                   <Confirmar
                     titulo={`Já mandou ${reais(m.valor)} para ${m.para.nome}?`}
-                    texto={`A gente avisa ${m.para.nome}. O acerto só conta depois que ${m.para.nome} confirmar.`}
+                    texto={
+                      semConta.has(m.para.id)
+                        ? `${m.para.nome} ainda não tem conta no app, então o Pix já entra como pago.`
+                        : `A gente avisa ${m.para.nome}. O acerto só conta depois que ${m.para.nome} confirmar.`
+                    }
                     confirmar="Já paguei"
                     aoConfirmar={() => pagamento.avisar.mutate({ para: m.para.id, valor: m.valor })}
                     gatilho={
@@ -184,13 +200,27 @@ function Conteudo({ viagemId, acerto: a }: { viagemId: string; acerto: Acerto })
           <ul className="flex flex-col gap-2">
             {a.transferencias.map((t) => {
               const chave = `${t.de.id}>${t.para.id}`;
-              const posso = t.de.id !== eu && t.situacao === "pendente" && !t.de.saiu;
+              const posso = t.de.id !== eu && t.situacao === "pendente" && !t.de.saiu && t.de.id !== COFRINHO && !semConta.has(t.de.id);
               return (
                 <li key={chave} className={linha}>
                   <Quem de={t.de.id === eu ? "Você" : t.de.nome} para={t.para.id === eu ? "você" : t.para.nome} />
                   <span className="font-bold">{reais(t.valor)}</span>
                   {t.situacao === "aguardando" ? (
                     <Selo tom="piscina">Avisou</Selo>
+                  ) : possoRegistrar(t) ? (
+                    <Confirmar
+                      titulo={t.de.id === COFRINHO ? `${reais(t.valor)} do cofrinho voltaram para ${t.para.nome}?` : `${t.de.nome} já mandou ${reais(t.valor)} para ${t.para.nome}?`}
+                      texto={t.de.id === COFRINHO ? "Registre quando o dinheiro já estiver com a pessoa." : "Quem não tem conta não confirma pelo app, então o Pix já entra como pago."}
+                      confirmar={t.de.id === COFRINHO ? "Voltou" : "Já foi pago"}
+                      aoConfirmar={() =>
+                        t.de.id === COFRINHO ? devolver.mutate({ para: t.para.id, valor: t.valor }) : registrar.mutate({ de: t.de.id, para: t.para.id, valor: t.valor })
+                      }
+                      gatilho={
+                        <Button variant="texto" tamanho="pequeno" disabled={registrar.isPending || devolver.isPending}>
+                          {t.de.id === COFRINHO ? "Voltou" : "Pago"}
+                        </Button>
+                      }
+                    />
                   ) : posso ? (
                     <Button
                       variant="texto"

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRightLeft, ChevronRight, FileSpreadsheet, FileText, Plus, ScanLine, Users } from "lucide-react";
+import { ArrowRightLeft, ChevronRight, FileSpreadsheet, FileText, PiggyBank, Plus, ScanLine, Users } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,16 @@ function TelaContas() {
             <ScanLine aria-hidden /> Ler nota fiscal
           </Link>
         </Button>
+        <Link to="/viagens/$id/cofrinho" params={{ id }} className="flex min-h-11 flex-1 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
+          <PiggyBank aria-hidden className="size-5" />
+          <span className="flex-1">
+            <span className="block font-bold">Cofrinho</span>
+            <span className="block text-sm text-texto-3">
+              {c.cofrinho ? `${reais(c.cofrinho.disponivel)} para gastar · a galera deu ${reais(c.cofrinho.dado)}` : "O dinheiro que a galera junta antes de gastar"}
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 text-texto-3" />
+        </Link>
         <Link to="/viagens/$id/grupos" params={{ id }} className="flex min-h-11 flex-1 items-center gap-3 rounded-3xl border border-borda bg-white px-4 py-3 hover:border-borda-forte">
           <Users aria-hidden className="size-5" />
           <span className="flex-1">
@@ -125,7 +135,7 @@ function LinhaDespesa({ viagemId, despesa: d }: { viagemId: string; despesa: Res
       <span className="min-w-0 flex-1">
         <span className="block min-w-0 [overflow-wrap:anywhere] font-bold">{d.descricao}</span>
         <span className="block text-sm text-texto-3">
-          {d.categoriaNome ? `${d.categoriaNome} · ` : ""}{d.pagoPor.nome} pagou · {formaDivisao(d)}
+          {d.categoriaNome ? `${d.categoriaNome} · ` : ""}{d.cofrinho ? (d.cofrinho >= d.valor ? "Saiu do cofrinho" : `${d.pagoPor.nome} pagou e ${reais(d.cofrinho)} saiu do cofrinho`) : `${d.pagoPor.nome} pagou`} · {formaDivisao(d)}
         </span>
       </span>
       <span className="text-right">

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Plus, ShoppingCart } from "lucide-react";
+import { ChevronRight, FileSpreadsheet, Plus, ShoppingCart } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -31,12 +31,20 @@ function TelaCompras() {
       <div className="mb-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-display text-4xl leading-tight">Lista de compras</h1>
         {podeEditar ? (
-          <Button asChild>
-            <Link to="/viagens/$id/item" params={{ id }}>
-              <Plus aria-hidden />
-              Adicionar item
-            </Link>
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button asChild variant="contorno">
+              <Link to="/viagens/$id/planilha" params={{ id }}>
+                <FileSpreadsheet aria-hidden />
+                Subir planilha
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/viagens/$id/item" params={{ id }}>
+                <Plus aria-hidden />
+                Adicionar item
+              </Link>
+            </Button>
+          </div>
         ) : null}
       </div>
       {compras.isError ? (
@@ -48,7 +56,7 @@ function TelaCompras() {
           <ShoppingCart aria-hidden className="size-7 text-texto-3" />
           <p className="font-bold">A lista está vazia</p>
           <p className="text-sm text-texto-3">
-            {podeEditar ? "Carvão, gelo, protetor… Anote o que precisa e quem fica com cada coisa." : "Quem organiza vai montar a lista. Depois é só marcar o que você comprou."}
+            {podeEditar ? "Carvão, gelo, protetor… Anote o que precisa e quem fica com cada coisa, ou suba uma planilha em Excel." : "Quem organiza vai montar a lista. Depois é só marcar o que você comprou."}
           </p>
         </div>
       ) : (

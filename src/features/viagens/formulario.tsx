@@ -23,6 +23,7 @@ export function FormularioViagem({
   erro,
   aoEnviar,
   extras,
+  depois,
 }: {
   inicial?: FormViagem;
   destinosIniciais?: DestinoEscolhido[];
@@ -34,6 +35,8 @@ export function FormularioViagem({
   erro: ReactNode;
   aoEnviar: (dados: FormViagem & { destinos?: EntradaDestino[] }) => void;
   extras?: ReactNode;
+  /** Campos a mais, depois das datas (ex.: os parceiros de viagem da viagem nova). */
+  depois?: ReactNode;
 }) {
   const form = useForm<FormViagem>({ resolver: zodResolver(esquemaViagem), defaultValues: inicial });
   const [destinos, setDestinos] = useState(destinosIniciais);
@@ -62,6 +65,7 @@ export function FormularioViagem({
         <Campo rotulo="Ida" type="date" erro={e.dataIda?.message} {...form.register("dataIda")} />
         <Campo rotulo="Volta" type="date" erro={e.dataVolta?.message} {...form.register("dataVolta")} />
       </div>
+      {depois}
       {typeof erro === "string" ? <Aviso>{erro}</Aviso> : erro}
       <Button type="submit" tamanho="grande" disabled={enviando} className="mt-2">
         {enviando ? "Salvando…" : tituloBotao}
