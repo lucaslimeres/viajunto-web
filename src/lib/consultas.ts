@@ -560,6 +560,15 @@ export const useExcluirAcomodacao = (viagemId: string) => useMudarAcomodacoes(vi
 export const useSemAcomodacao = (viagemId: string) => useMudarAcomodacoes(viagemId, (sem: boolean) => api.semAcomodacao(viagemId, sem));
 export const useMarcarReserva = (viagemId: string) =>
   useMudarAcomodacoes(viagemId, ({ acomodacaoId, reservou }: { acomodacaoId: string; reservou: boolean }) => api.marcarReserva(viagemId, acomodacaoId, reservou));
+export const useEditarFotoAcomodacao = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, fotoId, titulo }: { acomodacaoId: string; fotoId: string; titulo: string | null }) => api.editarFotoAcomodacao(viagemId, acomodacaoId, fotoId, titulo));
+export const useExcluirFotoAcomodacao = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, fotoId }: { acomodacaoId: string; fotoId: string }) => api.excluirFotoAcomodacao(viagemId, acomodacaoId, fotoId));
+/** Depois de enviar as fotos da acomodação: guarda o que a API devolveu no último `pronta`. */
+export function useGuardarAcomodacoes(viagemId: string) {
+  const qc = useQueryClient();
+  return (a: Acomodacoes) => qc.setQueryData(chaves.acomodacoes(viagemId), a);
+}
 export const useMarcarParcela = (viagemId: string) =>
   useMudarAcomodacoes(viagemId, ({ acomodacaoId, ...dados }: { acomodacaoId: string; usuarioId: string; parcela: number; paga: boolean }) => api.marcarParcela(viagemId, acomodacaoId, dados));
 

@@ -184,3 +184,107 @@ test.describe("2.1: quem não tem conta, cofrinho, parceiros e a lista por plani
     expect(pedidos).toEqual([["planilha", { arquivo: "UEsDBA==" }]]);
   });
 });
+
+test.describe("ajustes da 2.1: totais, botões das Contas e fotos da acomodação (API simulada)", () => {
+  test.skip(!API, "sem VITE_API_URL a área logada só avisa que abre em breve");
+
+  /** Só o que estas telas usam, por cima da API simulada acima. */
+  async function simularFotos(page: Page) {
+    const pedidos: [string, unknown][] = [];
+    const envios: string[] = [];
+    let fotos: Record<string, unknown>[] = [];
+    let n = 0;
+    const info = { checkIn: { data: null, hora: null, nota: null }, checkOut: { data: null, hora: null, nota: null }, wifi: { rede: null, senha: null }, regras: [], destaques: [], contatos: [] };
+    const estado = () => ({
+      semAcomodacao: false,
+      podeEditar: true,
+      acomodacoes: [{ id: "a1", tipo: "casa_alugada", nome: "Casa da Praia", endereco: "Rua das Flores, 20", complemento: null, lugarId: "casa", lat: null, lng: null, mapa: "https://maps.exemplo", link: null, reservas: null, aluguel: null, fotos, ...info }],
+    });
+    // Uma imagem de 1 px, para a miniatura e a grande.
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+    await page.route("https://arquivos.teste/**", async (rota) => {
+      const req = rota.request();
+      if (req.method() === "OPTIONS") return rota.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
+      if (req.method() === "PUT") envios.push(new URL(req.url()).pathname);
+      return rota.fulfill({ status: 200, body: req.method() === "GET" ? png : "", contentType: "image/png", headers: { "access-control-allow-origin": "*" } });
+    });
+    await page.route(`${API}/viagens/v1/acomodacoes**`, async (rota) => {
+      const req = rota.request();
+      const caminho = new URL(req.url()).pathname;
+      const json = (status: number, dados: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      if (req.method() === "GET" && caminho === "/viagens/v1/acomodacoes") return json(200, estado());
+      if (req.method() === "POST" && caminho === "/viagens/v1/acomodacoes/a1/fotos") {
+        pedidos.push(["começar", corpo]);
+        n += 1;
+        fotos.push({ id: `p${n}`, url: `https://arquivos.teste/p${n}-mini.jpg`, urlGrande: `https://arquivos.teste/p${n}.jpg`, largura: 1, altura: 1, titulo: corpo.titulo, criadoEm: "2026-12-14T10:00:00Z", pronta: false });
+        return json(201, { id: `p${n}`, envio: { foto: `https://arquivos.teste/enviar/p${n}.jpg`, miniatura: `https://arquivos.teste/enviar/p${n}-mini.jpg`, tipo: "image/jpeg", tamanhoMaximo: { foto: 1, miniatura: 1 } } });
+      }
+      const pronta = caminho.match(/fotos\/(p\d)\/pronta$/);
+      if (pronta) return json(200, estado());
+      const uma = caminho.match(/fotos\/(p\d)$/);
+      if (uma && req.method() === "PATCH") {
+        pedidos.push(["título", corpo]);
+        fotos = fotos.map((f) => (f.id === uma[1] ? { ...f, titulo: corpo.titulo } : f));
+        return json(200, estado());
+      }
+      if (uma && req.method() === "DELETE") {
+        pedidos.push(["apagar", uma[1]]);
+        fotos = fotos.filter((f) => f.id !== uma[1]);
+        return json(200, estado());
+      }
+      return json(404, { erro: "Não achei.", codigo: "nao_encontrado" });
+    });
+    return { pedidos, envios };
+  }
+
+  test("a viagem mostra o total gasto e o cofrinho, e as Contas separam os botões dos atalhos", async ({ page }) => {
+    await simularApi(page);
+    await page.goto("/viagens/v1");
+    await expect(page.getByRole("link", { name: "Gastos: R$ 0,00 no total" })).toBeVisible();
+    await expect(page.getByText("Ainda vazio")).toBeVisible();
+    await page.getByRole("link", { name: "Gastos: R$ 0,00 no total" }).click();
+    const nova = page.getByRole("link", { name: "Nova despesa" });
+    const cofrinho = page.getByRole("link", { name: /Cofrinho/ });
+    await expect(nova).toBeVisible();
+    // Os botões ficam numa linha e os cartões do cofrinho e dos grupos na de baixo.
+    const [b1, b2] = [await nova.boundingBox(), await cofrinho.boundingBox()];
+    expect(b2!.y).toBeGreaterThan(b1!.y + b1!.height - 1);
+  });
+
+  test("quem organiza escolhe duas fotos, vê as duas com o título opcional e só então envia", async ({ page }) => {
+    await simularApi(page);
+    const { pedidos, envios } = await simularFotos(page);
+    await page.goto("/viagens/v1/acomodacao");
+    await page.getByRole("link", { name: "Pôr fotos do lugar" }).click();
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: "quarto.png", mimeType: "image/png", buffer: png },
+      { name: "varanda.png", mimeType: "image/png", buffer: png },
+    ]);
+    await expect(page.getByRole("img", { name: "Foto 1 escolhida" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Foto 2 escolhida" })).toBeVisible();
+    expect(pedidos).toEqual([]);
+    await page.getByLabel("Título da foto 1 (opcional)").fill("x".repeat(61));
+    await expect(page.getByText("O título pode ter até 60 letras.")).toBeVisible();
+    await page.getByLabel("Título da foto 1 (opcional)").fill(" Quarto do casal ");
+    await page.getByRole("button", { name: "Enviar 2 fotos" }).click();
+
+    await expect(page.getByRole("link", { name: "Abrir Quarto do casal" })).toBeVisible();
+    expect(pedidos).toEqual([
+      ["começar", { largura: 1, altura: 1, titulo: "Quarto do casal" }],
+      ["começar", { largura: 1, altura: 1, titulo: null }],
+    ]);
+    expect(envios).toEqual(["/enviar/p1.jpg", "/enviar/p1-mini.jpg", "/enviar/p2.jpg", "/enviar/p2-mini.jpg"]);
+
+    await page.getByRole("link", { name: "Abrir Foto 2 da hospedagem" }).click();
+    await page.getByLabel("Título (opcional)").fill("Vista da varanda");
+    await page.getByRole("button", { name: "Salvar título" }).click();
+    await expect(page.getByRole("heading", { name: "Vista da varanda" })).toBeVisible();
+    await page.getByRole("button", { name: "Apagar a foto" }).click();
+    await page.getByRole("button", { name: "Apagar", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Abrir Quarto do casal" })).toBeVisible();
+    expect(pedidos.slice(2)).toEqual([["título", { titulo: "Vista da varanda" }], ["apagar", "p2"]]);
+  });
+});

@@ -44,6 +44,8 @@ import { Route as ViagensIdIndexRouteImport } from './routes/viagens/$id/index'
 import { Route as ViagensIdAcertoRouteImport } from './routes/viagens/$id/acerto'
 import { Route as ViagensIdAcomodacaoRouteImport } from './routes/viagens/$id/acomodacao'
 import { Route as ViagensIdAcomodacaoEditarRouteImport } from './routes/viagens/$id/acomodacao-editar'
+import { Route as ViagensIdAcomodacaoFotoRouteImport } from './routes/viagens/$id/acomodacao-foto'
+import { Route as ViagensIdAcomodacaoFotosRouteImport } from './routes/viagens/$id/acomodacao-fotos'
 import { Route as ViagensIdCarroRouteImport } from './routes/viagens/$id/carro'
 import { Route as ViagensIdCarrosRouteImport } from './routes/viagens/$id/carros'
 import { Route as ViagensIdCofrinhoRouteImport } from './routes/viagens/$id/cofrinho'
@@ -253,6 +255,17 @@ const ViagensIdAcomodacaoEditarRoute =
     path: '/viagens/$id/acomodacao-editar',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ViagensIdAcomodacaoFotoRoute = ViagensIdAcomodacaoFotoRouteImport.update({
+  id: '/viagens/$id/acomodacao-foto',
+  path: '/viagens/$id/acomodacao-foto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViagensIdAcomodacaoFotosRoute =
+  ViagensIdAcomodacaoFotosRouteImport.update({
+    id: '/viagens/$id/acomodacao-fotos',
+    path: '/viagens/$id/acomodacao-fotos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ViagensIdCarroRoute = ViagensIdCarroRouteImport.update({
   id: '/viagens/$id/carro',
   path: '/viagens/$id/carro',
@@ -445,6 +458,8 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
   '/viagens/$id/acomodacao': typeof ViagensIdAcomodacaoRoute
   '/viagens/$id/acomodacao-editar': typeof ViagensIdAcomodacaoEditarRoute
+  '/viagens/$id/acomodacao-foto': typeof ViagensIdAcomodacaoFotoRoute
+  '/viagens/$id/acomodacao-fotos': typeof ViagensIdAcomodacaoFotosRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
   '/viagens/$id/cofrinho': typeof ViagensIdCofrinhoRoute
@@ -512,6 +527,8 @@ export interface FileRoutesByTo {
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
   '/viagens/$id/acomodacao': typeof ViagensIdAcomodacaoRoute
   '/viagens/$id/acomodacao-editar': typeof ViagensIdAcomodacaoEditarRoute
+  '/viagens/$id/acomodacao-foto': typeof ViagensIdAcomodacaoFotoRoute
+  '/viagens/$id/acomodacao-fotos': typeof ViagensIdAcomodacaoFotosRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
   '/viagens/$id/cofrinho': typeof ViagensIdCofrinhoRoute
@@ -581,6 +598,8 @@ export interface FileRoutesById {
   '/viagens/$id/acerto': typeof ViagensIdAcertoRoute
   '/viagens/$id/acomodacao': typeof ViagensIdAcomodacaoRoute
   '/viagens/$id/acomodacao-editar': typeof ViagensIdAcomodacaoEditarRoute
+  '/viagens/$id/acomodacao-foto': typeof ViagensIdAcomodacaoFotoRoute
+  '/viagens/$id/acomodacao-fotos': typeof ViagensIdAcomodacaoFotosRoute
   '/viagens/$id/carro': typeof ViagensIdCarroRoute
   '/viagens/$id/carros': typeof ViagensIdCarrosRoute
   '/viagens/$id/cofrinho': typeof ViagensIdCofrinhoRoute
@@ -651,6 +670,8 @@ export interface FileRouteTypes {
     | '/viagens/$id/acerto'
     | '/viagens/$id/acomodacao'
     | '/viagens/$id/acomodacao-editar'
+    | '/viagens/$id/acomodacao-foto'
+    | '/viagens/$id/acomodacao-fotos'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
     | '/viagens/$id/cofrinho'
@@ -718,6 +739,8 @@ export interface FileRouteTypes {
     | '/viagens/$id/acerto'
     | '/viagens/$id/acomodacao'
     | '/viagens/$id/acomodacao-editar'
+    | '/viagens/$id/acomodacao-foto'
+    | '/viagens/$id/acomodacao-fotos'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
     | '/viagens/$id/cofrinho'
@@ -786,6 +809,8 @@ export interface FileRouteTypes {
     | '/viagens/$id/acerto'
     | '/viagens/$id/acomodacao'
     | '/viagens/$id/acomodacao-editar'
+    | '/viagens/$id/acomodacao-foto'
+    | '/viagens/$id/acomodacao-fotos'
     | '/viagens/$id/carro'
     | '/viagens/$id/carros'
     | '/viagens/$id/cofrinho'
@@ -849,6 +874,8 @@ export interface RootRouteChildren {
   ViagensIdAcertoRoute: typeof ViagensIdAcertoRoute
   ViagensIdAcomodacaoRoute: typeof ViagensIdAcomodacaoRoute
   ViagensIdAcomodacaoEditarRoute: typeof ViagensIdAcomodacaoEditarRoute
+  ViagensIdAcomodacaoFotoRoute: typeof ViagensIdAcomodacaoFotoRoute
+  ViagensIdAcomodacaoFotosRoute: typeof ViagensIdAcomodacaoFotosRoute
   ViagensIdCarroRoute: typeof ViagensIdCarroRoute
   ViagensIdCarrosRoute: typeof ViagensIdCarrosRoute
   ViagensIdCofrinhoRoute: typeof ViagensIdCofrinhoRoute
@@ -1130,6 +1157,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdAcomodacaoEditarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/acomodacao-foto': {
+      id: '/viagens/$id/acomodacao-foto'
+      path: '/viagens/$id/acomodacao-foto'
+      fullPath: '/viagens/$id/acomodacao-foto'
+      preLoaderRoute: typeof ViagensIdAcomodacaoFotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viagens/$id/acomodacao-fotos': {
+      id: '/viagens/$id/acomodacao-fotos'
+      path: '/viagens/$id/acomodacao-fotos'
+      fullPath: '/viagens/$id/acomodacao-fotos'
+      preLoaderRoute: typeof ViagensIdAcomodacaoFotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/carro': {
       id: '/viagens/$id/carro'
       path: '/viagens/$id/carro'
@@ -1400,6 +1441,8 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdAcertoRoute: ViagensIdAcertoRoute,
   ViagensIdAcomodacaoRoute: ViagensIdAcomodacaoRoute,
   ViagensIdAcomodacaoEditarRoute: ViagensIdAcomodacaoEditarRoute,
+  ViagensIdAcomodacaoFotoRoute: ViagensIdAcomodacaoFotoRoute,
+  ViagensIdAcomodacaoFotosRoute: ViagensIdAcomodacaoFotosRoute,
   ViagensIdCarroRoute: ViagensIdCarroRoute,
   ViagensIdCarrosRoute: ViagensIdCarrosRoute,
   ViagensIdCofrinhoRoute: ViagensIdCofrinhoRoute,

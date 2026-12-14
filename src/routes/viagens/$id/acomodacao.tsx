@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BedDouble, Check, ExternalLink, MapPin, Pencil, Plus } from "lucide-react";
+import { BedDouble, Check, ExternalLink, ImagePlus, MapPin, Pencil, Plus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Marcar } from "@/features/viagens/escolha";
 import { InfoDaHospedagem } from "@/features/viagens/hospedagem";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { nomeDoTipo } from "@/lib/configuracao";
+import { cabemFotos, nomeDoTipo, textoFotoAcomodacao } from "@/lib/configuracao";
 import { useAcomodacoes, useMarcarParcela, useMarcarReserva, useSemAcomodacao } from "@/lib/consultas";
 import { reais } from "@/lib/dinheiro";
 import type { Acomodacao } from "@/lib/tipos";
@@ -100,10 +100,46 @@ function CartaoAcomodacao({ viagemId, a, podeEditar }: { viagemId: string; a: Ac
           <ExternalLink aria-hidden className="size-5" /> Ver o lugar ou a reserva
         </a>
       ) : null}
+      <FotosDaAcomodacao viagemId={viagemId} a={a} podeEditar={podeEditar} />
       <InfoDaHospedagem i={a} />
       {a.reservas ? <Reservas viagemId={viagemId} a={a} /> : null}
       {a.aluguel ? <Aluguel viagemId={viagemId} a={a} podeEditar={podeEditar} /> : null}
     </article>
+  );
+}
+
+/** As fotos do lugar (decisão 40), numa fileira que rola para o lado. Quem organiza põe mais. */
+function FotosDaAcomodacao({ viagemId, a, podeEditar }: { viagemId: string; a: Acomodacao; podeEditar: boolean }) {
+  const fotos = a.fotos ?? [];
+  if (!fotos.length && !podeEditar) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      {fotos.length ? (
+        <ul aria-label={`Fotos de ${a.nome}`} className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+          {fotos.map((f, i) => (
+            <li key={f.id} className="w-40 shrink-0 snap-start">
+              <Link
+                to="/viagens/$id/acomodacao-foto"
+                params={{ id: viagemId }}
+                search={{ acomodacaoId: a.id, fotoId: f.id }}
+                aria-label={`Abrir ${textoFotoAcomodacao(f.titulo, i)}`}
+                className="flex flex-col gap-1 rounded-2xl hover:opacity-90"
+              >
+                <img src={f.url} alt="" loading="lazy" className="aspect-[4/3] w-40 rounded-2xl bg-borda object-cover" />
+                {f.titulo ? <span className="text-sm font-semibold">{f.titulo}</span> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {podeEditar && cabemFotos(fotos.length) > 0 ? (
+        <Button asChild variant="contorno" className="self-start">
+          <Link to="/viagens/$id/acomodacao-fotos" params={{ id: viagemId }} search={{ acomodacaoId: a.id }}>
+            <ImagePlus aria-hidden /> {fotos.length ? "Pôr mais fotos" : "Pôr fotos do lugar"}
+          </Link>
+        </Button>
+      ) : null}
+    </div>
   );
 }
 

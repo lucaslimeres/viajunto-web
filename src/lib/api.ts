@@ -249,6 +249,15 @@ export const api = {
     request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}`, { method: "PATCH", body: dados }),
   excluirAcomodacao: (viagemId: string, acomodacaoId: string) => request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}`, { method: "DELETE" }),
   semAcomodacao: (viagemId: string, semAcomodacao: boolean) => request<Acomodacoes>(`${v(viagemId)}/acomodacoes/necessidade`, { method: "PUT", body: { semAcomodacao } }),
+  /** Fotos da acomodação (decisão 40): começa o envio; depois os arquivos vão para os links e chega o `pronta`. */
+  comecarFotoAcomodacao: (viagemId: string, acomodacaoId: string, dados: { largura: number; altura: number; titulo: string | null }) =>
+    request<EnvioFoto>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/fotos`, { method: "POST", body: dados }),
+  fotoAcomodacaoPronta: (viagemId: string, acomodacaoId: string, fotoId: string) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/fotos/${encodeURIComponent(fotoId)}/pronta`, { method: "POST" }),
+  editarFotoAcomodacao: (viagemId: string, acomodacaoId: string, fotoId: string, titulo: string | null) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/fotos/${encodeURIComponent(fotoId)}`, { method: "PATCH", body: { titulo } }),
+  excluirFotoAcomodacao: (viagemId: string, acomodacaoId: string, fotoId: string) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/fotos/${encodeURIComponent(fotoId)}`, { method: "DELETE" }),
   marcarReserva: (viagemId: string, acomodacaoId: string, reservou: boolean) =>
     request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/reserva`, { method: "POST", body: { reservou } }),
   marcarParcela: (viagemId: string, acomodacaoId: string, dados: { usuarioId: string; parcela: number; paga: boolean }) =>
