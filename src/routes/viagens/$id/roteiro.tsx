@@ -74,7 +74,7 @@ function TelaRoteiro() {
               onClick={() => void navigate({ search: { dia: d.data }, replace: true })}
               className={cn(
                 "flex min-h-18 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border",
-                ativo ? "border-grafite bg-grafite text-areia" : "border-borda bg-white hover:border-borda-forte",
+                ativo ? "border-grafite bg-noite text-areia" : "border-borda bg-white hover:border-borda-forte",
               )}
             >
               <span className="text-sm">{diaDaSemana(d.data)}</span>
@@ -175,7 +175,7 @@ function Linha({ id, item, ultimo, organizo, marcando, aoMarcar }: { id: string;
           onClick={aoMarcar}
           className={cn(
             "inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-full border-[1.5px] border-grafite px-4 font-bold disabled:opacity-60",
-            item.vou ? "bg-grafite text-areia" : "bg-transparent hover:bg-white",
+            item.vou ? "bg-noite text-areia" : "bg-transparent hover:bg-white",
           )}
         >
           {item.vou ? <Check aria-hidden className="size-4" strokeWidth={3} /> : null}

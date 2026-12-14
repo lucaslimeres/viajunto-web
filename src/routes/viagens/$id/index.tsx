@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BedDouble, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
+import { Rastro } from "@/components/rastro";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
@@ -52,7 +53,9 @@ function TelaViagem() {
       <Voltar to="/viagens" rotulo="Suas viagens" />
       <AbasViagem id={id} atual="viagem" />
 
-      <section className="mb-8 flex flex-col gap-3 rounded-3xl bg-coral p-6 text-tinta-coral sm:p-8">
+      <section className="relative mb-8 flex flex-col gap-3 overflow-hidden rounded-[28px] bg-coral p-6 text-tinta-coral sm:p-8">
+        {/* O rastro até o destino, como no manual da identidade 2.2. */}
+        <Rastro className="absolute right-8 bottom-6 w-28 text-tinta-coral/55 sm:w-40" />
         <div className="flex items-start justify-between gap-4">
           <Selo tom="areia">{contagem(v.dataIda, v.dataVolta)}</Selo>
           <div className="flex gap-2">
@@ -105,26 +108,26 @@ function TelaViagem() {
 
       <nav aria-label="Da viagem" className="mb-8 grid grid-cols-2 gap-3">
         <Link to="/viagens/$id/roteiro" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
-          <IconeRoteiro aria-hidden className="size-6" />
+          <IconeRoteiro aria-hidden className="size-6 text-coral" />
           <span className="font-bold">Roteiro</span>
           <span className="text-sm text-texto-3">O que rola em cada dia</span>
         </Link>
         {v.pendencias ? (
           <>
             <Link to="/viagens/$id/acomodacao" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
-              <BedDouble aria-hidden className="size-6" />
+              <BedDouble aria-hidden className="size-6 text-coral" />
               <span className="font-bold">Acomodação</span>
               <span className="text-sm text-texto-3">{v.pendencias.acomodacao ? "Ainda a definir" : "Onde fica, check-in, Wi-Fi e regras"}</span>
             </Link>
             <Link to="/viagens/$id/locomocao" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
-              <Bus aria-hidden className="size-6" />
+              <Bus aria-hidden className="size-6 text-coral" />
               <span className="font-bold">Locomoção</span>
               <span className="text-sm text-texto-3">{v.pendencias.locomocao ? "Ainda a definir" : v.locomocao?.modo === "cada_um" ? "Cada um por si" : v.locomocao?.meios.includes("carro") ? "Passagens e carros" : "Saídas, chegadas e passagens"}</span>
             </Link>
           </>
         ) : null}
         <Link to="/viagens/$id/compras" params={{ id }} className="flex flex-col gap-1 rounded-3xl border border-borda bg-white p-4 hover:border-borda-forte">
-          <ShoppingCart aria-hidden className="size-6" />
+          <ShoppingCart aria-hidden className="size-6 text-coral" />
           <span className="font-bold">Compras</span>
           <span className="text-sm text-texto-3">A lista do grupo e quem compra o quê</span>
         </Link>

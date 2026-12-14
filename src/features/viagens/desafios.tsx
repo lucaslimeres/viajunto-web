@@ -22,7 +22,7 @@ export function OpcoesDeVoto({ desafio: d, votando, aoVotar }: { desafio: Desafi
             <input type="radio" name={`voto-${d.id}`} value={o.id} checked={meu} onChange={() => aoVotar(o.id)} className="sr-only" aria-label={`Votar em ${o.texto}`} />
             <span className="flex-1">{o.pessoa?.voce ? `${o.texto} (você)` : o.texto}</span>
             {meu ? (
-              <span aria-hidden className="flex size-[26px] items-center justify-center rounded-full bg-grafite text-areia">
+              <span aria-hidden className="flex size-[26px] items-center justify-center rounded-full bg-noite text-areia">
                 <Check className="size-4" strokeWidth={3} />
               </span>
             ) : null}
@@ -45,8 +45,8 @@ export function FigurinhaSecreta() {
 /** Quem levou: iniciais, nome e "9 votos · 47%". */
 export function Vencedor({ opcao: o, figurinha }: { opcao: ResultadoOpcao; figurinha: boolean }) {
   return (
-    <div className="flex items-center gap-4 rounded-3xl bg-coral p-5 text-tinta-coral">
-      <Avatar nome={o.texto} tamanho={64} />
+    <div className="flex items-center gap-4 rounded-3xl bg-sol p-5 text-tinta-sol">
+      <Avatar nome={o.texto} tamanho={64} fundo="var(--color-areia)" />
       <div className="flex flex-col gap-0.5">
         <span className="text-xs font-bold tracking-wide">QUEM LEVOU</span>
         <span className="font-display text-3xl leading-tight text-grafite">{o.texto}</span>
@@ -65,13 +65,13 @@ export function Ranking({ desafio: d }: { desafio: Desafio }) {
   return (
     <ol className="flex flex-col gap-2">
       {opcoes.map((o) => (
-        <li key={o.id} className={cn("relative flex min-h-13 items-center gap-2 overflow-hidden rounded-2xl bg-white px-4 py-2.5", o.vencedor ? "border-2 border-coral" : "border border-borda")}>
-          <span aria-hidden className={cn("absolute inset-y-0 left-0", o.vencedor ? "bg-coral-claro" : "bg-borda")} style={{ width: `${Math.round((o.votos / maior) * 100)}%` }} />
+        <li key={o.id} className={cn("relative flex min-h-13 items-center gap-2 overflow-hidden rounded-2xl bg-white px-4 py-2.5", o.vencedor ? "border-2 border-sol" : "border border-borda")}>
+          <span aria-hidden className={cn("absolute inset-y-0 left-0", o.vencedor ? "bg-sol-claro" : "bg-borda")} style={{ width: `${Math.round((o.votos / maior) * 100)}%` }} />
           <span className="relative w-7 text-sm font-bold text-texto-3">{o.posicao}º</span>
           <span className="relative flex flex-1 flex-col gap-0.5">
             <span className="flex flex-wrap items-center gap-2 font-semibold">
               {o.texto}
-              {d.meuVoto === o.id ? <Selo>SEU VOTO</Selo> : null}
+              {d.meuVoto === o.id ? <Selo tom="areia">SEU VOTO</Selo> : null}
             </span>
             {o.eleitores?.length ? <span className="text-[13px] text-texto-3">Votaram: {o.eleitores.map((p) => (p.voce ? "você" : p.nome)).join(", ")}</span> : null}
           </span>

@@ -56,7 +56,7 @@ function Painel() {
             key={to}
             to={to}
             activeOptions={{ exact: exato }}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-borda bg-white px-4 font-semibold text-grafite hover:border-borda-forte data-[status=active]:border-grafite data-[status=active]:bg-grafite data-[status=active]:text-areia"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-borda bg-white px-4 font-semibold text-grafite hover:border-borda-forte data-[status=active]:border-grafite data-[status=active]:bg-noite data-[status=active]:text-areia"
           >
             <Icone aria-hidden className="size-4" /> {rotulo}
           </Link>

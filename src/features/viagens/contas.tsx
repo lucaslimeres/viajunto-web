@@ -22,7 +22,7 @@ export function Pilulas<T extends string>({ rotulo, opcoes, valor, aoMudar }: { 
         {opcoes.map((o) => (
           <label
             key={o.valor}
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-borda-forte bg-white px-4 font-semibold has-checked:border-grafite has-checked:bg-grafite has-checked:text-areia has-focus-visible:outline-3 has-focus-visible:outline-link"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-borda-forte bg-white px-4 font-semibold has-checked:border-grafite has-checked:bg-noite has-checked:text-areia has-focus-visible:outline-3 has-focus-visible:outline-link"
           >
             <input type="radio" className="sr-only" name={rotulo} checked={o.valor === valor} onChange={() => aoMudar(o.valor)} />
             {o.titulo}

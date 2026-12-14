@@ -51,7 +51,7 @@ function Cancelamentos() {
                 role="radio"
                 aria-checked={filtro === f.valor}
                 onClick={() => setFiltro(f.valor)}
-                className="inline-flex min-h-11 items-center rounded-full border border-borda bg-white px-4 font-semibold text-grafite hover:border-borda-forte aria-checked:border-grafite aria-checked:bg-grafite aria-checked:text-areia"
+                className="inline-flex min-h-11 items-center rounded-full border border-borda bg-white px-4 font-semibold text-grafite hover:border-borda-forte aria-checked:border-grafite aria-checked:bg-noite aria-checked:text-areia"
               >
                 {f.rotulo}
               </button>

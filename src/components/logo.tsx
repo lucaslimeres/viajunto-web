@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /** Arquivos copiados de marca/logo/svg no repo viajunto-contexto (identidade 2.2, a andorinha). */
 type VersaoLogo = "cor" | "negativo";
-type VersaoSimbolo = "cor" | "branco";
+type VersaoSimbolo = "cor" | "negativo" | "branco";
 
 /** Logo horizontal: a andorinha + "Viajunto". `negativo` é para fundo escuro. */
 export function Logo({ versao = "cor", className }: { versao?: VersaoLogo; className?: string }) {

@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("landing mostra as seções e cabe na tela sem rolagem lateral", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "A viagem do grupo, num lugar só." })).toBeVisible();
-  for (const titulo of ["Tudo que a viagem precisa", "Como funciona", "Planos", "Fale com a gente"]) {
+  await expect(page.getByRole("heading", { level: 1, name: "A viagem da galera num app só." })).toBeVisible();
+  for (const titulo of ["Tudo que a galera precisa para viajar junto de verdade", "Como funciona", "Funções", "Planos", "Dúvidas", "Fale com a gente"]) {
     await expect(page.getByRole("heading", { level: 2, name: titulo })).toBeAttached();
   }
   await expect(page.getByText("R$ 49,90")).toBeAttached();
@@ -11,25 +11,29 @@ test("landing mostra as seções e cabe na tela sem rolagem lateral", async ({ p
   expect(larguras.pagina).toBeLessThanOrEqual(larguras.tela);
 });
 
-test("o botão principal leva ao login", async ({ page }) => {
+test("usar no navegador leva ao login, e as lojas abrem o app", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /Criar minha viagem grátis/ }).click();
+  await expect(page.getByRole("link", { name: "Baixar na App Store" }).first()).toHaveAttribute("href", "https://apps.apple.com/app/id6842515503");
+  await expect(page.getByRole("link", { name: "Baixar no Google Play" }).first()).toHaveAttribute("href", /details\?id=br\.com\.uben\.viajunto$/);
+  await page.getByRole("link", { name: "Usar no navegador" }).click();
   await expect(page).toHaveURL(/\/entrar$/);
 });
 
-test("o que ainda não está no app aparece com o selo Em breve", async ({ page }) => {
+test("a landing mostra só o que o app já tem (identidade 2.2)", async ({ page }) => {
   await page.goto("/");
-  const recurso = (titulo: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: titulo }) });
-  // A 1.7 trouxe a galeria: falta só o vídeo com IA (2.1).
-  await expect(recurso("Galeria e vídeo com IA").getByText("Vídeo em breve")).toBeVisible();
-  // A 1.9 trouxe a premiação: desafios e votações saíram do Em breve.
-  await expect(recurso("Desafios e votações").getByText(/em breve/i)).toHaveCount(0);
-  // A 1.4 trouxe carros e compras: a organização saiu do Em breve.
-  await expect(recurso("Organização da viagem").getByText(/em breve/i)).toHaveCount(0);
-  await expect(recurso("Acerto via Pix").getByText(/em breve/i)).toHaveCount(0);
-  await expect(recurso("Contas sem briga").getByText(/em breve/i)).toHaveCount(0);
-  // A 1.5 trouxe a leitura da nota fiscal.
-  await expect(recurso("Lê a nota fiscal").getByText(/em breve/i)).toHaveCount(0);
+  // Selo "Em breve" só volta quando um recurso de conteudo.ts levar `emBreve`.
+  await expect(page.getByText(/em breve/i)).toHaveCount(0);
+  for (const titulo of ["Lê a nota fiscal pelo QR Code", "Desafios e votações", "Álbum de figurinhas", "Locomoção sem confusão", "Funciona sem internet"]) {
+    await expect(page.getByRole("heading", { level: 3, name: titulo }).first()).toBeAttached();
+  }
+});
+
+test("as dúvidas abrem ao tocar", async ({ page }) => {
+  await page.goto("/#duvidas");
+  const resposta = page.getByText(/Ele mostra quem deve quanto para quem/);
+  await expect(resposta).toBeHidden();
+  await page.getByText("O Viajunto mexe no meu dinheiro?").click();
+  await expect(resposta).toBeVisible();
 });
 
 test("o formulário de contato envia a mensagem (API simulada)", async ({ page }) => {
