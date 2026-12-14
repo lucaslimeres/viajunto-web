@@ -23,7 +23,7 @@ function corDoNome(nome: string) {
 }
 
 /** A bolinha da pessoa: a foto de perfil, se tiver, ou as iniciais. Igual ao app. */
-export function Avatar({ nome, tamanho = 40, foto }: { nome: string; tamanho?: number; foto?: string | null }) {
+export function Avatar({ nome, tamanho = 40, foto, fundo }: { nome: string; tamanho?: number; foto?: string | null; fundo?: string }) {
   if (foto)
     return (
       <img
@@ -38,7 +38,7 @@ export function Avatar({ nome, tamanho = 40, foto }: { nome: string; tamanho?: n
     <span
       aria-hidden
       className="inline-flex shrink-0 items-center justify-center rounded-full font-bold text-grafite"
-      style={{ width: tamanho, height: tamanho, background: corDoNome(nome), fontSize: tamanho * 0.36 }}
+      style={{ width: tamanho, height: tamanho, background: fundo ?? corDoNome(nome), fontSize: tamanho * 0.36 }}
     >
       {iniciais(nome)}
     </span>

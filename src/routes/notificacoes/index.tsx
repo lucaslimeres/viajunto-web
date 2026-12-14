@@ -71,7 +71,7 @@ function TelaNotificacoes() {
         </div>
       </div>
       {nomeDoFiltro ? (
-        <Link to="/notificacoes" search={{}} className="mb-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-grafite px-4 font-semibold text-areia">
+        <Link to="/notificacoes" search={{}} className="mb-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-noite px-4 font-semibold text-areia">
           <MapPin aria-hidden className="size-4" /> Só {nomeDoFiltro}
           <X aria-label="Ver todas" className="size-4" />
         </Link>

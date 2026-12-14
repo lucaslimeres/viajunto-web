@@ -10,7 +10,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primario: "bg-coral text-tinta-coral hover:bg-[#F2583A]",
-        grafite: "bg-grafite text-areia hover:bg-black",
+        // O escuro da marca é o noite (o nome ficou do tempo do grafite).
+        grafite: "bg-noite text-areia hover:bg-[#2C2547]",
+        noite: "bg-noite text-areia hover:bg-[#2C2547]",
+        contornoClaro: "border border-areia/70 bg-transparent text-areia hover:border-areia hover:bg-white/10",
         contorno: "border border-borda-forte bg-white text-grafite hover:border-grafite",
         piscina: "bg-piscina text-tinta-piscina hover:bg-[#19A29D]",
         perigo: "border border-link bg-white text-link hover:bg-coral-claro",

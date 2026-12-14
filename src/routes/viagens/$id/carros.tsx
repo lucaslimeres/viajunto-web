@@ -114,7 +114,7 @@ function ComoEuVou({ viagemId, logistica: l }: { viagemId: string; logistica: Lo
           ? "Você vai por conta."
           : "Escolha um carro com vaga ou diga como vai.";
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-grafite p-5 text-areia sm:flex-row sm:items-center">
+    <section className="flex flex-col gap-4 rounded-3xl bg-noite p-5 text-areia sm:flex-row sm:items-center">
       <div className="flex-1">
         <h2 className="font-bold">Como você vai</h2>
         <p className="text-sm">{texto}</p>

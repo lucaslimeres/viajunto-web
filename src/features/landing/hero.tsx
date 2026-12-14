@@ -1,58 +1,100 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { BedDouble, Bus, CalendarDays, ImagePlus, MapPin, Route, ShoppingCart, Sparkles, Trophy, Users, Wallet } from "lucide-react";
+import { Simbolo } from "@/components/logo";
+import { Rastro } from "@/components/rastro";
 import { Button } from "@/components/ui/button";
+import { BotoesLojas } from "./lojas";
 
+/** Primeira dobra: a galera viajando, a promessa direta, o app em uso e onde baixar. */
 export function Hero() {
   return (
-    <section id="topo" className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-8 pb-20 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pt-12">
-      <div className="flex min-w-0 flex-col items-start gap-6">
-        <span className="rounded-full bg-[#FFE9A8] px-4 py-2 text-sm font-bold text-[#6B4E00]">Feito para viagem de amigos</span>
-        <h1 className="font-display text-[44px] sm:text-6xl lg:text-[76px]">A viagem do grupo, num lugar só.</h1>
-        <p className="max-w-xl text-lg leading-relaxed text-texto-2 sm:text-xl">
-          Organize casa, carros e mercado, divida as contas sem briga, crie desafios e votações e transforme as fotos de todo
-          mundo num vídeo pronto para o Reels.
-        </p>
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          <Button asChild tamanho="grande">
-            <Link to="/entrar">
-              Criar minha viagem grátis <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-          <Button asChild variant="contorno" tamanho="grande">
-            <Link to="/" hash="como-funciona">
-              Ver como funciona
-            </Link>
-          </Button>
+    <section id="topo" className="mx-auto max-w-6xl px-4 pt-2 pb-10 sm:px-6">
+      <div className="relative overflow-hidden rounded-[36px] bg-noite text-areia">
+        <div className="relative z-10 grid items-center gap-10 px-6 pt-10 pb-0 sm:px-10 md:grid-cols-[1.15fr_1fr] md:gap-6 md:py-14 lg:px-14">
+          <div className="flex min-w-0 flex-col items-start gap-6">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-sol">
+              <Users className="size-4" strokeWidth={2.4} aria-hidden />
+              Viagem em grupo
+            </span>
+            <h1 className="font-display text-[42px] text-areia sm:text-6xl lg:text-[60px]">
+              A viagem da galera <span className="text-sol">num app só.</span>
+            </h1>
+            <p className="max-w-xl text-lg leading-relaxed text-lavanda">
+              Destino, casa, carros, roteiro, lista de compras, contas divididas e acerto no Pix. E ainda desafios, votações e as fotos do grupo.
+            </p>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+              <BotoesLojas />
+              <Button asChild variant="contornoClaro">
+                <Link to="/entrar">Usar no navegador</Link>
+              </Button>
+            </div>
+            <p className="text-sm text-lavanda">Grátis para até 8 pessoas.</p>
+          </div>
+          <div className="relative flex min-h-[440px] items-end justify-end md:min-h-[520px] md:items-center">
+            <Simbolo versao="negativo" className="absolute top-0 -left-6 h-auto w-[66%] max-w-[330px] md:top-[14%] md:-left-12 md:w-[58%]" />
+            <Rastro caminho="queda" className="absolute bottom-0 left-[4%] h-40 w-32 text-sol md:bottom-[6%] md:left-0 md:h-48 md:w-40" />
+            <CelularExemplo />
+          </div>
         </div>
-        <p className="text-sm text-texto-3">Seus amigos entram pelo link do WhatsApp, sem instalar nada.</p>
-      </div>
-      <div className="flex justify-center">
-        <CelularExemplo />
       </div>
     </section>
   );
 }
 
-/** Illustrative phone with the trip home screen (sample data from the prototype). */
+/** O celular com a tela da viagem do app (dados de exemplo do protótipo). */
 function CelularExemplo() {
   return (
-    <div className="w-[300px] max-w-full rounded-[44px] bg-noite p-3.5" role="img" aria-label="Exemplo do app: viagem Casa em Ilhabela, saldo de R$ 84,50 a pagar via Pix e uma votação aberta">
-      <div className="flex flex-col gap-3.5 rounded-[32px] bg-areia px-[18px] py-[22px]" aria-hidden>
-        <span className="text-xs font-bold text-texto-3">CARNAVAL 2027 · 6 A 10 FEV</span>
-        <span className="font-display text-[26px] leading-[1.05]">Casa em Ilhabela</span>
-        <div className="flex items-center justify-between rounded-[18px] bg-white p-3.5">
-          <span className="text-[13px] text-texto-3">Você deve</span>
-          <span className="text-xl font-extrabold text-link">R$ 84,50</span>
+    <div
+      className="relative z-10 w-[204px] translate-y-6 sm:w-[236px] rounded-[36px] border-[6px] border-[#2C2547] bg-areia shadow-[0_24px_60px_rgba(0,0,0,0.35)] md:translate-y-0"
+      role="img"
+      aria-label="Exemplo do app: a viagem Carnaval 2027 em Ilhabela, faltando 57 dias, com o Passe Galera e os atalhos de acomodação, locomoção, roteiro e compras"
+    >
+      <div className="flex flex-col gap-2.5 overflow-hidden rounded-[30px] px-3 pt-4 text-grafite" aria-hidden>
+        <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-coral p-3 text-tinta-coral">
+          <span className="w-fit rounded-full bg-areia px-2 py-0.5 text-[9px] font-bold">Faltam 57 dias</span>
+          <span className="font-display text-[19px]">Carnaval 2027</span>
+          <span className="flex items-center gap-1 text-[9px] font-semibold">
+            <MapPin className="size-2.5" strokeWidth={2.6} /> Ilhabela, SP
+          </span>
+          <span className="flex items-center gap-1 text-[9px] font-semibold">
+            <CalendarDays className="size-2.5" strokeWidth={2.6} /> 6 a 10 de fev
+          </span>
+          <Rastro className="absolute right-6 bottom-3 w-16 text-tinta-coral/70" />
+          <MapPin className="absolute top-3 right-3 size-4 fill-tinta-coral text-coral" strokeWidth={2} />
         </div>
-        <div className="rounded-[18px] bg-piscina p-3.5 text-sm font-bold text-tinta-piscina">Pagar via Pix para Ana</div>
-        <div className="flex flex-col gap-1.5 rounded-[18px] bg-sol p-3.5">
-          <span className="text-xs font-bold text-[#5C4400]">VOTAÇÃO ABERTA</span>
-          <span className="text-[15px] font-bold">Quem foi o mais proativo?</span>
+        <div className="flex items-center gap-2 rounded-xl border border-piscina bg-piscina-claro p-2 text-tinta-piscina">
+          <Sparkles className="size-3.5 shrink-0" strokeWidth={2.4} />
+          <div className="flex flex-col">
+            <span className="text-[9px] font-bold">Passe Galera</span>
+            <span className="text-[8px]">Sem limite de pessoas e o resto liberado.</span>
+          </div>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          <div className="h-[60px] rounded-xl bg-[#FFB8A6]" />
-          <div className="h-[60px] rounded-xl bg-[#9FE0DC]" />
-          <div className="h-[60px] rounded-xl bg-[#FFE29A]" />
+        <div className="grid grid-cols-2 gap-1.5">
+          {[
+            { t: "Acomodação", d: "Check-in, Wi-Fi e regras", i: BedDouble },
+            { t: "Locomoção", d: "Passagens e carros", i: Bus },
+            { t: "Roteiro", d: "O que rola em cada dia", i: Route },
+            { t: "Compras", d: "A lista do grupo", i: ShoppingCart },
+          ].map(({ t, d, i: Icone }) => (
+            <div key={t} className="flex flex-col gap-0.5 rounded-xl border border-borda bg-white p-2">
+              <Icone className="size-3 text-coral" strokeWidth={2.4} />
+              <span className="text-[9px] font-bold">{t}</span>
+              <span className="text-[8px] leading-tight text-texto-3">{d}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-1 grid grid-cols-4 border-t border-borda py-2 text-[8px] font-semibold text-texto-3">
+          {[
+            { t: "Viagem", i: MapPin, ativo: true },
+            { t: "Contas", i: Wallet },
+            { t: "Desafios", i: Trophy },
+            { t: "Galeria", i: ImagePlus },
+          ].map(({ t, i: Icone, ativo }) => (
+            <span key={t} className={`flex flex-col items-center gap-0.5 ${ativo ? "text-link" : ""}`}>
+              <Icone className="size-3" strokeWidth={2.4} />
+              {t}
+            </span>
+          ))}
         </div>
       </div>
     </div>

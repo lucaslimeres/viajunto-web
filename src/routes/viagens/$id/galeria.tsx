@@ -169,7 +169,7 @@ function Grade({
             className={cn(
               "min-h-11 shrink-0 rounded-full border-[1.5px] px-[18px] font-semibold",
               f.valor === atual
-                ? "border-grafite bg-grafite text-areia"
+                ? "border-grafite bg-noite text-areia"
                 : "border-borda-forte bg-white hover:border-grafite",
             )}
           >
