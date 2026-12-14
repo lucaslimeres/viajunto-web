@@ -212,6 +212,7 @@ export const esquemaDetalheTransporte = z.string().trim().max(80, { error: "O de
 export const esquemaItemCompra = z.object({
   nome: z.string().trim().min(1, { error: "Diga o que comprar, como Carvão." }).max(60, { error: "O item pode ter até 60 letras." }),
   quantidade: z.string().trim().max(30, { error: "A quantidade pode ter até 30 letras." }),
+  observacao: z.string().trim().max(200, { error: "A observação pode ter até 200 letras." }).default(""),
 });
 
 // --- 1.6: desafios e votações ---
