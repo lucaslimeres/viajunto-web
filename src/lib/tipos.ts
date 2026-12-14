@@ -641,7 +641,11 @@ export type Acomodacao = {
   reservas: ReservaPessoa[] | null;
   /** Casa alugada: o valor (nulo até quem organiza preencher), as parcelas e a parte de cada um. */
   aluguel: { valor: number | null; parcelas: number; pessoas: AluguelPessoa[] } | null;
+  /** As fotos do lugar, com título opcional (decisão 40). A API antiga não manda. */
+  fotos?: FotoAcomodacao[];
 } & InfoHospedagem;
+/** Uma foto da acomodação: a miniatura (`url`) e a grande, pelos links assinados. */
+export type FotoAcomodacao = { id: string; url: string; urlGrande: string; largura: number; altura: number; titulo: string | null; criadoEm: string };
 /** GET /viagens/:id/acomodacoes */
 export type Acomodacoes = { semAcomodacao: boolean; podeEditar: boolean; acomodacoes: Acomodacao[] };
 export type DadosAcomodacao = {
