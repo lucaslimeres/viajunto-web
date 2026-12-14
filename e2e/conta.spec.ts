@@ -598,7 +598,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
       ["entrar", {}],
       ["transporte", { modo: "passagem", comprada: true, detalhe: "Ônibus das 22h" }],
       ["carro", { nome: "Carro alugado", lugares: 6, alugado: true, reservado: true, saida: null, euDirijo: true }],
-      ["item", { nome: "Gelo", quantidade: null, responsavelId: "u-ana" }],
+      ["item", { nome: "Gelo", quantidade: null, responsavelId: "u-ana", observacao: null }],
       ["marcar", { comprado: true }],
     ]);
   });

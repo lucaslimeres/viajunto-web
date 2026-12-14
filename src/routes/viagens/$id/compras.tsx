@@ -97,6 +97,7 @@ function Lista({ viagemId, podeEditar, itens, aoMarcar }: { viagemId: string; po
               {i.nome}
               {i.quantidade ? <span className="font-normal text-texto-3"> · {i.quantidade}</span> : null}
             </span>
+            {i.observacao ? <span className="block text-sm break-words text-texto-2">{i.observacao}</span> : null}
             {quem ? <span className="block text-sm text-texto-3">{quem}</span> : null}
           </span>
         );

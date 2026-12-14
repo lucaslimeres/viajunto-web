@@ -288,3 +288,66 @@ test.describe("ajustes da 2.1: totais, botões das Contas e fotos da acomodaçã
     expect(pedidos.slice(2)).toEqual([["título", { titulo: "Vista da varanda" }], ["apagar", "p2"]]);
   });
 });
+
+test.describe("decisão 41: observações na lista e acertos feitos (API simulada)", () => {
+  test.skip(!API, "sem VITE_API_URL a área logada só avisa que abre em breve");
+
+  /** Por cima da API simulada acima: a lista com observação e as contas com os acertos. */
+  async function simular41(page: Page) {
+    const pedidos = await simularApi(page);
+    const itens: Record<string, unknown>[] = [];
+    const ana41 = { id: "u-ana", nome: "Ana", saiu: false };
+    const beto41 = { id: "u-beto", nome: "Beto", saiu: false };
+    let acertos = [
+      { id: "p1", de: beto41, para: ana41, valor: 5000, confirmadoEm: "2026-12-04T18:40:00Z", podeReverter: true },
+      { id: "p2", de: ana41, para: beto41, valor: 1200, confirmadoEm: "2026-12-03T18:40:00Z", podeReverter: false },
+    ];
+    const lista = () => ({ podeEditar: true, itens, faltam: itens.length, comprados: 0 });
+    await page.route(new RegExp(`${API.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/viagens/v1/(compras|contas|pagamentos/.*)$`), async (rota) => {
+      const req = rota.request();
+      const caminho = new URL(req.url()).pathname;
+      const json = (status: number, dados?: unknown) =>
+        rota.fulfill({ status, contentType: "application/json", body: dados === undefined ? "" : JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      if (req.method() === "GET" && caminho === "/viagens/v1/compras") return json(200, lista());
+      if (req.method() === "POST" && caminho === "/viagens/v1/compras") {
+        pedidos.push(["item", corpo]);
+        itens.push({ id: "i1", nome: corpo.nome, quantidade: corpo.quantidade, responsavel: null, comprado: false, compradoPor: null, criadoEm: "2026-12-14T10:00:00Z", observacao: corpo.observacao });
+        return json(201, lista());
+      }
+      if (req.method() === "GET" && caminho === "/viagens/v1/contas")
+        return json(200, { total: 10000, porPessoa: 5000, pessoas: 2, saldo: 0, devo: [], recebo: 0, paraConfirmar: 0, despesas: [], cofrinho: null, acertos });
+      if (req.method() === "POST" && caminho === "/viagens/v1/pagamentos/p1/reverter") {
+        pedidos.push(["reverter", "p1"]);
+        acertos = acertos.filter((a) => a.id !== "p1");
+        return json(204);
+      }
+      return json(404, { erro: "Não achei.", codigo: "nao_encontrado" });
+    });
+    return pedidos;
+  }
+
+  test("o item ganha observação e aparece na lista", async ({ page }) => {
+    const pedidos = await simular41(page);
+    await page.goto("/viagens/v1/item");
+    await page.getByLabel("O que comprar").fill("Gelo");
+    await page.getByLabel("Observações (opcional)").fill(" Do saco grande ");
+    await page.getByRole("button", { name: "Adicionar à lista" }).click();
+    await expect(page.getByText("Do saco grande")).toBeVisible();
+    expect(pedidos).toEqual([["item", { nome: "Gelo", quantidade: null, responsavelId: null, observacao: "Do saco grande" }]]);
+  });
+
+  test("mostra os acertos feitos e desfaz o que a API libera", async ({ page }) => {
+    const pedidos = await simular41(page);
+    await page.goto("/viagens/v1/contas");
+    await expect(page.getByRole("heading", { name: "Acertos feitos (2)" })).toBeVisible();
+    await expect(page.getByText("Beto pagou você")).toBeVisible();
+    await expect(page.getByText("Você pagou Beto")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Desfazer o acerto de R\$ 12,00/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Desfazer o acerto de R$ 50,00 de Beto para você" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Desfazer" }).click();
+    await expect(page.getByRole("heading", { name: "Acertos feitos (1)" })).toBeVisible();
+    expect(pedidos).toEqual([["reverter", "p1"]]);
+  });
+});

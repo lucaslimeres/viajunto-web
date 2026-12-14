@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRightLeft, ChevronRight, FileSpreadsheet, FileText, PiggyBank, Plus, ScanLine, Users } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, ChevronRight, FileSpreadsheet, FileText, PiggyBank, Plus, ScanLine, Users } from "lucide-react";
 import { Pagina } from "@/components/layout";
-import { Aviso, Carregando, Selo } from "@/components/ui/app";
+import { Aviso, Carregando, Confirmar, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { AbasViagem } from "@/features/viagens/abas";
@@ -10,9 +10,11 @@ import { IconeCategoria } from "@/features/viagens/contas";
 import { ErroOuPlano } from "@/features/viagens/planos";
 import { Voltar } from "@/features/viagens/voltar";
 import { baixarArquivo, mensagemErro } from "@/lib/api";
-import { useContas } from "@/lib/consultas";
+import { useContas, usePagamento } from "@/lib/consultas";
+import { quando } from "@/lib/datas";
 import { formaDivisao, reais, reaisCurto } from "@/lib/dinheiro";
-import type { Contas, ResumoDespesa } from "@/lib/tipos";
+import { useSessao } from "@/lib/sessao-contexto";
+import type { AcertoFeito, Contas, ResumoDespesa } from "@/lib/tipos";
 
 /** Contas da viagem: total, meu saldo e as despesas. Igual à aba Contas do app. */
 export const Route = createFileRoute("/viagens/$id/contas")({
@@ -88,6 +90,8 @@ function TelaContas() {
 
       <Relatorio viagemId={id} />
 
+      {c.acertos?.length ? <AcertosFeitos viagemId={id} lista={c.acertos} /> : null}
+
       <h2 className="mb-3 text-xl font-bold">Despesas ({c.despesas.length})</h2>
       {c.despesas.length ? (
         <ul className="flex flex-col gap-3">
@@ -126,6 +130,50 @@ function MeuSaldo({ viagemId, contas: c }: { viagemId: string; contas: Contas })
           </Link>
         </Button>
       ) : null}
+    </section>
+  );
+}
+
+/** Os Pix já confirmados (decisão 41). Desfazer devolve o valor para as contas. Igual ao app. */
+function AcertosFeitos({ viagemId, lista }: { viagemId: string; lista: AcertoFeito[] }) {
+  const { reverter } = usePagamento(viagemId);
+  const { usuario } = useSessao();
+  const nome = (p: AcertoFeito["de"]) => (p.id === usuario?.id ? "Você" : p.nome);
+  const para = (p: AcertoFeito["para"]) => (p.id === usuario?.id ? "você" : p.nome);
+  return (
+    <section aria-labelledby="acertos" className="mb-8">
+      <h2 id="acertos" className="mb-3 text-xl font-bold">
+        Acertos feitos ({lista.length})
+      </h2>
+      <ul className="flex flex-col gap-3">
+        {lista.map((a) => (
+          <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-borda bg-white px-4 py-3">
+            <CheckCircle2 aria-hidden className="size-6 shrink-0 text-tinta-piscina" />
+            <span className="min-w-0 flex-1">
+              <span className="block [overflow-wrap:anywhere] font-bold">
+                {nome(a.de)} pagou {para(a.para)}
+              </span>
+              <span className="block text-sm text-texto-3">
+                {reais(a.valor)} · {quando(a.confirmadoEm)}
+              </span>
+            </span>
+            {a.podeReverter ? (
+              <Confirmar
+                titulo="Desfazer esse acerto?"
+                texto={`${nome(a.de)} → ${para(a.para)}, ${reais(a.valor)}. O valor volta para as contas e a transferência aparece de novo no acerto.`}
+                confirmar="Desfazer"
+                aoConfirmar={() => reverter.mutate(a.id)}
+                gatilho={
+                  <Button variant="texto" disabled={reverter.isPending} aria-label={`Desfazer o acerto de ${reais(a.valor)} de ${nome(a.de)} para ${para(a.para)}`}>
+                    Desfazer
+                  </Button>
+                }
+              />
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <Aviso>{reverter.isError ? mensagemErro(reverter.error) : null}</Aviso>
     </section>
   );
 }
