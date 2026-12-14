@@ -242,3 +242,22 @@ export function errosDe(resultado: z.ZodSafeParseResult<unknown>): Record<string
   }
   return erros;
 }
+
+// --- 2.1: quem não tem conta (fantasma) e os parceiros de viagem ---
+
+const emailOpcional = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .refine((e) => e === "" || z.email().safeParse(e).success, { error: "Esse e-mail não parece certo. Confira ou deixe em branco." });
+
+/** Nome e, se souber, o e-mail de quem ainda não tem conta. */
+export const esquemaFantasma = z.object({
+  nome: z.string().trim().min(1, { error: "Diga o nome da pessoa." }).max(40, { error: "Use até 40 letras." }),
+  email: emailOpcional,
+});
+
+/** Parceiro novo: o e-mail de quem já tem conta, ou o nome (e o e-mail, se souber) de quem não tem. */
+export const esquemaParceiro = z
+  .object({ nome: z.string().trim().max(40, { error: "Use até 40 letras." }), email: emailOpcional })
+  .refine((d) => d.nome !== "" || d.email !== "", { path: ["nome"], error: "Diga o nome ou o e-mail da pessoa." });

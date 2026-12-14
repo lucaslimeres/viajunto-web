@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { BedDouble, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
+import { BedDouble, Bus, CalendarDays, ChevronRight, ClipboardList, MapPin, Pencil, Route as IconeRoteiro, ShoppingCart, Sparkles, UserPlus, UserRoundPlus } from "lucide-react";
 import { Pagina } from "@/components/layout";
 import { Rastro } from "@/components/rastro";
 import { Aviso, Avatar, Carregando, Confirmar, Selo } from "@/components/ui/app";
@@ -158,6 +158,7 @@ function TelaViagem() {
                 </p>
                 {m.papel === "organizador" ? <p className="text-sm text-texto-3">{m.principal ? "Criou e organiza a viagem" : "Organiza a viagem"}</p> : null}
               </div>
+              {m.fantasma ? <Selo tom="neutro">Sem conta</Selo> : null}
             </>
           );
           const caixa = "flex items-center gap-3 rounded-2xl border border-borda bg-white px-4 py-3";
@@ -182,6 +183,13 @@ function TelaViagem() {
         })}
       </ul>
       {sozinho ? <p className="mb-4 text-texto-3">Ainda é só você. Manda o convite no grupo do WhatsApp!</p> : null}
+      {organizo ? (
+        <Button asChild variant="contorno">
+          <Link to="/viagens/$id/fantasma" params={{ id }}>
+            <UserRoundPlus aria-hidden /> Pôr quem não tem conta
+          </Link>
+        </Button>
+      ) : null}
 
       {eu ? (
         <div className="mt-8 flex flex-wrap justify-center gap-x-4">

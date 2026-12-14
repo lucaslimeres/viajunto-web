@@ -9,7 +9,7 @@ import { AreaLogada } from "@/features/conta/area-logada";
 import { Marcar, Pilulas } from "@/features/viagens/contas";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { useCategorias, useDespesa, useExcluirDespesa, useGrupos, useSalvarDespesa, useSimulacao, useViagem } from "@/lib/consultas";
+import { useCategorias, useContas, useDespesa, useExcluirDespesa, useGrupos, useSalvarDespesa, useSimulacao, useViagem } from "@/lib/consultas";
 import { digitosParaValor, reais } from "@/lib/dinheiro";
 import { CATEGORIAS_DESPESA, DIVISOES, esquemaCategoriaNome, esquemaDescricaoDespesa, VALOR_MAXIMO } from "@/lib/esquemas";
 import { cn } from "@/lib/utils";
@@ -50,6 +50,13 @@ function TelaDespesa() {
 
 const soNumeros = (t: string) => t.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8);
 
+type UsoCofrinho = "nao" | "tudo" | "parte";
+const USOS_COFRINHO = [
+  { valor: "nao", titulo: "Não" },
+  { valor: "tudo", titulo: "Tudo" },
+  { valor: "parte", titulo: "Uma parte" },
+] as const;
+
 function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros: Membro[]; despesa?: DetalheDespesa }) {
   const navigate = useNavigate();
   const eu = membros.find((m) => m.voce)!;
@@ -71,23 +78,42 @@ function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros:
   const [valores, setValores] = useState<Record<string, string>>(() =>
     Object.fromEntries(despesa?.divisao === "valores" ? despesa.partes.map((p) => [p.pessoa.id, String(p.valor)]) : []),
   );
+  // O cofrinho (2.1): a despesa pode sair toda ou em parte do dinheiro que a galera juntou.
+  const cofrinho = useContas(viagemId).data?.cofrinho ?? null;
+  const jaUsado = despesa?.cofrinho ?? 0;
+  const [usoCofrinho, setUsoCofrinho] = useState<UsoCofrinho>(!jaUsado ? "nao" : despesa && jaUsado >= despesa.valor ? "tudo" : "parte");
+  const [digitosCofrinho, setDigitosCofrinho] = useState(jaUsado && !(despesa && jaUsado >= despesa.valor) ? String(jaUsado) : "");
+  const mostrarCofrinho = !!cofrinho || jaUsado > 0;
+  const noCofrinho = (cofrinho?.disponivel ?? 0) + jaUsado;
   const [enviou, setEnviou] = useState(false);
 
   const valor = Number(digitos || 0);
+  const doCofrinho = usoCofrinho === "tudo" ? valor : usoCofrinho === "parte" ? Number(digitosCofrinho || 0) : 0;
+  const erroCofrinho =
+    usoCofrinho === "parte" && !doCofrinho ? "Diga quanto saiu do cofrinho." : doCofrinho > valor ? "Do cofrinho só dá para tirar até o valor da despesa." : undefined;
   const descricaoOk = esquemaDescricaoDespesa.safeParse(descricao);
   const erroValor = !valor ? "Informe o valor da despesa." : valor > VALOR_MAXIMO ? `O máximo por despesa é ${reais(VALOR_MAXIMO)}.` : undefined;
 
   const dados = useMemo<DadosDespesa | null>(() => {
     if (!valor || valor > VALOR_MAXIMO || !descricaoOk.success) return null;
     if (!nomeOk.success) return null;
-    const base = { descricao: descricaoOk.data, valor, categoria, ...(categoria === "outro" && nomeOk.data ? { categoriaNome: nomeOk.data } : {}), pagoPor, divisao };
+    if (erroCofrinho) return null;
+    const base = {
+      descricao: descricaoOk.data,
+      valor,
+      categoria,
+      ...(categoria === "outro" && nomeOk.data ? { categoriaNome: nomeOk.data } : {}),
+      pagoPor,
+      divisao,
+      ...(doCofrinho ? { cofrinho: doCofrinho } : {}),
+    };
     if (divisao === "igual") return base;
     if (divisao === "participantes") return participantes.length ? { ...base, participantes, grupoId } : null;
     const lista = Object.entries(valores)
       .filter(([, v]) => Number(v) > 0)
       .map(([usuarioId, v]) => ({ usuarioId, valor: Number(v) }));
     return lista.length ? { ...base, valores: lista } : null;
-  }, [valor, descricaoOk.success, descricaoOk.data, nomeOk.success, nomeOk.data, categoria, pagoPor, divisao, participantes, grupoId, valores]);
+  }, [valor, descricaoOk.success, descricaoOk.data, nomeOk.success, nomeOk.data, categoria, pagoPor, divisao, participantes, grupoId, valores, doCofrinho, erroCofrinho]);
 
   // Espera a pessoa parar de digitar antes de perguntar a divisão para a API.
   const [dadosSimulados, setDadosSimulados] = useState(dados);
@@ -167,7 +193,31 @@ function Formulario({ viagemId, membros, despesa }: { viagemId: string; membros:
             <p className="text-sm text-texto-3">A categoria fica para a viagem toda: a galera pode usar nas próximas despesas.</p>
           </div>
         ) : null}
-        <Pilulas rotulo="Quem pagou" opcoes={membros.map((m) => ({ valor: m.id, titulo: m.voce ? "Você" : m.nome }))} valor={pagoPor} aoMudar={setPagoPor} />
+        {mostrarCofrinho ? (
+          <div className="flex flex-col gap-2.5">
+            <Pilulas rotulo="Saiu do cofrinho?" opcoes={USOS_COFRINHO} valor={usoCofrinho} aoMudar={setUsoCofrinho} />
+            {usoCofrinho === "parte" ? (
+              <Campo
+                rotulo="Quanto saiu do cofrinho (R$)"
+                placeholder="0,00"
+                inputMode="numeric"
+                value={digitosParaValor(digitosCofrinho)}
+                onChange={(e) => setDigitosCofrinho(soNumeros(e.target.value))}
+                erro={enviou || doCofrinho > valor ? erroCofrinho : undefined}
+              />
+            ) : null}
+            <p className="text-sm text-texto-3">
+              {`O cofrinho tem ${reais(Math.max(noCofrinho, 0))}.`}
+              {usoCofrinho === "parte" && doCofrinho && doCofrinho < valor ? ` O resto (${reais(valor - doCofrinho)}) fica com quem pagou.` : ""}
+            </p>
+          </div>
+        ) : null}
+        <Pilulas
+          rotulo={usoCofrinho === "tudo" ? "Quem pagou com o dinheiro do cofrinho" : "Quem pagou"}
+          opcoes={membros.map((m) => ({ valor: m.id, titulo: m.voce ? "Você" : m.nome }))}
+          valor={pagoPor}
+          aoMudar={setPagoPor}
+        />
         <Pilulas rotulo="Como dividir" opcoes={DIVISOES} valor={divisao} aoMudar={setDivisao} />
 
         {divisao === "participantes" ? (
