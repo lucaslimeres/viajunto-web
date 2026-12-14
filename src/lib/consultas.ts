@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { FiltroCancelamentos, Papel, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { Cofrinho, DadosFantasma, Viagem, FiltroCancelamentos, Papel, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -30,6 +30,9 @@ export const chaves = {
   lugares: (p: object) => ["lugares", p] as const,
   acomodacoes: (id: string) => ["viagens", id, "acomodacoes"] as const,
   locomocao: (id: string) => ["viagens", id, "locomocao"] as const,
+  cofrinho: (id: string) => ["viagens", id, "contas", "cofrinho"] as const,
+  planilha: (id: string) => ["viagens", id, "compras", "planilha"] as const,
+  parceiros: ["parceiros"] as const,
   notificacoes: (viagemId?: string) => (viagemId ? (["notificacoes", viagemId] as const) : (["notificacoes"] as const)),
 };
 
@@ -606,5 +609,68 @@ export function useMudarPreferencia() {
   return useMutation({
     mutationFn: (m: { viagemId: string; ligadas: boolean } | { celular: boolean }) => ("celular" in m ? api.notificacoesNoCelular(m.celular) : api.notificacoesDaViagem(m.viagemId, m.ligadas)),
     onSettled: () => qc.invalidateQueries({ queryKey: PREFERENCIAS }),
+  });
+}
+
+// --- 2.1: quem não tem conta (fantasma), o cofrinho, os parceiros de viagem e a lista por planilha ---
+
+/** Mexer em quem não tem conta devolve a viagem; as contas também mudam (juntar passa tudo para a conta). */
+function useMudarFantasma<V>(viagemId: string, fn: (v: V) => Promise<Viagem>) {
+  const qc = useQueryClient();
+  const invalidar = useInvalidarViagens();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (v) => {
+      qc.setQueryData(chaves.viagem(viagemId), v);
+      void qc.invalidateQueries({ predicate: (q) => q.queryKey[0] === "viagens" && q.queryKey[1] === viagemId && q.queryKey.length > 2 });
+      void qc.invalidateQueries({ queryKey: chaves.parceiros });
+      void invalidar();
+    },
+  });
+}
+
+export const useCriarFantasma = (viagemId: string) => useMudarFantasma(viagemId, (dados: DadosFantasma) => api.criarFantasma(viagemId, dados));
+export const useEditarFantasma = (viagemId: string, usuarioId: string) => useMudarFantasma(viagemId, (dados: DadosFantasma) => api.editarFantasma(viagemId, usuarioId, dados));
+export const useJuntarFantasma = (viagemId: string, fantasmaId: string) => useMudarFantasma(viagemId, (usuarioId: string) => api.juntarFantasma(viagemId, fantasmaId, usuarioId));
+
+/** O Pix de quem não tem conta: quem organiza (ou a outra ponta) registra, e já vale. */
+export function useRegistrarPix(viagemId: string) {
+  const invalidar = useInvalidarContas(viagemId);
+  return useMutation({ mutationFn: (dados: { de: string; para: string; valor: number }) => api.registrarPix(viagemId, dados), onSuccess: invalidar });
+}
+
+export const useCofrinho = (viagemId: string) => useQuery({ queryKey: chaves.cofrinho(viagemId), queryFn: () => api.cofrinho(viagemId) });
+
+function useMudarCofrinho<V>(viagemId: string, fn: (v: V) => Promise<Cofrinho>) {
+  const qc = useQueryClient();
+  const invalidar = useInvalidarContas(viagemId);
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (c) => {
+      qc.setQueryData(chaves.cofrinho(viagemId), c);
+      void invalidar();
+    },
+  });
+}
+
+export const useSalvarCofrinho = (viagemId: string) => useMudarCofrinho(viagemId, (aportes: { usuarioId: string; valor: number }[]) => api.salvarCofrinho(viagemId, aportes));
+export const useDevolverDoCofrinho = (viagemId: string) => useMudarCofrinho(viagemId, ({ para, valor }: { para: string; valor: number }) => api.devolverDoCofrinho(viagemId, para, valor));
+
+export const useParceiros = () => useQuery({ queryKey: chaves.parceiros, queryFn: api.parceiros });
+export function useAdicionarParceiro() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (dados: { nome?: string; email?: string }) => api.adicionarParceiro(dados), onSuccess: () => qc.invalidateQueries({ queryKey: chaves.parceiros }) });
+}
+export function useTirarParceiro() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (id: string) => api.tirarParceiro(id), onSuccess: () => qc.invalidateQueries({ queryKey: chaves.parceiros }) });
+}
+
+export const useFormatoPlanilha = (viagemId: string) => useQuery({ queryKey: chaves.planilha(viagemId), queryFn: () => api.formatoPlanilha(viagemId), staleTime: 60_000 });
+export function useImportarLista(viagemId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (arquivo: string) => api.importarLista(viagemId, arquivo),
+    onSuccess: ({ importados: _, ...lista }) => qc.setQueryData(chaves.compras(viagemId), lista),
   });
 }

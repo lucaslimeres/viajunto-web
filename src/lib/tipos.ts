@@ -41,12 +41,14 @@ export type ViagemResumo = DadosViagem & { id: string; papel: Papel; totalMembro
  * POST /viagens. `paraPasse`: no Gratuito, cria acima do limite esperando o Passe. Desde a 2.1 o
  * destino vem da lista (`destinos`) e pode ficar para depois; o texto `destino` é dos apps antigos.
  */
-export type NovaViagem = Omit<DadosViagem, "destino"> & { destino?: string; destinos?: EntradaDestino[]; paraPasse?: boolean };
+/** `parceiros` (2.1): os parceiros de viagem que já entram na viagem nova. */
+export type NovaViagem = Omit<DadosViagem, "destino"> & { destino?: string; destinos?: EntradaDestino[]; paraPasse?: boolean; parceiros?: string[] };
 export type EdicaoViagem = Partial<DadosViagem> & { destinos?: EntradaDestino[] };
 
 /** Quem você bloqueou vem com `bloqueado: true` e o nome "Pessoa bloqueada". */
 /** `principal`: quem criou a viagem (só ele faz ou desfaz outro organizador). Falta numa API antiga. */
-export type Membro = { id: string; nome: string; foto?: string | null; papel: Papel; principal?: boolean; entrouEm: string; voce: boolean; bloqueado: boolean };
+/** `fantasma` (2.1): quem ainda não tem conta, cadastrado por quem organiza. O `email` dele só vem para quem organiza. */
+export type Membro = { id: string; nome: string; foto?: string | null; papel: Papel; principal?: boolean; entrouEm: string; voce: boolean; bloqueado: boolean; fantasma?: boolean; email?: string | null };
 
 /** O envio da foto de perfil: o link para mandar o JPEG direto para o armazenamento. */
 export type EnvioFotoPerfil = { envio: { foto: string; tipo: string; tamanhoMaximo: number } };
@@ -157,6 +159,8 @@ export type DadosDespesa = {
   participantes?: string[];
   grupoId?: string | null;
   valores?: { usuarioId: string; valor: number }[];
+  /** Quanto saiu do cofrinho (2.1), em centavos. O resto foi quem pagou. */
+  cofrinho?: number;
 };
 
 export type ResumoDespesa = {
@@ -174,6 +178,8 @@ export type ResumoDespesa = {
   minhaParte: number;
   criadoEm: string;
   podeEditar: boolean;
+  /** Quanto saiu do cofrinho (2.1). Falta numa API antiga. */
+  cofrinho?: number;
 };
 
 export type DetalheDespesa = ResumoDespesa & { grupoId: string | null; criadoPor: PessoaContas | null; partes: { pessoa: PessoaContas; valor: number }[] };
@@ -195,6 +201,8 @@ export type Contas = {
   despesas: ResumoDespesa[];
   /** As categorias que a galera criou no "Outros" (ausente nas APIs antigas). */
   categorias?: string[];
+  /** O cofrinho (2.1). Nulo: ninguém deu nada ainda. Falta numa API antiga. */
+  cofrinho?: { disponivel: number; dado: number } | null;
 };
 
 export type Transferencia = { de: PessoaContas; para: PessoaContas; valor: number; situacao: SituacaoPix; pagamentoId: string | null };
@@ -665,3 +673,31 @@ export type DadosTrecho = {
 export type Trecho = DadosTrecho & { id: string };
 /** GET /viagens/:id/locomocao */
 export type Locomocao = ResumoLocomocao & { carros: boolean; podeEditar: boolean; trechos: Trecho[] };
+
+// --- 2.1: fantasma, cofrinho, parceiros de viagem e a lista por planilha ---
+
+export type DadosFantasma = { nome: string; email?: string | null };
+
+/** GET /viagens/:id/cofrinho. `liberado`: só nos planos pagos. */
+export type Cofrinho = {
+  liberado: boolean;
+  podeEditar: boolean;
+  dado: number;
+  usado: number;
+  devolvido: number;
+  disponivel: number;
+  aportes: { pessoa: PessoaContas; valor: number; saiu: boolean }[];
+  despesas: { id: string; descricao: string; valor: number; cofrinho: number; criadoEm: string }[];
+  devolucoes: { id: string; para: PessoaContas; valor: number; criadoEm: string }[];
+};
+
+/** GET /eu/parceiros. `email` só dos fantasmas que eu cadastrei. */
+export type Parceiro = { id: string; nome: string; foto: string | null; fantasma: boolean; email?: string | null; viagensJuntos: number };
+
+/** GET /viagens/:id/compras/planilha: o formato da planilha, as colunas na ordem. */
+export type FormatoPlanilha = {
+  liberado: boolean;
+  podeEnviar: boolean;
+  maximoItens: number;
+  colunas: { titulo: string; obrigatoria: boolean; maximo: number; exemplo: string; ajuda: string }[];
+};

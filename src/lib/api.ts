@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { Papel, PreferenciasNotificacoes, CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota, EnvioFotoPerfil } from "./tipos";
+import type { Cofrinho, DadosFantasma, FormatoPlanilha, Parceiro, Papel, PreferenciasNotificacoes, CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota, EnvioFotoPerfil } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -285,6 +285,23 @@ export const api = {
   salvarIntegracao: (servico: ServicoIntegracao, opcoes: { id: string; ativa: boolean }[]) =>
     request<Integracao>(`/admin/integracoes/${encodeURIComponent(servico)}`, { method: "PUT", body: { opcoes } }),
   tirarAdministrador: (usuarioId: string) => request<null>(`/admin/administradores/${encodeURIComponent(usuarioId)}`, { method: "DELETE" }),
+
+  // 2.1: quem não tem conta (fantasma), o cofrinho, os parceiros de viagem e a lista por planilha.
+  criarFantasma: (viagemId: string, dados: DadosFantasma) => request<Viagem>(`${v(viagemId)}/fantasmas`, { method: "POST", body: dados }),
+  editarFantasma: (viagemId: string, usuarioId: string, dados: DadosFantasma) =>
+    request<Viagem>(`${v(viagemId)}/fantasmas/${encodeURIComponent(usuarioId)}`, { method: "PATCH", body: dados }),
+  juntarFantasma: (viagemId: string, fantasmaId: string, usuarioId: string) =>
+    request<Viagem>(`${v(viagemId)}/fantasmas/${encodeURIComponent(fantasmaId)}/juntar`, { method: "POST", body: { usuarioId } }),
+  registrarPix: (viagemId: string, dados: { de: string; para: string; valor: number }) => request<unknown>(`${v(viagemId)}/pagamentos/registrar`, { method: "POST", body: dados }),
+  cofrinho: (viagemId: string) => request<Cofrinho>(`${v(viagemId)}/cofrinho`),
+  salvarCofrinho: (viagemId: string, aportes: { usuarioId: string; valor: number }[]) => request<Cofrinho>(`${v(viagemId)}/cofrinho`, { method: "PUT", body: { aportes } }),
+  devolverDoCofrinho: (viagemId: string, para: string, valor: number) => request<Cofrinho>(`${v(viagemId)}/cofrinho/devolucoes`, { method: "POST", body: { para, valor } }),
+  parceiros: () => request<Parceiro[]>("/eu/parceiros"),
+  adicionarParceiro: (dados: { nome?: string; email?: string }) => request<Parceiro>("/eu/parceiros", { method: "POST", body: dados }),
+  tirarParceiro: (id: string) => request<null>(`/eu/parceiros/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  formatoPlanilha: (viagemId: string) => request<FormatoPlanilha>(`${v(viagemId)}/compras/planilha`),
+  /** `arquivo`: o .xlsx em base64. Se uma linha estiver errada, nada entra. */
+  importarLista: (viagemId: string, arquivo: string) => request<ListaCompras & { importados: number }>(`${v(viagemId)}/compras/importar`, { method: "POST", body: { arquivo } }),
 };
 
 /**
