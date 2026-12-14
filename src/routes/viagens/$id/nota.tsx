@@ -136,7 +136,7 @@ function Itens({ viagemId, nota, membros, grupos }: { viagemId: string; nota: No
                   <label
                     key={o.valor}
                     className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border border-borda-forte bg-areia px-4 text-[15px] font-semibold has-focus-visible:outline-3 has-focus-visible:outline-link ${
-                      o.valor === "eu" ? "has-checked:border-piscina has-checked:bg-piscina-claro has-checked:text-tinta-piscina" : "has-checked:border-grafite has-checked:bg-grafite has-checked:text-areia"
+                      o.valor === "eu" ? "has-checked:border-piscina has-checked:bg-piscina-claro has-checked:text-tinta-piscina" : "has-checked:border-grafite has-checked:bg-noite has-checked:text-areia"
                     }`}
                   >
                     <input

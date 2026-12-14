@@ -177,14 +177,14 @@ function Aluguel({ viagemId, a, podeEditar }: { viagemId: string; a: Acomodacao;
                       onClick={() => marcar.mutate({ acomodacaoId: a.id, usuarioId: p.usuarioId, parcela: parc.numero, paga: !parc.paga })}
                       className={cn(
                         "inline-flex min-h-11 items-center gap-1 rounded-full border px-4 text-sm font-semibold",
-                        parc.paga ? "border-grafite bg-grafite text-areia" : "border-borda-forte bg-white text-grafite hover:border-grafite",
+                        parc.paga ? "border-grafite bg-noite text-areia" : "border-borda-forte bg-white text-grafite hover:border-grafite",
                       )}
                     >
                       {parc.paga ? <Check aria-hidden className="size-4" /> : null}
                       {texto}
                     </button>
                   ) : (
-                    <span key={parc.numero} className={cn("inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold", parc.paga ? "bg-grafite text-areia" : "bg-white text-texto-3")}>
+                    <span key={parc.numero} className={cn("inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold", parc.paga ? "bg-noite text-areia" : "bg-white text-texto-3")}>
                       {parc.paga ? <Check aria-hidden className="size-4" /> : null}
                       {al.parcelas > 1 ? `${parc.numero}ª` : parc.paga ? "Pagou" : "Falta pagar"}
                     </span>

@@ -22,7 +22,10 @@
   - A área logada, igual ao app: `entrar`, `nome`, `viagens/` (com `viagens/$id/pessoa/$usuarioId`:
     denunciar, bloquear e tirar; da 1.1, `roteiro`, `programa` e `dia`; da 1.3, `contas`, `despesa`, `acerto`, `grupos` e `grupo`; da 1.4, `carros`, `carro`, `transporte`, `compras` e `item`; da 1.5, `ler-nota` e `nota`; da 1.6, `desafios`, `desafios/$desafioId` e `criar-desafio`; da 1.7, `galeria` e `foto`; e, da 1.9, `premiacao` (o álbum da galera) e `figurinha` (o card dos stories: compartilhar pelo navegador ou baixar o PNG); e, da 2.0, `plano` (o plano da viagem e a compra do Passe no Pix ou no cartão); e, da 2.1, `acomodacao` (com as informações de cada uma: check-in, check-out, Wi-Fi, regras, outros cartões e contatos, decisão 29), `acomodacao-editar`, `locomocao` (com o atalho dos Carros) e `trecho`), `notificacoes/` (decisão 33: a lista geral, com a viagem de cada aviso e os avisos da conta, e `preferencias`, o que chega no celular na conta e por viagem; o sino fica no cabeçalho, `features/notificacoes/`, e o antigo `viagens/$id/notificacoes` redireciona para a lista filtrada), `convite`, `c/$codigo`, `perfil`, `pix` (1.3), da 2.0 `pagamento`, `compras` (Minhas compras e o pedido de cancelamento com reembolso em até 7 dias, decisão 32), `assinatura`, `cartao` e `cobranca`, `denunciar` e `bloqueados`, e o painel administrativo `admin/` (`index` dashboard, `financeiro`, `viagens/` com o detalhe e o Passe de cortesia, `cancelamentos` (decisão 32: aprova o reembolso, que estorna na Pagar.me, ou recusa com resposta), `integracoes` (decisão 28: liga, desliga e ordena as opções gratuita e paga da busca de lugares e da leitura da nota) e `administradores`), só para quem tem `admin` em `GET /eu` e só no site (o app não tem).
   - `routeTree.gen.ts` é gerado pelo plugin do router. Não editar.
-- `src/features/landing/`: seções da landing (hero, seções, planos e contato).
+- `src/features/landing/`: seções da landing na identidade 2.2 (topo noite com a andorinha, o rastro e o
+  celular, a fileira de recursos, como funciona, funções e planos lado a lado com a chamada coral,
+  dúvidas e contato). Os botões das lojas ficam em `lojas.tsx`, com os links de `LOJAS` (`lib/conteudo.ts`).
+- `src/components/rastro.tsx`: o rastro pontilhado da identidade 2.2 (topo da landing e cartão da viagem).
 - `src/features/admin/`: as peças do painel administrativo (números, barras por dia e a tabela de compras).
 - `src/features/contato.tsx`: formulário "Fale com a gente" (`POST /contato` da API, que manda o e-mail).
 - `src/features/conta/area-logada.tsx`: guarda das telas que precisam de conta (sem sessão →
@@ -75,7 +78,7 @@
 - **A API é a fonte da verdade**: o web não calcula saldo, divisão nem
   resultado de votação, só mostra o que a API devolve.
 - **"Em breve" na landing:** recurso que ainda não está no app leva `emBreve` em
-  `lib/conteudo.ts` (`RECURSOS` e `DESTAQUES_EM_BREVE`), com a versão do
+  `lib/conteudo.ts` (`RECURSOS` e `FUNCOES`), com a versão do
   `docs/planejamento.md` que o traz. **Ao terminar uma versão, tire o selo** do que ela entregou
   (ou troque o texto, se faltar só uma parte) e ajuste o e2e de `landing.spec.ts`.
 - **Planos e preços** ficam em `lib/planos.ts`, iguais à discovery. Se mudarem, atualize
@@ -83,6 +86,9 @@
 - **Marca:**
   - Use só as cores e fontes dos tokens (`styles.css`).
   - Coral na ação principal, azul piscina no dinheiro, amarelo em desafios e votações.
+  - Identidade 2.2 (manual em `marketing/identidade-nova/` do contexto): areia e noite na base, o escuro
+    é o noite (`bg-noite`; o `variant="grafite"` do botão já pinta de noite), cartões grandes e
+    arredondados, quem levou a votação em amarelo e só funções que o app já tem na landing.
   - Sobre o coral e o amarelo, o texto é sempre escuro, nunca branco.
   - Botões são pílulas, com alvo de toque mínimo de 44 px.
   - Ícones do `lucide-react`, nunca emoji.

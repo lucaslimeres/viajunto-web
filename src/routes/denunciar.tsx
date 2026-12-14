@@ -114,7 +114,7 @@ function Denunciar() {
                     <span className="flex-1">{m.titulo}</span>
                     <span
                       aria-hidden
-                      className={cn("flex size-6 items-center justify-center rounded-full border-2", marcado ? "border-grafite bg-grafite text-areia" : "border-borda-forte")}
+                      className={cn("flex size-6 items-center justify-center rounded-full border-2", marcado ? "border-grafite bg-noite text-areia" : "border-borda-forte")}
                     >
                       {marcado ? <Check className="size-4" strokeWidth={3} /> : null}
                     </span>

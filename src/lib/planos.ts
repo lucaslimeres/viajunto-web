@@ -12,7 +12,8 @@ export interface Plano {
   periodo: string | null;
   nota: string;
   itens: string[];
-  destaque?: "coral" | "noite";
+  /** O mais escolhido aparece em azul piscina (dinheiro), com o selo noite. */
+  destaque?: boolean;
 }
 
 export const PLANOS: Plano[] = [
@@ -42,7 +43,7 @@ export const PLANOS: Plano[] = [
     periodo: "por viagem",
     nota: "Sem limite de pessoas. Cerca de R$ 2,50 para cada um com 20.",
     itens: ["Tudo do Passe Viagem", "3.000 fotos em alta qualidade", "Fotos guardadas por 2 anos", "Relatório em PDF e Excel"],
-    destaque: "coral",
+    destaque: true,
   },
   {
     id: "assinatura",
@@ -52,7 +53,6 @@ export const PLANOS: Plano[] = [
     periodo: "por ano",
     nota: "Ou R$ 24,90 por mês. Compensa a partir de 3 viagens no ano.",
     itens: ["Todas as suas viagens premium", "Sem limite de pessoas por viagem", "Fotos guardadas enquanto durar", "Temas exclusivos de premiação"],
-    destaque: "noite",
   },
 ];
 

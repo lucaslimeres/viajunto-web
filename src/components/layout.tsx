@@ -8,9 +8,10 @@ import { Avatar } from "./ui/app";
 import { Button } from "./ui/button";
 
 const LINKS = [
-  { hash: "recursos", rotulo: "Recursos" },
   { hash: "como-funciona", rotulo: "Como funciona" },
+  { hash: "funcoes", rotulo: "Funções" },
   { hash: "planos", rotulo: "Planos" },
+  { hash: "duvidas", rotulo: "Dúvidas" },
 ];
 
 export function Cabecalho() {
@@ -18,7 +19,7 @@ export function Cabecalho() {
   const fechar = () => setAberto(false);
 
   const links = LINKS.map((l) => (
-    <Link key={l.hash} to="/" hash={l.hash} className="font-semibold text-grafite hover:text-link" onClick={fechar}>
+    <Link key={l.hash} to="/" hash={l.hash} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-grafite hover:text-link" onClick={fechar}>
       {l.rotulo}
     </Link>
   ));
@@ -29,7 +30,7 @@ export function Cabecalho() {
         <Link to="/" aria-label="Viajunto — início" onClick={fechar}>
           <Logo className="h-10" />
         </Link>
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-6 lg:gap-8 md:flex" aria-label="Principal">
           {links}
           <AcaoConta />
         </nav>
@@ -75,11 +76,18 @@ function AcaoConta({ aoClicar }: { aoClicar?: () => void }) {
   if (estado === "carregando") return <span className="h-11 w-28" aria-hidden />;
   if (!usuario?.nome)
     return (
-      <Button asChild variant="grafite" tamanho="pequeno">
-        <Link to={usuario ? "/nome" : "/entrar"} onClick={aoClicar}>
-          Entrar
-        </Link>
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button asChild variant="contorno" tamanho="pequeno">
+          <Link to={usuario ? "/nome" : "/entrar"} onClick={aoClicar}>
+            Entrar
+          </Link>
+        </Button>
+        <Button asChild tamanho="pequeno">
+          <Link to="/" hash="baixar" onClick={aoClicar}>
+            Baixar o app
+          </Link>
+        </Button>
+      </div>
     );
   return (
     <div className="flex items-center gap-3">
@@ -98,12 +106,12 @@ function AcaoConta({ aoClicar }: { aoClicar?: () => void }) {
 
 export function Rodape() {
   return (
-    <footer className="border-t border-borda">
-      <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-8 text-sm text-texto-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Logo className="h-7" />
+    <footer className="mt-10 bg-noite text-lavanda">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <Logo versao="negativo" className="h-7" />
         <nav aria-label="Institucional" className="flex flex-wrap gap-x-5">
           {RODAPE.map((l) => (
-            <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center font-semibold text-texto-2 hover:text-link">
+            <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center font-semibold text-areia hover:text-sol">
               {l.rotulo}
             </Link>
           ))}

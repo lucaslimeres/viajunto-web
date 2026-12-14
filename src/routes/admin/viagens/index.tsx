@@ -67,7 +67,7 @@ function Viagens() {
               type="button"
               aria-pressed={filtro === f.valor}
               onClick={() => void navigate({ search: (s) => ({ ...s, filtro: f.valor === "todas" ? undefined : f.valor, pagina: undefined }) })}
-              className={cn("min-h-11 rounded-full border px-4 text-[15px] font-semibold", filtro === f.valor ? "border-grafite bg-grafite text-areia" : "border-borda bg-white hover:border-borda-forte")}
+              className={cn("min-h-11 rounded-full border px-4 text-[15px] font-semibold", filtro === f.valor ? "border-grafite bg-noite text-areia" : "border-borda bg-white hover:border-borda-forte")}
             >
               {f.rotulo}
             </button>

@@ -1,40 +1,84 @@
-import { ClipboardList, Clapperboard, HandCoins, QrCode, Trophy, Wallet, type LucideIcon } from "lucide-react";
+import { Car, ClipboardList, HandCoins, ImagePlus, ListChecks, QrCode, ShoppingCart, Split, Sticker, Trophy, Vote, Wallet, WifiOff, type LucideIcon } from "lucide-react";
+
+/** Cor do módulo: dinheiro no azul piscina, desafios no amarelo, o resto no coral. */
+export type CorModulo = "coral" | "piscina" | "sol";
 
 export interface Recurso {
   titulo: string;
   texto: string;
   icone: LucideIcon;
-  /** Module color: money in pool blue, challenges in sun yellow, the rest in coral. */
-  cor: "coral" | "piscina" | "sol";
+  cor: CorModulo;
   /**
    * Selo para o que ainda não está no app, com a versão do docs/planejamento.md que traz o
    * recurso. Quando a versão sair, tire o campo (ou troque o texto, se faltar só uma parte).
+   * A identidade 2.2 pede só funções que o app já tem na landing: use o selo com parcimônia.
    */
   emBreve?: { texto: string; versao: string };
 }
 
-const EM_BREVE = "Em breve";
-
+/** A fileira logo abaixo do topo: o que a galera tem no app, num relance. */
 export const RECURSOS: Recurso[] = [
-  // Datas, hospedagem e roteiro já existem (1.0 e 1.1); carros, passagens e compras são da 1.4.
-  { titulo: "Organização da viagem", texto: "Datas, hospedagem, roteiro, quem vai em qual carro, passagens compradas e lista de compras.", icone: ClipboardList, cor: "coral" },
-  { titulo: "Contas sem briga", texto: "Divida igual, por pessoa, por item ou por consumo. Quem bebe paga a cerveja.", icone: Wallet, cor: "piscina" },
-  // A nota fiscal chegou na 1.5, por enquanto só para notas de SP.
-  { titulo: "Lê a nota fiscal", texto: "Aponte a câmera para o QR Code do cupom e os itens entram sozinhos. Por enquanto, notas de SP.", icone: QrCode, cor: "sol" },
-  { titulo: "Acerto via Pix", texto: "Cada pessoa vê quanto deve e para quem, com a chave Pix pronta para copiar.", icone: HandCoins, cor: "piscina" },
-  // Desafios e votações chegaram na 1.6; falta a premiação (1.9).
-  { titulo: "Desafios e votações", texto: "Crie o que quiser antes, durante e depois da viagem, e feche com uma premiação.", icone: Trophy, cor: "sol" },
-  { titulo: "Galeria e vídeo com IA", texto: "Um álbum só do grupo e um vídeo vertical feito com as fotos de todo mundo.", icone: Clapperboard, cor: "coral", emBreve: { texto: "Vídeo em breve", versao: "2.1" } },
+  { titulo: "Roteiro e casa", texto: "O que rola em cada dia, onde a galera fica, check-in, Wi-Fi e regras.", icone: ListChecks, cor: "coral" },
+  { titulo: "Contas divididas", texto: "Igual, por pessoa, por item ou por consumo. Quem bebe paga a cerveja.", icone: Wallet, cor: "piscina" },
+  { titulo: "Acerto no Pix", texto: "Cada um vê quanto deve e para quem, com a chave Pix pronta para copiar.", icone: HandCoins, cor: "piscina" },
+  { titulo: "Desafios e votações", texto: "A galera cria, vota e o resultado é revelado junto.", icone: Trophy, cor: "sol" },
+  { titulo: "Fotos do grupo", texto: "Um álbum só da viagem, com as fotos de todo mundo.", icone: ImagePlus, cor: "coral" },
+  { titulo: "Lista de compras", texto: "O mercado do grupo e quem compra o quê.", icone: ShoppingCart, cor: "coral" },
 ];
 
-/** Os dois destaques grandes da landing. Mesma regra do `emBreve` dos recursos. */
-export const DESTAQUES_EM_BREVE = { video: { texto: EM_BREVE, versao: "2.1" } } as const;
+/** Os cartões grandes de "Funções", com o detalhe de cada uma. */
+export const FUNCOES: Recurso[] = [
+  // A nota fiscal chegou na 1.5, por enquanto só para notas de SP.
+  { titulo: "Lê a nota fiscal pelo QR Code", texto: "A despesa entra item por item. Por enquanto, notas de SP.", icone: QrCode, cor: "piscina" },
+  { titulo: "Divide do jeito da galera", texto: "Igual, por grupo de consumo ou por item da nota.", icone: Split, cor: "piscina" },
+  { titulo: "Desafios e votações", texto: "A galera cria, vota e o resultado é revelado junto.", icone: Vote, cor: "sol" },
+  { titulo: "Álbum de figurinhas", texto: "Quem vence vira figurinha, pronta para os stories.", icone: Sticker, cor: "sol" },
+  { titulo: "Locomoção sem confusão", texto: "Ônibus, avião, carros e quem vai em qual carro.", icone: Car, cor: "coral" },
+  { titulo: "Casa organizada", texto: "Acomodação, roteiro e a lista do mercado num lugar só.", icone: ClipboardList, cor: "coral" },
+  // A 1.8 trouxe as despesas sem internet, só no app.
+  { titulo: "Funciona sem internet", texto: "No app, a despesa fica guardada e sobe quando o sinal voltar.", icone: WifiOff, cor: "piscina" },
+];
 
 export const PASSOS = [
-  { numero: "1", titulo: "Crie a viagem", texto: "Destino, datas e hospedagem em menos de um minuto.", cor: "text-coral" },
-  { numero: "2", titulo: "Mande o link no grupo", texto: "Cada amigo entra pelo navegador, sem instalar e sem cadastro longo.", cor: "text-piscina" },
-  { numero: "3", titulo: "Viajem e lembrem juntos", texto: "Contas, votações e fotos durante a viagem. No fim, premiação e vídeo.", cor: "text-[#B88400]" },
+  { numero: "1", titulo: "Crie a viagem", texto: "Destino, datas e hospedagem em menos de um minuto.", cor: "coral" },
+  { numero: "2", titulo: "Mande o link no grupo", texto: "A galera entra pelo app ou pelo navegador, sem cadastro longo.", cor: "piscina" },
+  { numero: "3", titulo: "Viaje junto", texto: "Contas, votações e fotos durante a viagem. No fim, o álbum de figurinhas.", cor: "sol" },
+] as const;
+
+/** Perguntas da seção "Dúvidas". Só o que o app já faz. */
+export const DUVIDAS = [
+  {
+    pergunta: "Todo mundo precisa instalar o app?",
+    resposta: "Não. Quem organiza manda o link no grupo e cada um escolhe: entra pelo app (iPhone ou Android) ou pelo navegador, com o e-mail.",
+  },
+  {
+    pergunta: "Quanto custa?",
+    resposta:
+      "É grátis para grupos de até 8 pessoas. Para grupos maiores ou para liberar tudo, tem o Passe, pago uma vez por viagem, que dá para lançar como despesa e dividir com a galera. Quem viaja muito pode assinar.",
+  },
+  {
+    pergunta: "Como eu pago o Passe ou a Assinatura?",
+    resposta: "No app, pela App Store ou pelo Google Play. No site, no Pix ou no cartão.",
+  },
+  {
+    pergunta: "O Viajunto mexe no meu dinheiro?",
+    resposta: "Não. Ele mostra quem deve quanto para quem e deixa a chave Pix pronta para copiar. O pagamento é feito no app do seu banco.",
+  },
+  {
+    pergunta: "Funciona sem internet?",
+    resposta: "No app, dá para lançar despesas sem sinal: elas ficam guardadas no celular e sobem sozinhas quando a conexão voltar.",
+  },
+  {
+    pergunta: "Lê nota fiscal de qualquer estado?",
+    resposta: "Por enquanto, só as notas fiscais de consumidor (NFC-e) de São Paulo. Nos outros estados, a despesa se lança à mão.",
+  },
 ];
+
+/** Links das lojas (iguais ao `.env.production` do viajunto-mobile). */
+export const LOJAS = {
+  apple: "https://apps.apple.com/app/id6842515503",
+  google: "https://play.google.com/store/apps/details?id=br.com.uben.viajunto",
+};
 
 /** Contato público (suporte, privacidade e pedidos de exclusão). Também vai nas fichas das lojas. */
 export const EMAIL_CONTATO = "contato@viajuntoapp.com.br";
