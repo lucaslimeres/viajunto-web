@@ -26,13 +26,13 @@ function MinhasViagens() {
   const vazio = viagens.isSuccess && lista.length === 0;
 
   const acoes = (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <Button asChild tamanho="grande">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <Button asChild tamanho="grande" className="whitespace-nowrap">
         <Link to="/viagens/nova">
           <Plus aria-hidden /> Criar viagem
         </Link>
       </Button>
-      <Button asChild variant="contorno" tamanho="grande">
+      <Button asChild variant="contorno" tamanho="grande" className="whitespace-nowrap">
         <Link to="/convite">
           <Ticket aria-hidden /> Tenho um convite
         </Link>
@@ -56,7 +56,8 @@ function MinhasViagens() {
 
   return (
     <Pagina>
-      <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      {/* Título em cima e os botões embaixo: lado a lado, os dois apertavam e quebravam a linha. */}
+      <div className="mb-8 flex flex-col gap-5">
         <h1 className="font-display text-4xl leading-tight sm:text-5xl">Suas viagens</h1>
         {acoes}
       </div>

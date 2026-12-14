@@ -75,35 +75,35 @@ export function ComoFunciona() {
   );
 }
 
-/** Cartões grandes de cada função, com o fechamento "Porque viajar junto é sempre melhor". */
+/** Funções: cartões grandes, cada um com o ícone na cor do módulo, e o fechamento noite. */
 export function Funcoes() {
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-3">
+    <Secao id="funcoes" titulo="Funções" subtitulo="Tudo que a viagem do grupo precisa, do primeiro combinado à última foto.">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {FUNCOES.map((f) => (
-          <ItemFuncao key={f.titulo} recurso={f} />
+          <CartaoFuncao key={f.titulo} recurso={f} />
         ))}
+        <li className="relative flex min-h-48 flex-col justify-start gap-2 overflow-hidden rounded-[28px] bg-noite p-7 text-areia">
+          <p className="font-titulo text-2xl leading-tight font-bold tracking-[-0.02em]">Porque viajar junto é sempre melhor.</p>
+          <p className="text-sm text-lavanda">Menos planilha. Mais história.</p>
+          <Simbolo versao="negativo" className="absolute -right-8 -bottom-8 h-auto w-48" />
+        </li>
       </ul>
-      <div className="relative flex min-h-40 flex-col justify-center gap-2 overflow-hidden rounded-[28px] bg-noite p-7 pr-36 text-areia sm:pr-48">
-        <p className="font-titulo text-2xl leading-tight font-bold tracking-[-0.02em]">Porque viajar junto é sempre melhor.</p>
-        <p className="text-sm text-lavanda">Menos planilha. Mais história.</p>
-        <Simbolo versao="negativo" className="absolute -right-6 -bottom-6 h-auto w-44 sm:w-56" />
-      </div>
-    </div>
+    </Secao>
   );
 }
 
-function ItemFuncao({ recurso: { titulo, texto, icone: Icone, cor, emBreve } }: { recurso: Recurso }) {
+function CartaoFuncao({ recurso: { titulo, texto, icone: Icone, cor, emBreve } }: { recurso: Recurso }) {
   return (
-    <li className="flex items-center gap-4 rounded-3xl border border-borda bg-white p-4">
-      <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[14px]", ICONE_MODULO[cor])}>
-        <Icone className="size-5" strokeWidth={2.2} aria-hidden />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h3 className="font-bold">{titulo}</h3>
-        <p className="text-sm leading-snug text-texto-2">{texto}</p>
+    <li className="flex flex-col gap-3 rounded-[28px] border border-borda bg-white p-6 sm:min-h-56 sm:gap-4 sm:p-7">
+      <div className="flex items-start justify-between gap-3">
+        <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-2xl", ICONE_MODULO[cor])}>
+          <Icone className="size-7" strokeWidth={2.2} aria-hidden />
+        </span>
+        {emBreve ? <SeloEmBreve>{emBreve.texto}</SeloEmBreve> : null}
       </div>
-      {emBreve ? <SeloEmBreve>{emBreve.texto}</SeloEmBreve> : null}
+      <h3 className="font-titulo text-xl leading-tight font-bold tracking-[-0.02em]">{titulo}</h3>
+      <p className="leading-relaxed text-texto-2">{texto}</p>
     </li>
   );
 }
