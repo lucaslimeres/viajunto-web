@@ -38,7 +38,7 @@
   - `sessao.tsx` + `sessao-contexto.ts`: token no `localStorage`, usuário logado e para onde
     ir depois do login;
   - `consultas.ts`, `convite.ts`, `datas.ts`, `desafios.ts`, `dinheiro.ts`, `esquemas.ts`, `figurinhas.ts`, `fotos.ts`, `links.ts`, `nota.ts`, `compras.ts` (Minhas compras: data e cor do selo), `configuracao.ts` (2.1: tipos de acomodação, meios de locomoção, pendências e validações), e da 2.0 `cartao.ts` e `pagarme.ts` (a tokenização do cartão direto na Pagar.me): iguais aos do `viajunto-mobile`.
-- `public/`: arquivos da marca copiados do repo de contexto (logo do Canva):
+- `public/`: arquivos da marca copiados do repo de contexto (identidade 2.2, a andorinha):
   - `marca/*.svg` de `marca/logo/svg/`;
   - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` e `icon-*.png` de `marca/icones/`;
   - `og-image-1200x630.png` de `marca/social/`;
