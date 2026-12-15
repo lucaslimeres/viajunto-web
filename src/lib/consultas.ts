@@ -620,6 +620,14 @@ export function useCancelarCompraAdmin() {
   });
 }
 
+export function useCancelarAssinaturaAdmin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (d: { id: string; motivo: string; quando: "renovacao" | "agora" }) => api.cancelarAssinaturaAdmin(d.id, d.motivo, d.quando),
+    onSettled: () => qc.invalidateQueries({ queryKey: ADMIN }),
+  });
+}
+
 // Notificações gerais (decisão 33): o que chega no celular, na conta e por viagem.
 const PREFERENCIAS = ["notificacoes-preferencias"] as const;
 export const usePreferenciasNotificacoes = () => useQuery({ queryKey: PREFERENCIAS, queryFn: api.preferenciasNotificacoes });

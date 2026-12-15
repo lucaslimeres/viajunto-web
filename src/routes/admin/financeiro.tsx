@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { z } from "zod";
 import { Aviso, Carregando } from "@/components/ui/app";
-import { Numero, Secao, TabelaCompras } from "@/features/admin/pecas";
+import { Numero, Secao, TabelaAssinaturas, TabelaCompras } from "@/features/admin/pecas";
 import { mensagemErro } from "@/lib/api";
 import { useFinanceiroAdmin } from "@/lib/consultas";
 import { reais } from "@/lib/dinheiro";
@@ -74,6 +74,7 @@ function Financeiro() {
               <Numero rotulo="Novas no mês" valor={financeiro.data.assinaturas.novas} />
               <Numero rotulo="Canceladas no mês" valor={financeiro.data.assinaturas.canceladas} />
             </div>
+            {financeiro.data.listaDeAssinaturas ? <TabelaAssinaturas assinaturas={financeiro.data.listaDeAssinaturas} /> : null}
           </Secao>
 
           <Secao titulo="Compras do mês">
