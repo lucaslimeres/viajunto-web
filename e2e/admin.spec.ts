@@ -42,6 +42,11 @@ async function simular(page: Page, admin: boolean) {
     { ...compraBase, id: "c3", passe: "viagem", nome: "Passe Viagem", valor: 2990, metodo: "loja", loja: "apple", viagem: { id: "v2", nome: "Réveillon" }, criadoEm: `${mes}-04T12:00:00Z`, pagaEm: `${mes}-04T12:00:00Z`, comprador: { nome: "Caio", email: "caio@exemplo.com" } },
   ];
   const compras = comprasDoMes("2026-12");
+  const assinaturaBase = { valor: 2490, plano: "mensal", nome: "Assinatura mensal", situacao: "ativa", vigente: true, criadoEm: "2026-12-02T12:00:00Z", valeAte: "2027-01-02T12:00:00Z", canceladaEm: null, aviso: null as string | null, cancelamento: null as unknown };
+  const listaDeAssinaturas = [
+    { ...assinaturaBase, id: "a1", origem: "pagarme", assinante: { nome: "Dani", email: "dani@exemplo.com" }, podeCancelar: { renovacao: true, agora: true } },
+    { ...assinaturaBase, id: "a2", origem: "apple", assinante: { nome: "Edu", email: "edu@exemplo.com" }, podeCancelar: { renovacao: false, agora: false }, aviso: "Assinatura pela App Store: só quem assina cancela." },
+  ];
   const pedidoBase = {
     motivo: "A viagem foi cancelada",
     pedidoEm: "2026-12-08T12:00:00Z",
@@ -81,6 +86,7 @@ async function simular(page: Page, admin: boolean) {
         passes: { total: s(2, 7980), porPasse: { viagem: s(1, 2990), galera: s(1, 4990) }, porMetodo: { pix: s(1, 4990), cartao: s(1, 2990), loja: s(0, 0) }, cortesias: 1 },
         assinaturas: { mensal: 3, anual: 2, total: 5, mrr: 9468, novas: 1, canceladas: 0 },
         compras: mes === "2026-12" ? compras : comprasDoMes(mes),
+        listaDeAssinaturas: mes === "2026-12" ? listaDeAssinaturas : [],
       });
     }
     if (chave === "GET /admin/viagens") {
@@ -124,6 +130,19 @@ async function simular(page: Page, admin: boolean) {
       const estorno = c.loja === "apple" ? "na_loja" : "estornado";
       Object.assign(c, { situacao: "estornada", podeCancelar: false, cancelamento: { estorno, pelaEquipe: true, motivo } });
       return json(200, { id: "x9", situacao: "aprovado", estorno, pelaEquipe: true, resposta: motivo });
+    }
+    const cancelarAss = /^POST \/admin\/assinaturas\/(a\d)\/cancelar$/.exec(chave);
+    if (cancelarAss) {
+      const a = listaDeAssinaturas.find((x) => x.id === cancelarAss[1])!;
+      const { motivo, quando } = JSON.parse(req.postData() ?? "{}");
+      cancelamentosDaEquipe.push({ id: a.id, motivo, quando });
+      Object.assign(
+        a,
+        quando === "agora"
+          ? { situacao: "cancelada", vigente: false, podeCancelar: { renovacao: false, agora: false }, cancelamento: { pelaEquipe: true, motivo, estorno: "estornado" } }
+          : { situacao: "cancelada", podeCancelar: { renovacao: false, agora: true }, cancelamento: { pelaEquipe: true, motivo, estorno: null } },
+      );
+      return json(200, a);
     }
     if (chave === "GET /admin/administradores") return json(200, { administradores: admins });
     if (chave === "POST /admin/administradores") {
@@ -273,6 +292,35 @@ test.describe("painel administrativo (API simulada)", () => {
     expect(cancelamentosDaEquipe).toEqual([
       { id: "c1", motivo: "Cobrança em duplicidade" },
       { id: "c3", motivo: "Pedido pelo suporte" },
+    ]);
+  });
+
+  test("a equipe para a renovação ou cancela e estorna uma Assinatura; a da App Store não", async ({ page }) => {
+    const { cancelamentosDaEquipe } = await simular(page, true);
+    await page.goto("/admin/financeiro");
+    const dani = page.getByRole("row", { name: /Dani/ });
+    await expect(dani.getByText("Ativa", { exact: true })).toBeVisible();
+    await dani.getByRole("button", { name: "Parar a renovação da Assinatura mensal de Dani" }).click();
+    await expect(page.getByRole("alertdialog")).toContainText("continua valendo até");
+    await page.getByRole("alertdialog").getByLabel(/Motivo/).fill("Pedido pelo suporte");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Parar a renovação" }).click();
+    await expect(dani.getByText("Sem renovar")).toBeVisible();
+    await expect(dani.getByRole("button", { name: /Parar a renovação/ })).toHaveCount(0);
+
+    await dani.getByRole("button", { name: "Cancelar e estornar a Assinatura mensal de Dani" }).click();
+    await expect(page.getByRole("alertdialog").getByRole("heading", { name: "Cancelar agora e estornar R$ 24,90?" })).toBeVisible();
+    await page.getByRole("alertdialog").getByLabel(/Motivo/).fill("Cobrança indevida");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Cancelar e estornar" }).click();
+    await expect(dani.getByText("Estornada", { exact: true })).toBeVisible();
+    await expect(dani.getByText(/Pela equipe: Cobrança indevida/)).toBeVisible();
+
+    const edu = page.getByRole("row", { name: /Edu/ });
+    await expect(edu.getByText("App Store", { exact: true })).toBeVisible();
+    await expect(edu.getByText(/só quem assina cancela/)).toBeVisible();
+    await expect(edu.getByRole("button")).toHaveCount(0);
+    expect(cancelamentosDaEquipe).toEqual([
+      { id: "a1", motivo: "Pedido pelo suporte", quando: "renovacao" },
+      { id: "a1", motivo: "Cobrança indevida", quando: "agora" },
     ]);
   });
 });

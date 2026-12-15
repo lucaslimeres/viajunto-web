@@ -4,10 +4,10 @@ import { useState, type ReactNode } from "react";
 import { Aviso, ConfirmarComTexto, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { mensagemErro } from "@/lib/api";
-import { useCancelarCompraAdmin } from "@/lib/consultas";
+import { useCancelarAssinaturaAdmin, useCancelarCompraAdmin } from "@/lib/consultas";
 import { reais } from "@/lib/dinheiro";
 import { dataHora } from "./formatos";
-import type { CompraAdmin } from "@/lib/tipos";
+import type { AssinaturaAdmin, CompraAdmin } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 /** Um número grande com o rótulo e, se tiver, um apoio embaixo. */
@@ -190,3 +190,107 @@ export function TabelaCompras({ compras, comViagem = true }: { compras: CompraAd
 }
 
 const quemComprou = (c: CompraAdmin) => (c.comprador ? (c.comprador.nome ?? c.comprador.email) : "quem comprou");
+
+const ORIGEM: Record<AssinaturaAdmin["origem"], string> = { pagarme: "Cartão", apple: "App Store", google: "Google Play" };
+const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+
+/** O selo de cada Assinatura: valendo, atrasada, sem renovar ou terminada. */
+function seloDaAssinatura(a: AssinaturaAdmin): { texto: string; tom: "piscina" | "sol" | "coral" | "areia" } {
+  if (!a.vigente) return a.cancelamento?.estorno ? { texto: "Estornada", tom: "coral" } : { texto: "Terminada", tom: "areia" };
+  if (a.situacao === "cancelada") return { texto: "Sem renovar", tom: "sol" };
+  if (a.situacao === "atrasada") return { texto: "Atrasada", tom: "coral" };
+  return { texto: "Ativa", tom: "piscina" };
+}
+
+/**
+ * As Assinaturas do mês (decisão 44), com o cancelar da equipe: só a renovação (vale até o fim do
+ * período) ou agora, com o estorno da última cobrança. A da App Store, só quem assina cancela.
+ */
+export function TabelaAssinaturas({ assinaturas }: { assinaturas: AssinaturaAdmin[] }) {
+  const cancelar = useCancelarAssinaturaAdmin();
+  if (!assinaturas.length) return <p className="text-texto-3">Nenhuma Assinatura neste mês.</p>;
+  return (
+    <>
+      <Aviso>{cancelar.isError ? mensagemErro(cancelar.error) : null}</Aviso>
+      {/* `relative`: o "Ações" só para leitor de tela fica dentro da rolagem, sem alargar a página. */}
+      <div className="relative overflow-x-auto rounded-3xl border border-borda bg-white">
+        <table className="w-full min-w-[760px] text-left text-sm">
+          <thead className="border-b border-borda text-texto-3">
+            <tr>
+              <th className="px-4 py-3 font-semibold">Desde</th>
+              <th className="px-4 py-3 font-semibold">Plano</th>
+              <th className="px-4 py-3 font-semibold">Quem</th>
+              <th className="px-4 py-3 font-semibold">Forma</th>
+              <th className="px-4 py-3 text-right font-semibold">Valor</th>
+              <th className="px-4 py-3 font-semibold">Situação</th>
+              <th className="px-4 py-3 font-semibold">
+                <span className="sr-only">Ações</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {assinaturas.map((a) => {
+              const quem = a.assinante ? (a.assinante.nome ?? a.assinante.email) : "Conta apagada";
+              const selo = seloDaAssinatura(a);
+              const por = a.origem === "google" ? "pelo Google Play" : "pela Pagar.me";
+              return (
+                <tr key={a.id} className="border-b border-borda last:border-0">
+                  <td className="px-4 py-3 whitespace-nowrap">{dia(a.criadoEm)}</td>
+                  <td className="px-4 py-3">{a.nome}</td>
+                  <td className="px-4 py-3">{quem}</td>
+                  <td className="px-4 py-3">{ORIGEM[a.origem]}</td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">{reais(a.valor)}</td>
+                  <td className="px-4 py-3">
+                    <Selo tom={selo.tom}>{selo.texto}</Selo>
+                    <span className="mt-1 block max-w-56 text-xs text-texto-3">
+                      {a.vigente ? `Vale até ${dia(a.valeAte)}` : `Terminou em ${dia(a.valeAte)}`}
+                      {a.cancelamento?.motivo ? `. Pela equipe: ${a.cancelamento.motivo}` : ""}
+                    </span>
+                    {a.aviso ? <span className="mt-1 block max-w-56 text-xs text-texto-3">{a.aviso}</span> : null}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-col items-end gap-2">
+                      {a.podeCancelar.renovacao ? (
+                        <ConfirmarComTexto
+                          titulo="Parar a renovação?"
+                          texto={`A ${a.nome} de ${quem} não cobra mais e continua valendo até ${dia(a.valeAte)}. A gente avisa por e-mail.`}
+                          rotulo="Motivo (fica no painel e vai no e-mail para quem assina)"
+                          placeholder="Ex.: pedido pelo suporte."
+                          confirmar="Parar a renovação"
+                          minimo={3}
+                          tom="grafite"
+                          aoConfirmar={(motivo) => cancelar.mutate({ id: a.id, motivo, quando: "renovacao" })}
+                          gatilho={
+                            <Button variant="contorno" tamanho="pequeno" disabled={cancelar.isPending} aria-label={`Parar a renovação da ${a.nome} de ${quem}`}>
+                              Parar a renovação
+                            </Button>
+                          }
+                        />
+                      ) : null}
+                      {a.podeCancelar.agora ? (
+                        <ConfirmarComTexto
+                          titulo={`Cancelar agora e estornar ${reais(a.valor)}?`}
+                          texto={`A ${a.nome} de ${quem} termina agora, e a última cobrança volta inteira ${por}. As viagens que essa pessoa organiza voltam para o plano de antes. Não dá para desfazer.`}
+                          rotulo="Motivo (fica no painel e vai no e-mail para quem assina)"
+                          placeholder="Ex.: cobrança indevida."
+                          confirmar="Cancelar e estornar"
+                          minimo={3}
+                          aoConfirmar={(motivo) => cancelar.mutate({ id: a.id, motivo, quando: "agora" })}
+                          gatilho={
+                            <Button variant="perigo" tamanho="pequeno" disabled={cancelar.isPending} aria-label={`Cancelar e estornar a ${a.nome} de ${quem}`}>
+                              <Undo2 aria-hidden /> Cancelar
+                            </Button>
+                          }
+                        />
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
