@@ -62,7 +62,7 @@ export function EscolherCartao({ cartoes, valor, aoMudar }: { cartoes: CartaoSal
   );
 }
 
-/** Uma linha "Pessoas: 3 de 8" com a barrinha de quanto já foi usado. */
+/** Uma linha "Pessoas: 3 de 5" com a barrinha de quanto já foi usado. */
 export function Uso({ rotulo, usado, limite }: { rotulo: string; usado: number; limite: number | null }) {
   const parte = limite ? Math.min(usado / limite, 1) : 0;
   return (

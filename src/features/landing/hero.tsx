@@ -28,10 +28,14 @@ export function Hero() {
                 <Link to="/entrar">Usar no navegador</Link>
               </Button>
             </div>
-            <p className="text-sm text-lavanda">Grátis para até 8 pessoas.</p>
+            <p className="text-sm text-lavanda">Grátis para até 5 pessoas.</p>
           </div>
-          <div className="relative flex min-h-[440px] items-end justify-end md:min-h-[520px] md:items-center">
-            <Simbolo versao="negativo" className="absolute top-0 -left-6 h-auto w-[66%] max-w-[330px] md:top-[14%] md:-left-12 md:w-[58%]" />
+          {/* No celular, a andorinha vem em cima e o aparelho embaixo, sem um cobrir o outro. */}
+          <div className="relative flex flex-col items-end md:min-h-[520px] md:flex-row md:items-center md:justify-end">
+            <Simbolo
+              versao="negativo"
+              className="relative -ml-2 h-auto w-[58%] max-w-[260px] self-start md:absolute md:top-[14%] md:-left-12 md:ml-0 md:w-[58%] md:max-w-[330px]"
+            />
             <Rastro caminho="queda" className="absolute bottom-0 left-[4%] h-40 w-32 text-sol md:bottom-[6%] md:left-0 md:h-48 md:w-40" />
             <CelularExemplo />
           </div>
