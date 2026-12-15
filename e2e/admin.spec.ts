@@ -35,6 +35,13 @@ async function simular(page: Page, admin: boolean) {
   ];
   const salvas: unknown[] = [];
   const decisoes: unknown[] = [];
+  const cancelamentosDaEquipe: unknown[] = [];
+  const compraBase = { valor: 4990, situacao: "paga", observacao: null, viagem: { id: "v1", nome: "Carnaval 2027" }, podeCancelar: true, cancelamento: null as unknown };
+  const comprasDoMes = (mes: string) => [
+    { ...compraBase, id: "c1", passe: "galera", nome: "Passe Galera", metodo: "pix", loja: null, criadoEm: `${mes}-05T12:00:00Z`, pagaEm: `${mes}-05T12:05:00Z`, comprador: { nome: "Ana", email: "ana@exemplo.com" } },
+    { ...compraBase, id: "c3", passe: "viagem", nome: "Passe Viagem", valor: 2990, metodo: "loja", loja: "apple", viagem: { id: "v2", nome: "Réveillon" }, criadoEm: `${mes}-04T12:00:00Z`, pagaEm: `${mes}-04T12:00:00Z`, comprador: { nome: "Caio", email: "caio@exemplo.com" } },
+  ];
+  const compras = comprasDoMes("2026-12");
   const pedidoBase = {
     motivo: "A viagem foi cancelada",
     pedidoEm: "2026-12-08T12:00:00Z",
@@ -73,7 +80,7 @@ async function simular(page: Page, admin: boolean) {
         mes,
         passes: { total: s(2, 7980), porPasse: { viagem: s(1, 2990), galera: s(1, 4990) }, porMetodo: { pix: s(1, 4990), cartao: s(1, 2990), loja: s(0, 0) }, cortesias: 1 },
         assinaturas: { mensal: 3, anual: 2, total: 5, mrr: 9468, novas: 1, canceladas: 0 },
-        compras: [{ id: "c1", passe: "galera", nome: "Passe Galera", valor: 4990, metodo: "pix", situacao: "paga", observacao: null, criadoEm: `${mes}-05T12:00:00Z`, pagaEm: `${mes}-05T12:05:00Z`, viagem: { id: "v1", nome: "Carnaval 2027" }, comprador: { nome: "Ana", email: "ana@exemplo.com" } }],
+        compras: mes === "2026-12" ? compras : comprasDoMes(mes),
       });
     }
     if (chave === "GET /admin/viagens") {
@@ -109,6 +116,15 @@ async function simular(page: Page, admin: boolean) {
       Object.assign(x, { decididoEm: "2026-12-08T15:00:00Z", decididoPor: "Chefe" }, decisao[2] === "aprovar" ? { situacao: "aprovado", estorno: "estornado" } : { situacao: "recusado", resposta: corpo.resposta });
       return json(200, x);
     }
+    const cancelar = /^POST \/admin\/compras\/(c\d)\/cancelar$/.exec(chave);
+    if (cancelar) {
+      const c = compras.find((x) => x.id === cancelar[1])!;
+      const { motivo } = JSON.parse(req.postData() ?? "{}");
+      cancelamentosDaEquipe.push({ id: c.id, motivo });
+      const estorno = c.loja === "apple" ? "na_loja" : "estornado";
+      Object.assign(c, { situacao: "estornada", podeCancelar: false, cancelamento: { estorno, pelaEquipe: true, motivo } });
+      return json(200, { id: "x9", situacao: "aprovado", estorno, pelaEquipe: true, resposta: motivo });
+    }
     if (chave === "GET /admin/administradores") return json(200, { administradores: admins });
     if (chave === "POST /admin/administradores") {
       const { email } = JSON.parse(req.postData() ?? "{}");
@@ -122,7 +138,7 @@ async function simular(page: Page, admin: boolean) {
     }
     return rota.fallback();
   });
-  return { cortesia: () => cortesia, salvas, decisoes };
+  return { cortesia: () => cortesia, salvas, decisoes, cancelamentosDaEquipe };
 }
 
 test.describe("painel administrativo (API simulada)", () => {
@@ -228,5 +244,35 @@ test.describe("painel administrativo (API simulada)", () => {
     await expect(page.getByRole("listitem", { name: "Passe Viagem de Ana" }).getByText("Estornado na Pagar.me", { exact: false })).toBeVisible();
     await expect(page.getByRole("listitem", { name: "Passe Galera de Bia" }).getByText("O prazo já tinha passado.")).toBeVisible();
     expect(api.decisoes).toEqual([{ id: "x1", acao: "aprovar" }, { id: "x2", acao: "recusar", resposta: "O prazo já tinha passado." }]);
+  });
+
+  test("a equipe cancela uma compra do financeiro: Pix estorna, App Store só tira o Passe", async ({ page }) => {
+    const { cancelamentosDaEquipe } = await simular(page, true);
+    await page.goto("/admin/financeiro");
+    const ana = page.getByRole("row", { name: /Ana/ });
+    await expect(ana.getByText("Pix")).toBeVisible();
+    await ana.getByRole("button", { name: "Cancelar o Passe Galera de Ana" }).click();
+    const dialogo = page.getByRole("alertdialog");
+    await expect(dialogo.getByRole("heading", { name: "Cancelar e estornar R$ 49,90?" })).toBeVisible();
+    await expect(dialogo).toContainText("O valor volta inteiro para Ana pela Pagar.me e Carnaval 2027 perde o Passe Galera.");
+    const confirmar = dialogo.getByRole("button", { name: "Cancelar e estornar" });
+    await expect(confirmar).toBeDisabled();
+    await dialogo.getByLabel(/Motivo/).fill("Cobrança em duplicidade");
+    await confirmar.click();
+    await expect(ana.getByText("Estornada", { exact: true })).toBeVisible();
+    await expect(ana.getByText("Estornada. Pela equipe: Cobrança em duplicidade")).toBeVisible();
+    await expect(ana.getByRole("button", { name: /Cancelar/ })).toHaveCount(0);
+
+    const caio = page.getByRole("row", { name: /Caio/ });
+    await expect(caio.getByText("App Store")).toBeVisible();
+    await caio.getByRole("button", { name: "Cancelar o Passe Viagem de Caio" }).click();
+    await expect(page.getByRole("alertdialog")).toContainText("reportaproblem.apple.com");
+    await page.getByRole("alertdialog").getByLabel(/Motivo/).fill("Pedido pelo suporte");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Cancelar o Passe" }).click();
+    await expect(caio.getByText("Cancelada", { exact: true })).toBeVisible();
+    expect(cancelamentosDaEquipe).toEqual([
+      { id: "c1", motivo: "Cobrança em duplicidade" },
+      { id: "c3", motivo: "Pedido pelo suporte" },
+    ]);
   });
 });

@@ -101,7 +101,7 @@ export function Confirmar({
       <AlertDialog.Trigger asChild>{gatilho}</AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-40 bg-noite/50" />
-        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-areia p-6 shadow-xl">
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-h-[calc(100dvh-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-areia p-6 shadow-xl">
           <AlertDialog.Title className="font-display mb-3 text-2xl leading-tight">{titulo}</AlertDialog.Title>
           <AlertDialog.Description className="mb-6 text-texto-2">{texto}</AlertDialog.Description>
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -150,7 +150,7 @@ export function ConfirmarComTexto({
       <AlertDialog.Trigger asChild>{gatilho}</AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-40 bg-noite/50" />
-        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-areia p-6 shadow-xl">
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-32px)] max-h-[calc(100dvh-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-areia p-6 shadow-xl">
           <AlertDialog.Title className="font-display mb-3 text-2xl leading-tight">{titulo}</AlertDialog.Title>
           <AlertDialog.Description className="mb-4 text-texto-2">{texto}</AlertDialog.Description>
           <label htmlFor={id} className="mb-2 block font-bold text-grafite">
