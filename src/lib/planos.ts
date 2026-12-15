@@ -23,7 +23,7 @@ export const PLANOS: Plano[] = [
     nome: "Gratuito",
     preco: "R$ 0",
     periodo: null,
-    nota: "Para grupos de até 8 pessoas.",
+    nota: "Para grupos de até 5 pessoas.",
     itens: ["Despesas ilimitadas", "Acerto via Pix", "3 desafios por viagem", "200 fotos na galeria"],
   },
   {
@@ -114,7 +114,7 @@ export function vantagens(l: LimitesPlano): string[] {
   ];
 }
 
-/** "3 de 8", ou "12" quando não tem limite. */
+/** "3 de 5", ou "12" quando não tem limite. */
 export const uso = (usado: number, limite: number | null) => (limite === null ? `${usado}` : `${usado} de ${limite}`);
 
 /** Como a viagem ficou liberada, para o selo da tela. */

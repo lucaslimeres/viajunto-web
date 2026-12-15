@@ -317,7 +317,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByLabel("Volta").fill("2027-02-10");
     await page.getByRole("button", { name: "Criar viagem" }).click();
     await expect(page.getByRole("link", { name: "Ir para a viagem" })).toBeVisible();
-    api.viagens[0]!.plano = { plano: "gratuito", nome: "Gratuito", origem: "gratuito", membros: 8, pessoas: 8 };
+    api.viagens[0]!.plano = { plano: "gratuito", nome: "Gratuito", origem: "gratuito", membros: 5, pessoas: 5 };
     await page.goto("/viagens/v1/criar-desafio");
 
     await page.getByRole("tab", { name: "Desafio" }).click();
@@ -871,7 +871,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
   test("2.0: cadastra o cartão na Pagar.me e compra o Passe Galera no Pix", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
-    const gratuito = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    const gratuito = { membros: 5, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
     const pago = (membros: number) => ({ membros, desafios: null, fotos: 3000, notas: null, porItem: true, marcaDagua: false });
     const cartoes: unknown[] = [];
     let cadastro = false;
@@ -972,7 +972,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
   test("2.0: cria uma viagem nova para o Passe, com o convite fechado até pagar", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
-    const gratuito = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    const gratuito = { membros: 5, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
     const pago = (membros: number) => ({ membros, desafios: null, fotos: 3000, notas: null, porItem: true, marcaDagua: false });
     let criada: unknown = null;
     const nova = { id: "v-nova", nome: "Réveillon", destino: "Paraty, RJ", dataIda: "2027-12-29", dataVolta: "2028-01-02", papel: "organizador", convite: { codigo: "VJ9X4TRS", link: "https://www.viajuntoapp.com.br/c/VJ9X4TRS" }, membros: [], totalMembros: 1, esperandoPasse: true };
@@ -1019,7 +1019,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
   test("2.0: sem a Pagar.me ligada, os planos avisam que a compra abre em breve", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
-    const limites = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    const limites = { membros: 5, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
     await page.route(`${API}/**`, async (rota) => {
       const req = rota.request();
       const chave = `${req.method()} ${new URL(req.url()).pathname}`;
@@ -1179,7 +1179,7 @@ test.describe("conta, viagens e convite (API simulada)", () => {
   test("minhas compras: pede o cancelamento com reembolso dentro dos 7 dias", async ({ page }) => {
     await simularApi(page, { usuario: { id: "u-ana", email: "ana@exemplo.com", nome: "Ana" } });
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
-    const limites = { membros: 8, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
+    const limites = { membros: 5, desafios: 3, fotos: 200, notas: 5, porItem: false, marcaDagua: true };
     let pedido: unknown = null;
     const viagem = { id: "v-carnaval", nome: "Carnaval 2027" };
     const base = { passe: "viagem", nome: "Passe Viagem", valor: 2990, situacao: "paga", detalhe: null, aviso: null, cancelamento: null, cancelarAte: null, podeCancelar: false, rotulo: "Paga" };

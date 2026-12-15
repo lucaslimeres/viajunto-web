@@ -21,7 +21,7 @@ async function simular(page: Page, admin: boolean) {
     dataVolta: "2027-02-10",
     criadoEm: "2026-12-01T12:00:00Z",
     ativa: true,
-    plano: passe ? { plano: passe, nome: passe === "galera" ? "Passe Galera" : "Passe Viagem", origem: "passe", membros: passe === "galera" ? 30 : 12 } : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", membros: 8 },
+    plano: passe ? { plano: passe, nome: passe === "galera" ? "Passe Galera" : "Passe Viagem", origem: "passe", membros: passe === "galera" ? 30 : 12 } : { plano: "gratuito", nome: "Gratuito", origem: "gratuito", membros: 5 },
     esperandoPasse: false,
     membros: [{ id: "u-ana", nome: "Ana", email: "ana@exemplo.com", papel: "organizador", entrouEm: "2026-12-01T12:00:00Z" }],
     uso: { despesas: 4, fotos: 12, desafios: 1, notas: 0 },
