@@ -516,6 +516,29 @@ export type FinanceiroAdmin = {
   passes: { total: Soma; porPasse: Record<Passe, Soma>; porMetodo: { pix: Soma; cartao: Soma; loja: Soma }; cortesias: number };
   assinaturas: { mensal: number; anual: number; total: number; mrr: number; novas: number; canceladas: number };
   compras: CompraAdmin[];
+  /** As Assinaturas que valeram no mês (decisão 44). Opcional: a API antiga não manda. */
+  listaDeAssinaturas?: AssinaturaAdmin[];
+};
+
+/** Uma Assinatura no painel (decisão 44). */
+export type AssinaturaAdmin = {
+  id: string;
+  plano: "mensal" | "anual";
+  nome: string;
+  valor: number;
+  origem: "pagarme" | "apple" | "google";
+  situacao: "ativa" | "atrasada" | "cancelada";
+  /** Ainda vale (o `valeAte` não passou). */
+  vigente: boolean;
+  criadoEm: string;
+  valeAte: string;
+  canceladaEm: string | null;
+  assinante: { nome: string | null; email: string } | null;
+  /** `renovacao`: para de cobrar e vale até o fim do período; `agora`: termina já e estorna a última cobrança. */
+  podeCancelar: { renovacao: boolean; agora: boolean };
+  /** Por que a equipe não cancela (a da App Store). */
+  aviso: string | null;
+  cancelamento: { pelaEquipe: boolean; motivo: string | null; estorno: "estornado" | "processando" | null } | null;
 };
 
 export type FiltroViagensAdmin = "todas" | "ativas" | "pagas" | "gratuitas" | "esperando" | "pendentes";
