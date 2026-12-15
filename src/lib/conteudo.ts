@@ -54,7 +54,7 @@ export const DUVIDAS = [
   {
     pergunta: "Quanto custa?",
     resposta:
-      "É grátis para grupos de até 8 pessoas. Para grupos maiores ou para liberar tudo, tem o Passe, pago uma vez por viagem, que dá para lançar como despesa e dividir com a galera. Quem viaja muito pode assinar.",
+      "É grátis para grupos de até 5 pessoas. Para grupos maiores ou para liberar tudo, tem o Passe, pago uma vez por viagem, que dá para lançar como despesa e dividir com a galera. Quem viaja muito pode assinar.",
   },
   {
     pergunta: "Como eu pago o Passe ou a Assinatura?",
