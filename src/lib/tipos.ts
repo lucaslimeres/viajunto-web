@@ -501,7 +501,14 @@ export type CompraAdmin = {
   pagaEm: string | null;
   viagem?: { id: string; nome: string } | null;
   comprador: { nome: string | null; email: string } | null;
+  /** Pela loja: qual. */
+  loja: "apple" | "google" | null;
+  /** A equipe pode cancelar (`POST /admin/compras/:id/cancelar`). */
+  podeCancelar: boolean;
+  /** Cancelada: como o dinheiro voltou e, se foi a equipe, o motivo. `na_loja`: App Store, que só a Apple reembolsa. */
+  cancelamento: { estorno: EstornoAdmin | null; pelaEquipe: boolean; motivo: string | null } | null;
 };
+export type EstornoAdmin = "estornado" | "processando" | "na_loja";
 
 /** GET /admin/financeiro */
 export type FinanceiroAdmin = {
@@ -560,6 +567,8 @@ export type CancelamentoDaCompra = {
   decididoEm: string | null;
   resposta: string | null;
   estorno: "estornado" | "processando" | null;
+  /** A equipe cancelou pelo painel, sem pedido. */
+  pelaEquipe?: boolean;
 };
 /** Uma compra de `GET /eu/compras`. `rotulo` e `detalhe` vêm prontos para a tela. */
 export type MinhaCompra = {
@@ -590,10 +599,12 @@ export type CancelamentoAdmin = {
   decididoEm: string | null;
   decididoPor: string | null;
   resposta: string | null;
-  estorno: "estornado" | "processando" | null;
+  estorno: EstornoAdmin | null;
   erro: string | null;
+  /** A equipe cancelou pelo painel (o motivo vem em `resposta`). */
+  pelaEquipe: boolean;
   pessoa: { id: string; nome: string | null; email: string } | null;
-  compra: { id: string; nome: string; valor: number; formaDePagar: string; pagaEm: string; situacao: "paga" | "estornada"; viagem: { id: string; nome: string } | null };
+  compra: { id: string; nome: string; valor: number; metodo: CompraAdmin["metodo"]; loja: "apple" | "google" | null; formaDePagar: string; pagaEm: string; situacao: "paga" | "estornada"; viagem: { id: string; nome: string } | null };
 };
 export type FiltroCancelamentos = "pendentes" | "todos";
 
