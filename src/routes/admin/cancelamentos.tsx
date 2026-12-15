@@ -78,6 +78,15 @@ function Cancelamentos() {
   );
 }
 
+/** Onde o dinheiro voltou, depois da data da decisão. */
+function estornoNoTexto(x: CancelamentoAdmin) {
+  const onde = x.compra.metodo === "loja" ? (x.compra.loja === "google" ? "no Google Play" : "na App Store") : "na Pagar.me";
+  if (x.estorno === "na_loja") return ". Passe tirado; o reembolso de compra na App Store é com a Apple.";
+  if (x.estorno === "estornado") return `. Estornado ${onde}.`;
+  if (x.estorno === "processando") return `. Estorno em processamento ${onde}.`;
+  return ". Tirado da viagem.";
+}
+
 function Pedido({ pedido: x, ocupado, aoAprovar, aoRecusar }: { pedido: CancelamentoAdmin; ocupado: boolean; aoAprovar: () => void; aoRecusar: (resposta: string) => void }) {
   const quem = x.pessoa ? (x.pessoa.nome ?? x.pessoa.email) : "Conta apagada";
   const s = SITUACAO[x.situacao];
@@ -111,14 +120,14 @@ function Pedido({ pedido: x, ocupado, aoAprovar, aoRecusar }: { pedido: Cancelam
           )}
         </dd>
         <dt className="font-semibold">Motivo</dt>
-        <dd>{x.motivo ?? "Não informado"}</dd>
+        <dd>{x.pelaEquipe ? "Cancelada pela equipe, sem pedido" : (x.motivo ?? "Não informado")}</dd>
         {x.decididoEm ? (
           <>
             <dt className="font-semibold">Decisão</dt>
             <dd>
               {dataHora(x.decididoEm)}
               {x.decididoPor ? `, por ${x.decididoPor}` : ""}
-              {x.situacao === "aprovado" ? (x.estorno === "estornado" ? ". Estornado na Pagar.me." : ". Estorno em processamento na Pagar.me.") : ""}
+              {x.situacao === "aprovado" ? estornoNoTexto(x) : ""}
             </dd>
           </>
         ) : null}

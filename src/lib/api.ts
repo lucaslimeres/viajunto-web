@@ -278,6 +278,8 @@ export const api = {
   adminCancelamentos: (situacao: FiltroCancelamentos) => request<{ pendentes: number; cancelamentos: CancelamentoAdmin[] }>(`/admin/cancelamentos?situacao=${situacao}`),
   aprovarCancelamento: (id: string) => request<CancelamentoAdmin>(`/admin/cancelamentos/${encodeURIComponent(id)}/aprovar`, { method: "POST", body: {} }),
   recusarCancelamento: (id: string, resposta: string) => request<CancelamentoAdmin>(`/admin/cancelamentos/${encodeURIComponent(id)}/recusar`, { method: "POST", body: { resposta } }),
+  /** A equipe cancela qualquer compra paga: estorna onde foi paga e tira o Passe da viagem. */
+  cancelarCompraAdmin: (compraId: string, motivo: string) => request<CancelamentoAdmin>(`/admin/compras/${encodeURIComponent(compraId)}/cancelar`, { method: "POST", body: { motivo } }),
   adminPainel: () => request<PainelAdmin>("/admin/painel"),
   adminFinanceiro: (mes?: string) => request<FinanceiroAdmin>(`/admin/financeiro${mes ? `?mes=${encodeURIComponent(mes)}` : ""}`),
   adminViagens: (f: { busca?: string; filtro?: FiltroViagensAdmin; pagina?: number }) => {
