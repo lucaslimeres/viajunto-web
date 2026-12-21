@@ -116,7 +116,7 @@ export type Roteiro = { dias: DiaRoteiro[] };
 // ---- Versão 1.2: notificações ----
 
 /** Tipos da 1.2. As versões seguintes acrescentam os seus (despesa, cobrança, votação). */
-export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "pagamento_revertido" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | "compra_concluida" | "reembolso_aprovado" | "reembolso_recusado" | "reembolso_concluido" | "papel_mudou" | (string & {});
+export type TipoNotificacao = "convite_aceito" | "membro_entrou" | "despesa_nova" | "pagamento_avisado" | "pagamento_confirmado" | "pagamento_recusado" | "pagamento_revertido" | "cobranca" | "carro_passageiro" | "carro_mudanca" | "desafio_novo" | "votacao_encerrada" | "resultado_revelado" | "prova_na_frente" | "figurinha_ganha" | "passe_liberado" | "compra_concluida" | "reembolso_aprovado" | "reembolso_recusado" | "reembolso_concluido" | "papel_mudou" | "roteiro_novo" | (string & {});
 
 /** GET /notificacoes */
 export type Notificacao = {
@@ -666,6 +666,12 @@ export type TipoAcomodacao = "hotel" | "pousada" | "hostel" | "casa_alugada" | "
 export type ReservaPessoa = { usuarioId: string; nome: string; voce: boolean; reservou: boolean };
 export type ParcelaPessoa = { numero: number; valor: number; paga: boolean };
 export type AluguelPessoa = { usuarioId: string; nome: string; voce: boolean; cota: number; parcelas: ParcelaPessoa[]; quitado: boolean };
+/** Uma pessoa num quarto ou sem quarto (decisão 45). */
+export type PessoaQuarto = { usuarioId: string; nome: string; voce: boolean };
+export type Quarto = { id: string; nome: string; vagas: number | null; pessoas: PessoaQuarto[]; euEstou: boolean; cheio: boolean; podeEditar: boolean };
+/** Os quartos da acomodação (decisão 45). No hotel e na pousada, `todos` criam; na casa, quem organiza. */
+export type Quartos = { quemCria: "todos" | "organizador"; podeCriar: boolean; lista: Quarto[]; semQuarto: PessoaQuarto[] };
+export type DadosQuarto = { nome?: string | null; vagas?: number | null; pessoas?: string[] };
 export type Acomodacao = {
   id: string;
   tipo: TipoAcomodacao;
@@ -684,6 +690,8 @@ export type Acomodacao = {
   aluguel: { valor: number | null; parcelas: number; pessoas: AluguelPessoa[] } | null;
   /** As fotos do lugar, com título opcional (decisão 40). A API antiga não manda. */
   fotos?: FotoAcomodacao[];
+  /** Quem dorme com quem (decisão 45). Nulo no hostel; a API antiga não manda. */
+  quartos?: Quartos | null;
 } & InfoHospedagem;
 /** Uma foto da acomodação: a miniatura (`url`) e a grande, pelos links assinados. */
 export type FotoAcomodacao = { id: string; url: string; urlGrande: string; largura: number; altura: number; titulo: string | null; criadoEm: string };

@@ -804,7 +804,12 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     expect((await zip).suggestedFilename()).toBe("viajunto-carnaval.zip");
     await expect(page.getByText("Foto baixada!")).toBeVisible();
 
-    await page.getByRole("link", { name: "Abrir a foto de Ana" }).click();
+    // A miniatura abre a foto no visualizador (decisão 45), com a curtida e o atalho para o resto.
+    await page.getByRole("button", { name: "Abrir a foto de Ana" }).click();
+    const visualizador = page.getByRole("dialog", { name: "Foto", exact: true });
+    await expect(visualizador).toBeVisible();
+    await expect(visualizador.getByRole("button", { name: "Próxima foto" })).toHaveCount(0);
+    await visualizador.getByRole("link", { name: "Mais opções da foto" }).click();
     await expect(page.getByText("Ana (você)")).toBeVisible();
     const uma = page.waitForEvent("download");
     await page.getByRole("button", { name: "Baixar a foto" }).click();
@@ -1157,8 +1162,10 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await expect(page.getByText("Sem pet")).toBeVisible();
     await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/5512999990000");
     await expect(page.getByText("Aluguel de R$ 3.000,00 em 3 parcelas")).toBeVisible();
-    await page.getByRole("button", { name: "Minha: parcela 1 não paga" }).click();
-    await expect(page.getByRole("button", { name: "Minha: parcela 1 paga" })).toHaveAttribute("aria-pressed", "true");
+    // Decisão 45: o botão mostra só o número; o valor fica no nome para o leitor de tela.
+    await expect(page.getByRole("button", { name: "Minha: parcela 1, de R$ 1.000,00, não paga" })).toHaveText("1ª");
+    await page.getByRole("button", { name: "Minha: parcela 1, de R$ 1.000,00, não paga" }).click();
+    await expect(page.getByRole("button", { name: "Minha: parcela 1, de R$ 1.000,00, paga" })).toHaveAttribute("aria-pressed", "true");
 
     await page.goto("/viagens/v1/locomocao");
     await page.getByRole("checkbox", { name: /Avião/ }).check({ force: true });
@@ -1296,6 +1303,13 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.addInitScript(() => localStorage.setItem("viajunto.token", "tok"));
     await page.goto("/perfil");
     await page.getByLabel("Pôr uma foto de perfil").setInputFiles({ name: "eu.jpg", mimeType: "image/jpeg", buffer: Buffer.from(jpeg, "base64") });
+    // Decisão 45: antes de enviar, a pessoa ajusta o recorte (setas e zoom).
+    const recorte = page.getByRole("alertdialog", { name: "Ajuste a sua foto" });
+    await expect(recorte.locator("img")).toBeVisible();
+    await recorte.getByLabel("Aproximar").click();
+    await recorte.getByRole("application").press("ArrowLeft");
+    expect(subidos).toHaveLength(0);
+    await recorte.getByRole("button", { name: "Usar essa foto" }).click();
     await expect(page.getByLabel("Trocar a foto de perfil")).toBeVisible();
     expect(subidos).toHaveLength(1);
     expect(subidos[0]!.tipo).toBe("image/jpeg");

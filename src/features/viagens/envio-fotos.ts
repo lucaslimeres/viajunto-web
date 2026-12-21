@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { api, ApiError, mensagemErro, subirArquivo } from "@/lib/api";
 import { dataDoExif, medidas, POR_VEZ, QUALIDADE, TAMANHOS } from "@/lib/fotos";
 import type { Acomodacoes, Foto, Usuario } from "@/lib/tipos";
+import type { Recorte } from "@/lib/recorte";
 
 /** Lê o horário em que a foto foi tirada (EXIF `DateTimeOriginal` e o fuso) de um JPEG. */
 export function horarioDoJpeg(buffer: ArrayBuffer): string | null {
@@ -232,18 +233,21 @@ export function textoAndamento(a: Andamento): string {
 export const LADO_PERFIL = 512;
 
 /** Corta no meio em quadrado, reduz para 512 px, manda direto para o armazenamento e confirma. Igual ao app. */
-export async function enviarFotoDePerfil(arquivo: File): Promise<Usuario> {
+/** Sem `recorte`, o quadrado do meio; com ele (decisão 45), o pedaço que a pessoa ajustou. */
+export async function enviarFotoDePerfil(arquivo: File, recorte?: Recorte): Promise<Usuario> {
   let imagem: ImageBitmap;
   try {
     imagem = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
   } catch {
     throw new ApiError(0, "Esse arquivo não é uma foto que o navegador abre. Use JPG ou PNG.", "foto_invalida");
   }
-  const lado = Math.min(imagem.width, imagem.height);
+  const lado = Math.min(recorte?.lado ?? Infinity, imagem.width, imagem.height);
+  const x = recorte ? Math.min(Math.max(0, recorte.x), imagem.width - lado) : (imagem.width - lado) / 2;
+  const y = recorte ? Math.min(Math.max(0, recorte.y), imagem.height - lado) : (imagem.height - lado) / 2;
   const canvas = document.createElement("canvas");
   canvas.width = LADO_PERFIL;
   canvas.height = LADO_PERFIL;
-  canvas.getContext("2d")!.drawImage(imagem, (imagem.width - lado) / 2, (imagem.height - lado) / 2, lado, lado, 0, 0, LADO_PERFIL, LADO_PERFIL);
+  canvas.getContext("2d")!.drawImage(imagem, x, y, lado, lado, 0, 0, LADO_PERFIL, LADO_PERFIL);
   imagem.close();
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.85));
   if (!blob) throw new ApiError(0, "Não deu para ler essa foto. Tente outra.", "foto_invalida");
