@@ -1,5 +1,5 @@
 import { config } from "./config";
-import type { AssinaturaAdmin, Cofrinho, DadosFantasma, FormatoPlanilha, Parceiro, Papel, PreferenciasNotificacoes, CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota, EnvioFotoPerfil } from "./tipos";
+import type { DadosQuarto, AssinaturaAdmin, Cofrinho, DadosFantasma, FormatoPlanilha, Parceiro, Papel, PreferenciasNotificacoes, CancelamentoAdmin, FiltroCancelamentos, MinhaCompra, MinhasCompras, Integracao, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, ModoLocomocao, MeioLocomocao, Pais, SugestaoLugar, TipoBuscaLugar, Administrador, DetalheViagemAdmin, FiltroViagensAdmin, FinanceiroAdmin, ListaViagensAdmin, PainelAdmin, Assinatura, CartaoSalvo, Catalogo, Cobranca, CompraPasse, Passe, PlanoAssinatura, PlanoViagem, Premiacao, DadosDesafio, Desafio, DadosFoto, EnvioFoto, Foto, Galeria, Carro, DadosCarro, DadosItemCompra, DadosTransporte, ListaCompras, Logistica, Convite, DadosItem, NovaViagem, DiaRoteiro, EntradaConvite, ItemRoteiro, ListaNotificacoes, NovaDenuncia, PedidoContato, PessoaBloqueada, PreviaConvite, RespostaContato, Roteiro, Sessao, Usuario, Viagem, ViagemResumo, Acerto, ChavePix, Contas, DadosDespesa, DetalheDespesa, GrupoConsumo, ResumoDespesa, Simulacao, DadosLancarNota, ItensNota, NotaFiscal, SimulacaoNota, EnvioFotoPerfil } from "./tipos";
 
 /** Error coming from the API: `{ erro, codigo }` with a pt-BR message ready for the UI. */
 export class ApiError extends Error {
@@ -262,6 +262,14 @@ export const api = {
     request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/fotos/${encodeURIComponent(fotoId)}`, { method: "DELETE" }),
   marcarReserva: (viagemId: string, acomodacaoId: string, reservou: boolean) =>
     request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/reserva`, { method: "POST", body: { reservou } }),
+  criarQuarto: (viagemId: string, acomodacaoId: string, dados: DadosQuarto) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/quartos`, { method: "POST", body: dados }),
+  editarQuarto: (viagemId: string, acomodacaoId: string, quartoId: string, dados: DadosQuarto) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/quartos/${encodeURIComponent(quartoId)}`, { method: "PATCH", body: dados }),
+  excluirQuarto: (viagemId: string, acomodacaoId: string, quartoId: string) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/quartos/${encodeURIComponent(quartoId)}`, { method: "DELETE" }),
+  ficarNoQuarto: (viagemId: string, acomodacaoId: string, quartoId: string, dentro: boolean) =>
+    request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/quartos/${encodeURIComponent(quartoId)}/eu`, { method: "PUT", body: { dentro } }),
   marcarParcela: (viagemId: string, acomodacaoId: string, dados: { usuarioId: string; parcela: number; paga: boolean }) =>
     request<Acomodacoes>(`${v(viagemId)}/acomodacoes/${encodeURIComponent(acomodacaoId)}/pagamentos`, { method: "POST", body: dados }),
   locomocao: (viagemId: string) => request<Locomocao>(`${v(viagemId)}/locomocao`),

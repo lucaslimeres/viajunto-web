@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Camera, ChevronRight, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -7,7 +8,9 @@ import { Pagina } from "@/components/layout";
 import { Aviso, Avatar, Campo, Confirmar } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
+import { RecorteFoto } from "@/features/conta/recorte-foto";
 import { enviarFotoDePerfil } from "@/features/viagens/envio-fotos";
+import type { Recorte } from "@/lib/recorte";
 import { Voltar } from "@/features/viagens/voltar";
 import { api, mensagemErro } from "@/lib/api";
 import { descreverPix } from "@/lib/dinheiro";
@@ -40,8 +43,10 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
       form.reset({ nome: u.nome ?? "" });
     },
   });
+  // Decisão 45: antes de enviar, a pessoa ajusta o recorte.
+  const [paraRecortar, setParaRecortar] = useState<File | null>(null);
   const foto = useMutation({
-    mutationFn: (arquivo: File | null) => (arquivo ? enviarFotoDePerfil(arquivo) : api.tirarFotoPerfil()),
+    mutationFn: (escolha: { arquivo: File; recorte: Recorte } | null) => (escolha ? enviarFotoDePerfil(escolha.arquivo, escolha.recorte) : api.tirarFotoPerfil()),
     onSuccess: atualizarUsuario,
   });
   const excluir = useMutation({
@@ -71,10 +76,18 @@ function FormPerfil({ usuario }: { usuario: Usuario }) {
             onChange={(e) => {
               const arquivo = e.target.files?.[0];
               e.target.value = "";
-              if (arquivo) foto.mutate(arquivo);
+              if (arquivo) setParaRecortar(arquivo);
             }}
           />
         </label>
+        <RecorteFoto
+          arquivo={paraRecortar}
+          aoCancelar={() => setParaRecortar(null)}
+          aoConfirmar={(recorte) => {
+            if (paraRecortar) foto.mutate({ arquivo: paraRecortar, recorte });
+            setParaRecortar(null);
+          }}
+        />
         <div className="min-w-0">
           <h1 className="font-display text-4xl [overflow-wrap:anywhere] leading-tight">{usuario.nome}</h1>
           <p className="text-texto-3 [overflow-wrap:anywhere]">{usuario.email}</p>

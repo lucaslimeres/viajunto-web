@@ -271,20 +271,29 @@ test.describe("ajustes da 2.1: totais, botões das Contas e fotos da acomodaçã
     await page.getByLabel("Título da foto 1 (opcional)").fill(" Quarto do casal ");
     await page.getByRole("button", { name: "Enviar 2 fotos" }).click();
 
-    await expect(page.getByRole("link", { name: "Abrir Quarto do casal" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Abrir Quarto do casal" })).toBeVisible();
     expect(pedidos).toEqual([
       ["começar", { largura: 1, altura: 1, titulo: "Quarto do casal" }],
       ["começar", { largura: 1, altura: 1, titulo: null }],
     ]);
     expect(envios).toEqual(["/enviar/p1.jpg", "/enviar/p1-mini.jpg", "/enviar/p2.jpg", "/enviar/p2-mini.jpg"]);
 
-    await page.getByRole("link", { name: "Abrir Foto 2 da hospedagem" }).click();
+    // Decisão 45: a foto abre no visualizador, que passa para a próxima pelos botões e pelas setas.
+    await page.getByRole("button", { name: "Abrir Quarto do casal" }).click();
+    const visualizador = page.getByRole("dialog", { name: "Foto 1 de 2" });
+    await expect(visualizador.getByText("Quarto do casal")).toBeVisible();
+    await visualizador.getByRole("button", { name: "Próxima foto" }).click();
+    await expect(page.getByRole("dialog", { name: "Foto 2 de 2" })).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("dialog", { name: "Foto 1 de 2" })).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await page.getByRole("dialog").getByRole("link", { name: "Editar o título ou apagar a foto" }).click();
     await page.getByLabel("Título (opcional)").fill("Vista da varanda");
     await page.getByRole("button", { name: "Salvar título" }).click();
     await expect(page.getByRole("heading", { name: "Vista da varanda" })).toBeVisible();
     await page.getByRole("button", { name: "Apagar a foto" }).click();
     await page.getByRole("button", { name: "Apagar", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Abrir Quarto do casal" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Abrir Quarto do casal" })).toBeVisible();
     expect(pedidos.slice(2)).toEqual([["título", { titulo: "Vista da varanda" }], ["apagar", "p2"]]);
   });
 });
@@ -349,5 +358,76 @@ test.describe("decisão 41: observações na lista e acertos feitos (API simulad
     await page.getByRole("alertdialog").getByRole("button", { name: "Desfazer" }).click();
     await expect(page.getByRole("heading", { name: "Acertos feitos (1)" })).toBeVisible();
     expect(pedidos).toEqual([["reverter", "p1"]]);
+  });
+});
+
+test.describe("decisão 45: quartos da acomodação (API simulada)", () => {
+  test.skip(!API, "sem VITE_API_URL a área logada só avisa que abre em breve");
+
+  test("na casa alugada, quem organiza cria o quarto, põe a galera e entra nele", async ({ page }) => {
+    await simularApi(page);
+    const pedidos: [string, unknown][] = [];
+    type Q = { id: string; nome: string; vagas: number | null; gente: string[] };
+    let quartos: Q[] = [];
+    const pessoa = (id: string) => ({ usuarioId: id, nome: id === "u-ana" ? "Ana" : "Beto", voce: id === "u-ana" });
+    const info = { checkIn: { data: null, hora: null, nota: null }, checkOut: { data: null, hora: null, nota: null }, wifi: { rede: null, senha: null }, regras: [], destaques: [], contatos: [] };
+    const estado = () => ({
+      semAcomodacao: false,
+      podeEditar: true,
+      acomodacoes: [
+        {
+          id: "a1", tipo: "casa_alugada", nome: "Casa da Praia", endereco: "Rua das Flores, 20", complemento: null, lugarId: "casa", lat: null, lng: null, mapa: "https://maps.exemplo", link: null, reservas: null, aluguel: null, fotos: [], ...info,
+          quartos: {
+            quemCria: "organizador",
+            podeCriar: true,
+            lista: quartos.map((q) => ({ id: q.id, nome: q.nome, vagas: q.vagas, pessoas: q.gente.map(pessoa), euEstou: q.gente.includes("u-ana"), cheio: q.vagas !== null && q.gente.length >= q.vagas, podeEditar: true })),
+            semQuarto: ["u-ana", "u-beto"].filter((u) => !quartos.some((q) => q.gente.includes(u))).map(pessoa),
+          },
+        },
+      ],
+    });
+    await page.route(`${API}/viagens/v1/acomodacoes**`, async (rota) => {
+      const req = rota.request();
+      const caminho = new URL(req.url()).pathname;
+      const json = (status: number, dados: unknown) => rota.fulfill({ status, contentType: "application/json", body: JSON.stringify(dados), headers: { "access-control-allow-origin": "*" } });
+      if (req.method() === "OPTIONS") return rota.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
+      const corpo = req.postData() ? JSON.parse(req.postData()!) : {};
+      if (req.method() === "GET" && caminho === "/viagens/v1/acomodacoes") return json(200, estado());
+      if (req.method() === "POST" && caminho === "/viagens/v1/acomodacoes/a1/quartos") {
+        pedidos.push(["criar", corpo]);
+        quartos.push({ id: "q1", nome: corpo.nome ?? "Quarto 1", vagas: corpo.vagas, gente: corpo.pessoas ?? [] });
+        return json(201, estado());
+      }
+      if (req.method() === "PUT" && caminho === "/viagens/v1/acomodacoes/a1/quartos/q1/eu") {
+        pedidos.push(["eu", corpo]);
+        quartos = quartos.map((q) => ({ ...q, gente: corpo.dentro ? [...q.gente, "u-ana"] : q.gente.filter((u) => u !== "u-ana") }));
+        return json(200, estado());
+      }
+      return json(404, { erro: "Não achei.", codigo: "nao_encontrado" });
+    });
+
+    await page.goto("/viagens/v1/acomodacao");
+    const secao = page.getByRole("region", { name: "Quartos" });
+    await expect(secao.getByText("Crie os quartos da casa. Cada um escolhe onde vai dormir.")).toBeVisible();
+    await secao.getByRole("link", { name: "Criar um quarto" }).click();
+    await expect(page.getByRole("heading", { name: "Novo quarto" })).toBeVisible();
+    await page.getByLabel("Nome do quarto (opcional)").fill("Suíte do casal");
+    await page.getByLabel("Quantas pessoas cabem (opcional)").fill("30");
+    await page.getByRole("button", { name: "Criar quarto" }).click();
+    await expect(page.getByText("Use um número de 1 a 20, ou deixe em branco.")).toBeVisible();
+    await page.getByLabel("Quantas pessoas cabem (opcional)").fill("2");
+    await page.getByText("Beto", { exact: true }).click();
+    await expect(page.getByRole("checkbox", { name: "Beto" })).toBeChecked();
+    await page.getByRole("button", { name: "Criar quarto" }).click();
+
+    await expect(secao.getByText("Suíte do casal")).toBeVisible();
+    await expect(secao.getByText("Sem quarto: você")).toBeVisible();
+    await secao.getByRole("button", { name: "Vou dormir aqui" }).click();
+    await expect(secao.getByRole("button", { name: "Sair desse quarto" })).toBeVisible();
+    await expect(secao.getByText("Ana (você)")).toBeVisible();
+    expect(pedidos).toEqual([
+      ["criar", { nome: "Suíte do casal", vagas: 2, pessoas: ["u-beto"] }],
+      ["eu", { dentro: true }],
+    ]);
   });
 });

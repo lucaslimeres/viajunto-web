@@ -14,10 +14,24 @@ import { textoAndamento, type Andamento } from "./envio-fotos";
 export function Miniatura({
   viagemId,
   foto,
+  aoAbrir,
 }: {
   viagemId: string;
   foto: Foto;
+  /** Abre no pop-up (decisão 45); sem ele, vai para a tela da foto. */
+  aoAbrir?: () => void;
 }) {
+  if (aoAbrir)
+    return (
+      <button
+        type="button"
+        onClick={aoAbrir}
+        aria-label={`Abrir a foto de ${foto.autor.nome}`}
+        className="block aspect-square w-full overflow-hidden rounded-2xl bg-borda hover:opacity-90"
+      >
+        <img src={foto.url} alt={textoDaFoto(foto)} loading="lazy" className="size-full object-cover" />
+      </button>
+    );
   return (
     <Link
       to="/viagens/$id/foto"
