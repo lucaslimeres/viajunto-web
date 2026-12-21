@@ -1,4 +1,4 @@
-import { Car, ReceiptText, ShieldCheck, Sparkles, Sticker, Trophy, Undo2, Users, Wallet } from "lucide-react";
+import { CalendarDays, Car, ReceiptText, ShieldCheck, Sparkles, Sticker, Trophy, Undo2, Users, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Despesa, Pix e cobrança ganham o ícone do dinheiro (azul piscina), igual ao app. */
@@ -32,6 +32,8 @@ export function IconeNotificacao({ tipo }: { tipo: string }) {
         <Trophy className="size-5" />
       ) : tipo === "papel_mudou" ? (
         <ShieldCheck className="size-5" />
+      ) : tipo === "roteiro_novo" ? (
+        <CalendarDays className="size-5" />
       ) : tipo.startsWith("carro_") ? (
         <Car className="size-5" />
       ) : (

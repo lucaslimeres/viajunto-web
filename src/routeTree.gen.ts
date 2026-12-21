@@ -71,6 +71,7 @@ import { Route as ViagensIdPlanilhaRouteImport } from './routes/viagens/$id/plan
 import { Route as ViagensIdPlanoRouteImport } from './routes/viagens/$id/plano'
 import { Route as ViagensIdPremiacaoRouteImport } from './routes/viagens/$id/premiacao'
 import { Route as ViagensIdProgramaRouteImport } from './routes/viagens/$id/programa'
+import { Route as ViagensIdQuartoRouteImport } from './routes/viagens/$id/quarto'
 import { Route as ViagensIdRoteiroRouteImport } from './routes/viagens/$id/roteiro'
 import { Route as ViagensIdTransporteRouteImport } from './routes/viagens/$id/transporte'
 import { Route as ViagensIdTrechoRouteImport } from './routes/viagens/$id/trecho'
@@ -391,6 +392,11 @@ const ViagensIdProgramaRoute = ViagensIdProgramaRouteImport.update({
   path: '/viagens/$id/programa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ViagensIdQuartoRoute = ViagensIdQuartoRouteImport.update({
+  id: '/viagens/$id/quarto',
+  path: '/viagens/$id/quarto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ViagensIdRoteiroRoute = ViagensIdRoteiroRouteImport.update({
   id: '/viagens/$id/roteiro',
   path: '/viagens/$id/roteiro',
@@ -485,6 +491,7 @@ export interface FileRoutesByFullPath {
   '/viagens/$id/plano': typeof ViagensIdPlanoRoute
   '/viagens/$id/premiacao': typeof ViagensIdPremiacaoRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
+  '/viagens/$id/quarto': typeof ViagensIdQuartoRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
   '/viagens/$id/trecho': typeof ViagensIdTrechoRoute
@@ -554,6 +561,7 @@ export interface FileRoutesByTo {
   '/viagens/$id/plano': typeof ViagensIdPlanoRoute
   '/viagens/$id/premiacao': typeof ViagensIdPremiacaoRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
+  '/viagens/$id/quarto': typeof ViagensIdQuartoRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
   '/viagens/$id/trecho': typeof ViagensIdTrechoRoute
@@ -625,6 +633,7 @@ export interface FileRoutesById {
   '/viagens/$id/plano': typeof ViagensIdPlanoRoute
   '/viagens/$id/premiacao': typeof ViagensIdPremiacaoRoute
   '/viagens/$id/programa': typeof ViagensIdProgramaRoute
+  '/viagens/$id/quarto': typeof ViagensIdQuartoRoute
   '/viagens/$id/roteiro': typeof ViagensIdRoteiroRoute
   '/viagens/$id/transporte': typeof ViagensIdTransporteRoute
   '/viagens/$id/trecho': typeof ViagensIdTrechoRoute
@@ -697,6 +706,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/plano'
     | '/viagens/$id/premiacao'
     | '/viagens/$id/programa'
+    | '/viagens/$id/quarto'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
     | '/viagens/$id/trecho'
@@ -766,6 +776,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/plano'
     | '/viagens/$id/premiacao'
     | '/viagens/$id/programa'
+    | '/viagens/$id/quarto'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
     | '/viagens/$id/trecho'
@@ -836,6 +847,7 @@ export interface FileRouteTypes {
     | '/viagens/$id/plano'
     | '/viagens/$id/premiacao'
     | '/viagens/$id/programa'
+    | '/viagens/$id/quarto'
     | '/viagens/$id/roteiro'
     | '/viagens/$id/transporte'
     | '/viagens/$id/trecho'
@@ -901,6 +913,7 @@ export interface RootRouteChildren {
   ViagensIdPlanoRoute: typeof ViagensIdPlanoRoute
   ViagensIdPremiacaoRoute: typeof ViagensIdPremiacaoRoute
   ViagensIdProgramaRoute: typeof ViagensIdProgramaRoute
+  ViagensIdQuartoRoute: typeof ViagensIdQuartoRoute
   ViagensIdRoteiroRoute: typeof ViagensIdRoteiroRoute
   ViagensIdTransporteRoute: typeof ViagensIdTransporteRoute
   ViagensIdTrechoRoute: typeof ViagensIdTrechoRoute
@@ -1346,6 +1359,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViagensIdProgramaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/viagens/$id/quarto': {
+      id: '/viagens/$id/quarto'
+      path: '/viagens/$id/quarto'
+      fullPath: '/viagens/$id/quarto'
+      preLoaderRoute: typeof ViagensIdQuartoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viagens/$id/roteiro': {
       id: '/viagens/$id/roteiro'
       path: '/viagens/$id/roteiro'
@@ -1468,6 +1488,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViagensIdPlanoRoute: ViagensIdPlanoRoute,
   ViagensIdPremiacaoRoute: ViagensIdPremiacaoRoute,
   ViagensIdProgramaRoute: ViagensIdProgramaRoute,
+  ViagensIdQuartoRoute: ViagensIdQuartoRoute,
   ViagensIdRoteiroRoute: ViagensIdRoteiroRoute,
   ViagensIdTransporteRoute: ViagensIdTransporteRoute,
   ViagensIdTrechoRoute: ViagensIdTrechoRoute,

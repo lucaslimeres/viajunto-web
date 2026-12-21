@@ -1,7 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/consultas.ts).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, baixar } from "./api";
-import type { Cofrinho, DadosFantasma, Viagem, FiltroCancelamentos, Papel, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
+import type { DadosQuarto, Cofrinho, DadosFantasma, Viagem, FiltroCancelamentos, Papel, ServicoIntegracao, Acomodacoes, DadosAcomodacao, DadosTrecho, EdicaoViagem, Locomocao, MeioLocomocao, ModoLocomocao, TipoBuscaLugar, FiltroViagensAdmin, NovaViagem, CompraPasse, Passe, PlanoAssinatura, DadosDesafio, Desafio, Foto, Galeria, ChavePix, DadosCarro, DadosDespesa, DadosItemCompra, DadosLancarNota, DadosTransporte, ItensNota, NotaFiscal, ListaCompras, Logistica, DadosItem, ItemRoteiro, NovaDenuncia, Roteiro } from "./tipos";
 
 export const chaves = {
   viagens: ["viagens"] as const,
@@ -571,6 +571,15 @@ export function useGuardarAcomodacoes(viagemId: string) {
   const qc = useQueryClient();
   return (a: Acomodacoes) => qc.setQueryData(chaves.acomodacoes(viagemId), a);
 }
+/** Quartos (decisão 45): criar, mudar, apagar e se colocar num. */
+export const useSalvarQuarto = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, quartoId, dados }: { acomodacaoId: string; quartoId?: string; dados: DadosQuarto }) =>
+    quartoId ? api.editarQuarto(viagemId, acomodacaoId, quartoId, dados) : api.criarQuarto(viagemId, acomodacaoId, dados),
+  );
+export const useExcluirQuarto = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, quartoId }: { acomodacaoId: string; quartoId: string }) => api.excluirQuarto(viagemId, acomodacaoId, quartoId));
+export const useFicarNoQuarto = (viagemId: string) =>
+  useMudarAcomodacoes(viagemId, ({ acomodacaoId, quartoId, dentro }: { acomodacaoId: string; quartoId: string; dentro: boolean }) => api.ficarNoQuarto(viagemId, acomodacaoId, quartoId, dentro));
 export const useMarcarParcela = (viagemId: string) =>
   useMudarAcomodacoes(viagemId, ({ acomodacaoId, ...dados }: { acomodacaoId: string; usuarioId: string; parcela: number; paga: boolean }) => api.marcarParcela(viagemId, acomodacaoId, dados));
 

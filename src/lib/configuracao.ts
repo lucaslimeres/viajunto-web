@@ -1,6 +1,7 @@
 // Igual ao viajunto-mobile (src/lib/configuracao.ts). Mudou lá, mude aqui.
 // Regras de tela de destinos, acomodação e locomoção (2.1). As contas (parte de cada um) são da API.
 import { z } from "zod";
+import { reais } from "./dinheiro";
 import type { MeioComTrecho, MeioLocomocao, Pendencias, TipoAcomodacao } from "./tipos";
 
 export const LIMITE_DESTINOS = 10;
@@ -92,3 +93,39 @@ export function textoEnvioFotos(total: number, feitas: number | null): string {
 
 /** O nome da foto para quem usa leitor de tela. */
 export const textoFotoAcomodacao = (titulo: string | null, i: number) => titulo || `Foto ${i + 1} da hospedagem`;
+
+/** Embaixo do nome no aluguel (decisão 45): "3x de R$ 300,00". As parcelas são da API. */
+export function textoParcelas(parcelas: { valor: number }[]): string {
+  const valores = parcelas.map((p) => p.valor);
+  const menor = Math.min(...valores);
+  const maior = Math.max(...valores);
+  return menor === maior ? `${valores.length}x de ${reais(menor)}` : `${valores.length} parcelas de ${reais(menor)} a ${reais(maior)}`;
+}
+
+// --- Quartos (decisão 45) ---------------------------------------------------------------
+
+export const MAX_NOME_QUARTO = 40;
+export const MAX_VAGAS_QUARTO = 20;
+
+/** O hostel não tem quartos; no hotel e na pousada cada um cria o seu; na casa, quem organiza. */
+export const temQuartos = (t: TipoAcomodacao) => t !== "hostel";
+
+export const esquemaQuarto = z.object({
+  nome: z.string().trim().max(MAX_NOME_QUARTO, { error: `O nome do quarto pode ter até ${MAX_NOME_QUARTO} letras.` }),
+  vagas: z
+    .string()
+    .trim()
+    .refine((t) => t === "" || (/^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= MAX_VAGAS_QUARTO), { error: `Use um número de 1 a ${MAX_VAGAS_QUARTO}, ou deixe em branco.` }),
+});
+
+/** "2 de 3 pessoas", "2 pessoas". */
+export function textoOcupacao(pessoas: number, vagas: number | null): string {
+  if (vagas !== null) return `${pessoas} de ${vagas} ${vagas === 1 ? "pessoa" : "pessoas"}`;
+  return pessoas === 1 ? "1 pessoa" : `${pessoas} pessoas`;
+}
+
+/** O texto de cima da seção de quartos, conforme quem cria. */
+export function ajudaQuartos(quemCria: "todos" | "organizador", podeCriar: boolean): string {
+  if (quemCria === "todos") return "Cada um cria o seu quarto e junta quem vai dormir junto.";
+  return podeCriar ? "Crie os quartos da casa. Cada um escolhe onde vai dormir." : "Escolha o quarto onde você vai dormir.";
+}

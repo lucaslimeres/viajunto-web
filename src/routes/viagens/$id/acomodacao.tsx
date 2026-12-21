@@ -1,17 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BedDouble, Check, ExternalLink, ImagePlus, MapPin, Pencil, Plus } from "lucide-react";
+import { BedDouble, Check, DoorOpen, ExternalLink, ImagePlus, MapPin, Pencil, Plus } from "lucide-react";
+import { useState } from "react";
 import { Pagina } from "@/components/layout";
 import { Aviso, Carregando, Selo } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { Marcar } from "@/features/viagens/escolha";
 import { InfoDaHospedagem } from "@/features/viagens/hospedagem";
+import { VisualizadorFotos } from "@/features/viagens/visualizador";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { cabemFotos, nomeDoTipo, textoFotoAcomodacao } from "@/lib/configuracao";
-import { useAcomodacoes, useMarcarParcela, useMarcarReserva, useSemAcomodacao } from "@/lib/consultas";
+import { ajudaQuartos, cabemFotos, nomeDoTipo, textoFotoAcomodacao, textoOcupacao, textoParcelas } from "@/lib/configuracao";
+import { useAcomodacoes, useFicarNoQuarto, useMarcarParcela, useMarcarReserva, useSemAcomodacao } from "@/lib/consultas";
 import { reais } from "@/lib/dinheiro";
-import type { Acomodacao } from "@/lib/tipos";
+import type { Acomodacao, Quartos as QuartosDaAcomodacao } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 /** Onde a galera fica (2.1): o lugar, quem já reservou e quem já pagou a casa. Igual ao app. */
@@ -102,6 +104,7 @@ function CartaoAcomodacao({ viagemId, a, podeEditar }: { viagemId: string; a: Ac
       ) : null}
       <FotosDaAcomodacao viagemId={viagemId} a={a} podeEditar={podeEditar} />
       <InfoDaHospedagem i={a} />
+      {a.quartos ? <Quartos viagemId={viagemId} a={a} q={a.quartos} /> : null}
       {a.reservas ? <Reservas viagemId={viagemId} a={a} /> : null}
       {a.aluguel ? <Aluguel viagemId={viagemId} a={a} podeEditar={podeEditar} /> : null}
     </article>
@@ -111,23 +114,48 @@ function CartaoAcomodacao({ viagemId, a, podeEditar }: { viagemId: string; a: Ac
 /** As fotos do lugar (decisão 40), numa fileira que rola para o lado. Quem organiza põe mais. */
 function FotosDaAcomodacao({ viagemId, a, podeEditar }: { viagemId: string; a: Acomodacao; podeEditar: boolean }) {
   const fotos = a.fotos ?? [];
+  /** A foto aberta no pop-up (decisão 45). */
+  const [aberta, setAberta] = useState<number | null>(null);
   if (!fotos.length && !podeEditar) return null;
   return (
     <div className="flex flex-col gap-3">
+      <VisualizadorFotos
+        fotos={fotos}
+        inicio={aberta}
+        aoFechar={() => setAberta(null)}
+        rotulo={(f, i) => textoFotoAcomodacao(f.titulo, i)}
+        rodape={(f) =>
+          f.titulo || podeEditar ? (
+            <div className="flex min-h-11 items-center gap-3">
+              <p className="flex-1 font-semibold">{f.titulo ?? ""}</p>
+              {podeEditar ? (
+                <Link
+                  to="/viagens/$id/acomodacao-foto"
+                  params={{ id: viagemId }}
+                  search={{ acomodacaoId: a.id, fotoId: f.id }}
+                  aria-label="Editar o título ou apagar a foto"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-areia px-4 font-semibold text-grafite hover:bg-white"
+                >
+                  <Pencil aria-hidden className="size-4" /> Editar
+                </Link>
+              ) : null}
+            </div>
+          ) : null
+        }
+      />
       {fotos.length ? (
         <ul aria-label={`Fotos de ${a.nome}`} className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
           {fotos.map((f, i) => (
             <li key={f.id} className="w-40 shrink-0 snap-start">
-              <Link
-                to="/viagens/$id/acomodacao-foto"
-                params={{ id: viagemId }}
-                search={{ acomodacaoId: a.id, fotoId: f.id }}
+              <button
+                type="button"
+                onClick={() => setAberta(i)}
                 aria-label={`Abrir ${textoFotoAcomodacao(f.titulo, i)}`}
-                className="flex flex-col gap-1 rounded-2xl hover:opacity-90"
+                className="flex flex-col gap-1 rounded-2xl text-left hover:opacity-90"
               >
                 <img src={f.url} alt="" loading="lazy" className="aspect-[4/3] w-40 rounded-2xl bg-borda object-cover" />
                 {f.titulo ? <span className="text-sm font-semibold">{f.titulo}</span> : null}
-              </Link>
+              </button>
             </li>
           ))}
         </ul>
@@ -140,6 +168,79 @@ function FotosDaAcomodacao({ viagemId, a, podeEditar }: { viagemId: string; a: A
         </Button>
       ) : null}
     </div>
+  );
+}
+
+/** Quem dorme com quem (decisão 45): os quartos, quem está em cada um e quem ainda não tem quarto. Igual ao app. */
+function Quartos({ viagemId, a, q }: { viagemId: string; a: Acomodacao; q: QuartosDaAcomodacao }) {
+  const ficar = useFicarNoQuarto(viagemId);
+  if (!q.lista.length && !q.podeCriar) return null;
+  return (
+    <section aria-label="Quartos" className="flex flex-col gap-3 border-t border-borda pt-4">
+      <div>
+        <h3 className="font-bold">Quartos</h3>
+        <p className="text-sm text-texto-3">{ajudaQuartos(q.quemCria, q.podeCriar)}</p>
+      </div>
+      {q.lista.length ? (
+        <ul className="flex flex-col gap-3">
+          {q.lista.map((quarto) => {
+            const ocupado = ficar.isPending && ficar.variables?.quartoId === quarto.id;
+            return (
+              <li key={quarto.id} className={cn("flex flex-col gap-2 rounded-2xl p-3", quarto.euEstou ? "bg-piscina-claro" : "bg-areia")}>
+                <div className="flex items-center gap-3">
+                  <DoorOpen aria-hidden className="size-5 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold [overflow-wrap:anywhere]">{quarto.nome}</p>
+                    <p className="text-sm text-texto-3">{textoOcupacao(quarto.pessoas.length, quarto.vagas)}</p>
+                  </div>
+                  {quarto.podeEditar ? (
+                    <Link
+                      to="/viagens/$id/quarto"
+                      params={{ id: viagemId }}
+                      search={{ acomodacaoId: a.id, quartoId: quarto.id }}
+                      aria-label={`Editar ${quarto.nome}`}
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-borda-forte bg-white hover:border-grafite"
+                    >
+                      <Pencil aria-hidden className="size-4" />
+                    </Link>
+                  ) : null}
+                </div>
+                {quarto.pessoas.length ? (
+                  <ul className="flex flex-wrap gap-2">
+                    {quarto.pessoas.map((p) => (
+                      <li key={p.usuarioId} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-sm font-semibold">
+                        {p.nome}
+                        {p.voce ? " (você)" : ""}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {quarto.euEstou ? (
+                  <Button variant="contorno" tamanho="pequeno" className="self-start" disabled={ocupado} onClick={() => ficar.mutate({ acomodacaoId: a.id, quartoId: quarto.id, dentro: false })}>
+                    Sair desse quarto
+                  </Button>
+                ) : !quarto.cheio ? (
+                  <Button variant="contorno" tamanho="pequeno" className="self-start" disabled={ocupado} onClick={() => ficar.mutate({ acomodacaoId: a.id, quartoId: quarto.id, dentro: true })}>
+                    Vou dormir aqui
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {q.lista.length && q.semQuarto.length ? (
+        <p className="text-sm text-texto-3">Sem quarto: {q.semQuarto.map((p) => (p.voce ? "você" : p.nome)).join(", ")}</p>
+      ) : null}
+      {q.podeCriar ? (
+        <Button asChild variant="contorno" className="self-start">
+          <Link to="/viagens/$id/quarto" params={{ id: viagemId }} search={{ acomodacaoId: a.id }}>
+            <Plus aria-hidden /> {q.quemCria === "todos" && !q.lista.some((x) => x.euEstou) ? "Criar o meu quarto" : "Criar um quarto"}
+          </Link>
+        </Button>
+      ) : null}
+      <Aviso>{ficar.isError ? mensagemErro(ficar.error) : null}</Aviso>
+    </section>
   );
 }
 
@@ -191,36 +292,40 @@ function Aluguel({ viagemId, a, podeEditar }: { viagemId: string; a: Acomodacao;
         {ordem.map((p) => {
           const pode = p.voce || podeEditar;
           return (
-            <li key={p.usuarioId} className={cn("rounded-2xl p-4", p.voce ? "bg-piscina-claro text-tinta-piscina" : "bg-areia")}>
-              <p className="mb-2 flex items-center justify-between gap-2 font-semibold">
-                <span>
+            <li key={p.usuarioId} className={cn("rounded-2xl p-4", p.quitado ? "border-[1.5px] border-piscina bg-piscina-claro text-tinta-piscina" : p.voce ? "bg-piscina-claro text-tinta-piscina" : "bg-areia")}>
+              <p className="flex items-center justify-between gap-2 font-semibold">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   {p.nome}
                   {p.voce ? " (você)" : ""}
                 </span>
-                <span>{reais(p.cota)}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {p.quitado ? <span className="rounded-full bg-piscina px-2.5 py-0.5 text-xs font-bold tracking-wide text-tinta-piscina">PAGO</span> : null}
+                  {reais(p.cota)}
+                </span>
               </p>
+              {al.parcelas > 1 ? <p className="text-sm text-texto-3">{textoParcelas(p.parcelas)}</p> : null}
+              <div className="mb-2" />
               <div className="flex flex-wrap gap-2">
                 {p.parcelas.map((parc) => {
-                  const rotulo = al.parcelas > 1 ? `${parc.numero}ª · ${reais(parc.valor)}` : "Paguei a minha parte";
+                  // Só o número da parcela (decisão 45); o valor fica para o leitor de tela.
+                  const rotulo = al.parcelas > 1 ? `${parc.numero}ª` : "Paguei a minha parte";
                   const texto = p.voce || al.parcelas > 1 ? rotulo : "Pagou";
+                  const cor = parc.paga ? (p.quitado ? "border-piscina bg-piscina text-tinta-piscina" : "border-grafite bg-noite text-areia") : "border-borda-forte bg-white text-grafite hover:border-grafite";
                   return pode ? (
                     <button
                       key={parc.numero}
                       type="button"
                       aria-pressed={parc.paga}
-                      aria-label={`${p.voce ? "Minha" : p.nome}: ${al.parcelas > 1 ? `parcela ${parc.numero}` : "parte"} ${parc.paga ? "paga" : "não paga"}`}
+                      aria-label={`${p.voce ? "Minha" : p.nome}: ${al.parcelas > 1 ? `parcela ${parc.numero}, de ${reais(parc.valor)},` : "parte"} ${parc.paga ? "paga" : "não paga"}`}
                       disabled={marcar.isPending}
                       onClick={() => marcar.mutate({ acomodacaoId: a.id, usuarioId: p.usuarioId, parcela: parc.numero, paga: !parc.paga })}
-                      className={cn(
-                        "inline-flex min-h-11 items-center gap-1 rounded-full border px-4 text-sm font-semibold",
-                        parc.paga ? "border-grafite bg-noite text-areia" : "border-borda-forte bg-white text-grafite hover:border-grafite",
-                      )}
+                      className={cn("inline-flex min-h-11 min-w-14 items-center justify-center gap-1 rounded-full border px-3 text-sm font-semibold", cor)}
                     >
                       {parc.paga ? <Check aria-hidden className="size-4" /> : null}
                       {texto}
                     </button>
                   ) : (
-                    <span key={parc.numero} className={cn("inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold", parc.paga ? "bg-noite text-areia" : "bg-white text-texto-3")}>
+                    <span key={parc.numero} className={cn("inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold", parc.paga ? (p.quitado ? "bg-piscina text-tinta-piscina" : "bg-noite text-areia") : "bg-white text-texto-3")}>
                       {parc.paga ? <Check aria-hidden className="size-4" /> : null}
                       {al.parcelas > 1 ? `${parc.numero}ª` : parc.paga ? "Pagou" : "Falta pagar"}
                     </span>

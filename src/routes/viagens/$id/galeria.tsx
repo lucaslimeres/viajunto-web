@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Download, Images, Upload } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Download, Ellipsis, Images, Upload } from "lucide-react";
 import { useState } from "react";
 import { Pagina } from "@/components/layout";
-import { Aviso, Carregando } from "@/components/ui/app";
+import { Avatar, Aviso, Carregando } from "@/components/ui/app";
 import { Button } from "@/components/ui/button";
 import { AreaLogada } from "@/features/conta/area-logada";
 import { AbasViagem } from "@/features/viagens/abas";
@@ -13,11 +13,12 @@ import {
   limparAndamento,
   useAndamento,
 } from "@/features/viagens/envio-fotos";
-import { AvisoEnvio, EscolherFotos, Miniatura } from "@/features/viagens/fotos";
+import { AvisoEnvio, Curtir, EscolherFotos, Miniatura } from "@/features/viagens/fotos";
+import { VisualizadorFotos } from "@/features/viagens/visualizador";
 import { Voltar } from "@/features/viagens/voltar";
 import { mensagemErro } from "@/lib/api";
-import { chaves, useFotos } from "@/lib/consultas";
-import { filtrar, filtrosDaGaleria, resumoGaleria } from "@/lib/fotos";
+import { chaves, useCurtir, useFotos, useFotosDaGalera } from "@/lib/consultas";
+import { filtrar, filtrosDaGaleria, quandoFoi, resumoGaleria, textoDaFoto } from "@/lib/fotos";
 import type { Foto } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -150,10 +151,42 @@ function Grade({
   aoFiltrar: (f: string) => void;
 }) {
   const filtros = filtrosDaGaleria(fotos);
+  /** A foto aberta no pop-up (decisão 45), pela posição na lista filtrada. */
+  const [aberta, setAberta] = useState<number | null>(null);
+  const curtir = useCurtir(viagemId);
+  const fotoDe = useFotosDaGalera(viagemId);
   const atual = filtros.some((f) => f.valor === filtro) ? filtro : "todas";
   const lista = filtrar(fotos, atual);
   return (
     <>
+      <VisualizadorFotos
+        fotos={lista}
+        inicio={aberta}
+        aoFechar={() => setAberta(null)}
+        rotulo={(f) => textoDaFoto(f)}
+        rodape={(f) => (
+          <>
+            {f.legenda ? <p className="text-areia">{f.legenda}</p> : null}
+            <div className="flex items-center gap-3 rounded-[20px] bg-areia p-2.5 text-grafite">
+              <Avatar nome={f.autor.nome} foto={fotoDe(f.autor.id)} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-bold">{f.autor.voce ? `${f.autor.nome} (você)` : f.autor.nome}</p>
+                <p className="truncate text-sm text-texto-3">{quandoFoi(f)}</p>
+              </div>
+              <Curtir foto={f} deitado ocupado={curtir.isPending} aoCurtir={() => curtir.mutate({ fotoId: f.id, curtir: !f.curti })} />
+              <Link
+                to="/viagens/$id/foto"
+                params={{ id: viagemId }}
+                search={{ fotoId: f.id }}
+                aria-label="Mais opções da foto"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-borda"
+              >
+                <Ellipsis aria-hidden className="size-6" />
+              </Link>
+            </div>
+          </>
+        )}
+      />
       <div
         role="tablist"
         aria-label="Filtrar fotos"
@@ -179,9 +212,9 @@ function Grade({
       </div>
       {lista.length ? (
         <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
-          {lista.map((f) => (
+          {lista.map((f, i) => (
             <li key={f.id}>
-              <Miniatura viagemId={viagemId} foto={f} />
+              <Miniatura viagemId={viagemId} foto={f} aoAbrir={() => setAberta(i)} />
             </li>
           ))}
         </ul>
