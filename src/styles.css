@@ -73,3 +73,25 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* O destino que acabou de entrar (a etiqueta cresce) e o aviso de sucesso embaixo da busca. */
+@keyframes crescer {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes surgir {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
