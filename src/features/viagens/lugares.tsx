@@ -1,4 +1,4 @@
-import { LoaderCircle, MapPin, X } from "lucide-react";
+import { CircleCheck, LoaderCircle, MapPin, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Aviso } from "@/components/ui/app";
@@ -210,6 +210,19 @@ export function EscolherDestinos({ valor, aoMudar }: { valor: DestinoEscolhido[]
   const [sessao, setSessao] = useState(novaSessao);
   const cheio = valor.length >= LIMITE_DESTINOS;
   const precisaEstado = !!pais?.temEstado;
+  // O último destino que entrou: a etiqueta aparece crescendo e o aviso de sucesso fica embaixo da busca. Igual ao app.
+  const [novo, setNovo] = useState<{ lugarId: string; nome: string; ja: boolean } | null>(null);
+  useEffect(() => {
+    if (!novo) return;
+    const t = setTimeout(() => setNovo(null), 5000);
+    return () => clearTimeout(t);
+  }, [novo]);
+  const aviso = novo ? (
+    <p key={novo.lugarId} role="status" className="flex items-center gap-2 rounded-2xl bg-piscina-claro px-3 py-2.5 font-semibold text-tinta-piscina motion-safe:animate-[surgir_220ms_ease-out]">
+      <CircleCheck aria-hidden className="size-5 shrink-0" />
+      {novo.ja ? `${novo.nome} já está nos destinos.` : `${novo.nome} entrou nos destinos! Quer outra cidade? É só buscar.`}
+    </p>
+  ) : null;
 
   return (
     <fieldset className="flex flex-col gap-4">
@@ -217,13 +230,22 @@ export function EscolherDestinos({ valor, aoMudar }: { valor: DestinoEscolhido[]
       {valor.length ? (
         <ul aria-label="Destinos escolhidos" className="flex flex-wrap gap-2">
           {valor.map((d) => (
-            <li key={d.lugarId} className="inline-flex items-center gap-1 rounded-full bg-piscina-claro py-1 pl-4 text-tinta-piscina">
+            <li
+              key={d.lugarId}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full border-2 border-transparent bg-piscina-claro py-1 pl-4 text-tinta-piscina",
+                novo?.lugarId === d.lugarId && "border-piscina motion-safe:animate-[crescer_420ms_cubic-bezier(0.34,1.56,0.64,1)]",
+              )}
+            >
               <MapPin aria-hidden className="size-4" />
               <span className="font-semibold">{d.nome}</span>
               <button
                 type="button"
                 aria-label={`Tirar ${d.nome}`}
-                onClick={() => aoMudar(valor.filter((x) => x.lugarId !== d.lugarId))}
+                onClick={() => {
+                  if (novo?.lugarId === d.lugarId) setNovo(null);
+                  aoMudar(valor.filter((x) => x.lugarId !== d.lugarId));
+                }}
                 className="inline-flex size-11 items-center justify-center rounded-full hover:bg-white/60"
               >
                 <X aria-hidden className="size-4" />
@@ -234,6 +256,7 @@ export function EscolherDestinos({ valor, aoMudar }: { valor: DestinoEscolhido[]
       ) : (
         <p className="text-sm text-texto-3">Ainda não sabem? Deixe em branco e escolham depois.</p>
       )}
+      {cheio ? aviso : null}
       {cheio ? (
         <p className="text-sm text-texto-3">Já são {LIMITE_DESTINOS} destinos, o máximo da viagem.</p>
       ) : (
@@ -278,13 +301,17 @@ export function EscolherDestinos({ valor, aoMudar }: { valor: DestinoEscolhido[]
               aoDigitar={setTextoCidade}
               sessao={sessao}
               aoEscolher={(o) => {
-                if (!valor.some((d) => d.lugarId === o.id)) aoMudar([...valor, { lugarId: o.id, sessao, nome: pais?.codigo === "BR" && estado ? `${o.titulo}, ${estadoSigla(o.secundario) ?? estado.nome}` : `${o.titulo}, ${pais?.nome ?? ""}` }]);
+                const ja = valor.find((d) => d.lugarId === o.id);
+                const nome = ja?.nome ?? (pais?.codigo === "BR" && estado ? `${o.titulo}, ${estadoSigla(o.secundario) ?? estado.nome}` : `${o.titulo}, ${pais?.nome ?? ""}`);
+                if (!ja) aoMudar([...valor, { lugarId: o.id, sessao, nome }]);
+                setNovo({ lugarId: o.id, nome, ja: !!ja });
                 setTextoCidade("");
                 setSessao(novaSessao());
               }}
               desabilitado={!pais || (precisaEstado && !estado)}
             />
           </div>
+          {aviso ? <div className="sm:col-span-3">{aviso}</div> : null}
         </div>
       )}
       {paises.isError ? <Aviso>{mensagemErro(paises.error)}</Aviso> : null}

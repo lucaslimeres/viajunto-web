@@ -204,6 +204,11 @@ test.describe("conta, viagens e convite (API simulada)", () => {
     await page.getByRole("combobox", { name: "Cidade" }).fill("tran");
     await page.getByRole("option", { name: /Trancoso/ }).click();
     await expect(page.getByRole("list", { name: "Destinos escolhidos" }).getByText("Trancoso, BA")).toBeVisible();
+    // O aviso de sucesso fica logo embaixo da busca, para a pessoa ver que a cidade entrou.
+    await expect(page.getByRole("status").filter({ hasText: "Trancoso, BA entrou nos destinos!" })).toBeVisible();
+    await page.getByRole("combobox", { name: "Cidade" }).fill("tran");
+    await page.getByRole("option", { name: /Trancoso/ }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Trancoso, BA já está nos destinos." })).toBeVisible();
     await page.getByLabel("Ida", { exact: true }).fill("2027-01-03");
     await page.getByLabel("Volta").fill("2026-12-29");
     await page.getByRole("button", { name: "Criar viagem" }).click();
